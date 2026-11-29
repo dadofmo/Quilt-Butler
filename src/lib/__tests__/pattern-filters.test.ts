@@ -46,7 +46,7 @@ describe("pattern metadata", () => {
 
   it("keeps precut badges on the two precut-friendly patterns", () => {
     const precut = PATTERNS.filter((p) => p.precut).map((p) => p.id).sort();
-    expect(precut).toEqual(["rail-fence", "simple-squares"]);
+    expect(precut).toEqual(["double-nine-patch", "rail-fence", "simple-squares"]);
   });
 });
 
@@ -136,7 +136,7 @@ describe("filterPatterns", () => {
     alt.forEach((p) => expect(p.supportsAlternate).toBe(true));
 
     const precut = filterPatterns(PATTERNS, f({ features: ["precut"] }));
-    expect(precut.map((p) => p.id).sort()).toEqual(["rail-fence", "simple-squares"]);
+    expect(precut.map((p) => p.id).sort()).toEqual(["double-nine-patch", "rail-fence", "simple-squares"]);
 
     const both = filterPatterns(PATTERNS, f({ features: ["precut", "alternate"] }));
     both.forEach((p) => {

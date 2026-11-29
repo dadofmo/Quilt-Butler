@@ -1,4 +1,5 @@
 import { UnionSquareBlock } from "./UnionSquareBlock";
+import { DoubleNinePatchBlock } from "./DoubleNinePatchBlock";
 import { DakotaGoldBlock } from "./DakotaGoldBlock";
 import { SawtoothBlock } from "./SawtoothBlock";
 import { HoveringHawksBlock } from "./HoveringHawksBlock";
@@ -52,6 +53,7 @@ const C = {
 
 
 const PATTERN_ALT: Record<PatternId, string> = {
+  "double-nine-patch": "Double Nine Patch: four small corner nine-patches and a contrasting centre nine-patch separated by four large setting squares",
   "union-square": "Union Square: four corner four-patches and four hourglass side units surrounding a whole centre square in four fabrics",
   "flying-dutchman": "Flying Dutchman: a four-by-four block with four background squares, eight outward-flying wing triangles and a four-triangle spinning centre star in three fabrics",
   "grecian-square": "Grecian Square: a nine-patch of four half-square-triangle corners and four two-bar side units around a whole centre square",
@@ -221,6 +223,8 @@ export function PatternThumb({ pattern, size = 96 }: Props) {
       return <svg {...common}><HoveringHawksBlock size={90} assignments={thumbnailAssignments(pattern)} /></svg>;
     case "indian-puzzle":
       return <svg {...common}><IndianPuzzleBlock size={90} assignments={thumbnailAssignments(pattern)} /></svg>;
+    case "double-nine-patch":
+      return <svg {...common}><DoubleNinePatchBlock size={90} assignments={thumbnailAssignments(pattern)} /></svg>;
     case "union-square":
       return <svg {...common}><UnionSquareBlock size={90} assignments={thumbnailAssignments(pattern)} /></svg>;
     case "flying-dutchman":

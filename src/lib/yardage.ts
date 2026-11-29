@@ -5,6 +5,7 @@ import { HOVERING_HAWKS_CELLS, HOVERING_HAWKS_COUNTS, hoveringHawksDimensions } 
 import { indianPuzzleDimensions } from "./indian-puzzle";
 import { PINWHEEL_PARLOR_COUNTS, pinwheelParlorDimensions } from "./pinwheel-parlor";
 import { FLYING_DUTCHMAN_CELLS, FLYING_DUTCHMAN_COUNTS, OPPOSITE_CORNER, flyingDutchmanDimensions, seamFor } from "./flying-dutchman";
+import { DOUBLE_NINE_PATCH_COUNTS, doubleNinePatchDimensions, doubleNinePatchRulerFriendly, type DoubleNinePatchRole } from "./double-nine-patch";
 import { GRECIAN_SQUARE_CORNERS, GRECIAN_SQUARE_COUNTS, GRECIAN_SQUARE_SIDES, grecianSquareDimensions } from "./grecian-square";
 import { ECCENTRIC_STAR_CELLS, ECCENTRIC_STAR_COUNTS, eccentricStarDimensions } from "./eccentric-star";
 import { fancyContraryDimensions } from "./fancy-contrary-wife";
@@ -259,7 +260,7 @@ export function calculateYardage(s: PlannerState): CalcResult {
   const isAlbumCross = s.pattern === "album-cross";
   const isButlersTrellis = s.pattern === "butlers-trellis";
   const isContraryWife = s.pattern === "contrary-wife";
-  const isJericho = s.pattern === "union-square" || s.pattern === "flying-dutchman" || s.pattern === "grecian-square" || s.pattern === "pinwheel-parlor" || s.pattern === "dakota-gold" || s.pattern === "hovering-hawks" || s.pattern === "indian-puzzle" || s.pattern === "eccentric-star" || s.pattern === "fancy-contrary-wife" || s.pattern === "five-spot" || s.pattern === "eight-hands-around" || s.pattern === "wedding-rings" || s.pattern === "walls-of-jericho" || s.pattern === "country-roads" || s.pattern === "fools-square" || s.pattern === "dumbbell" || s.pattern === "broken-wheel";
+  const isJericho = s.pattern === "double-nine-patch" || s.pattern === "union-square" || s.pattern === "flying-dutchman" || s.pattern === "grecian-square" || s.pattern === "pinwheel-parlor" || s.pattern === "dakota-gold" || s.pattern === "hovering-hawks" || s.pattern === "indian-puzzle" || s.pattern === "eccentric-star" || s.pattern === "fancy-contrary-wife" || s.pattern === "five-spot" || s.pattern === "eight-hands-around" || s.pattern === "wedding-rings" || s.pattern === "walls-of-jericho" || s.pattern === "country-roads" || s.pattern === "fools-square" || s.pattern === "dumbbell" || s.pattern === "broken-wheel";
   const isDuckAndDuckling = s.pattern === "duck-and-duckling" || s.pattern === "kansas-star";
   const isArkansasCrossroads = s.pattern === "arkansas-crossroads";
   const isAtticWindow = s.pattern === "attic-window";
@@ -1081,6 +1082,44 @@ export function calculateYardage(s: PlannerState): CalcResult {
       notes.push(`Sashing: cut ${count} Fabric ${sash} strips at ${exact(sashWidth+SEAM)} × ${exact(s.blockSize+SEAM)} (${vertical} vertical, ${horizontal} horizontal), plus ${intersections} same-fabric intersection squares at ${exact(sashWidth+SEAM)}. Join block rows with vertical strips, piece full-width horizontal sashing rows with intersections, then add the optional border last. No outer sashing frame.`);
     } else notes.push("Join Flying Dutchman blocks edge to edge in the selected straight or alternating-turn setting; add the optional border last.");
     if (s.blockLayout === "straight" || !pattern.layouts?.includes(s.blockLayout)) notes.push("Block setting — straight set: keep every Flying Dutchman block facing the same way as the block diagram.");
+  } else if (s.pattern === "double-nine-patch") {
+    const d = doubleNinePatchDimensions(s.blockSize), c = DOUBLE_NINE_PATCH_COUNTS, n = blockCount;
+    const fabric = (id: string): FabricKey => {
+      const section = pattern.sections.find(section => section.id === id);
+      if (!section) throw new Error(`Missing Double Nine Patch section: ${id}`);
+      return s.assignments[id] ?? section.defaultFabric;
+    };
+    const solid = fabric("solid"), cp = fabric("cornerPrimary"), cs = fabric("cornerSecondary"), mp = fabric("centerPrimary"), ms = fabric("centerSecondary");
+    const smallLabels: Record<Exclude<DoubleNinePatchRole, "solid">, string> = {
+      cornerPrimary: "corner nine-patch corners & centres",
+      cornerSecondary: "corner nine-patch edges",
+      centerPrimary: "centre nine-patch corners & centre",
+      centerSecondary: "centre nine-patch edges",
+    };
+    addSquares(reqs[solid], "Large setting squares||4 per block, one between each pair of nine-patches", c.solid*n, d.largeCut, s.fabricWidth);
+    // Small squares share one cut size, so roles sharing a fabric share strips.
+    const small = new Map<FabricKey, { count: number; labels: string[] }>();
+    for (const role of ["cornerPrimary", "cornerSecondary", "centerPrimary", "centerSecondary"] as const) {
+      const f = fabric(role), entry = small.get(f) ?? { count: 0, labels: [] };
+      entry.count += c[role]*n; entry.labels.push(smallLabels[role]); small.set(f, entry);
+    }
+    for (const [f, entry] of small) addSquares(reqs[f], `Small nine-patch squares||${entry.labels.join(" + ")}`, entry.count, d.smallCut, s.fabricWidth);
+    const exact = (v: number) => { const m = rulerMark(v); return m.relation === "exactly" ? `${m.label}` : `${v.toFixed(4)}" (${m.relation} the ${m.label} ruler mark)`; };
+    notes.push(
+      `Double Nine Patch: a 9 × 9 grid sewn as a 3 × 3 layout of ${exact(d.unit)} finished units — four corner nine-patches (Fabric ${cp} corners and centre, Fabric ${cs} edges), one centre nine-patch (Fabric ${mp} corners and centre, Fabric ${ms} edges) and four whole Fabric ${solid} setting squares. Small squares finish at ${exact(d.cell)}. 49 pieces per block: 4 large + 45 small squares.`,
+      `Cutting per block: Fabric ${solid}, 4 large squares at ${exact(d.largeCut)}; Fabric ${cp}, 20 small squares; Fabric ${cs}, 16 small squares; Fabric ${mp}, 5 small squares; Fabric ${ms}, 4 small squares — every small square cut at ${exact(d.smallCut)}. Cut sizes are exact (finished size + 1/2" for two 1/4" seams); ruler marks are guides, never permission to round down. Make one test block first.`,
+      ...(doubleNinePatchRulerFriendly(s.blockSize) ? [] : [`Ruler tip: a ${s.blockSize}" block gives small-square cuts that fall between eighth-inch ruler lines. Block sizes divisible by 1 1/8" — such as 9", 13 1/2" or 18" — cut every piece on an exact eighth-inch line.`]),
+      `Corner nine-patches (4): lay out each as row 1 = ${cp} / ${cs} / ${cp}, row 2 = ${cs} / ${cp} / ${cs}, row 3 = ${cp} / ${cs} / ${cp} (Fabric letters). Sew each row; press rows 1 and 3 toward the Fabric ${cp} corner squares (outward) and row 2 toward the Fabric ${cp} centre square (inward), so the seams nest when the rows meet. Pin at each nested intersection, join the rows and press the two row seams in one direction. Each unit measures ${exact(d.unitTrim)} square unfinished.`,
+      `Centre nine-patch (1): row 1 = ${mp} / ${ms} / ${mp}, row 2 = ${ms} / ${mp} / ${ms}, row 3 = ${mp} / ${ms} / ${mp}. Press rows 1 and 3 toward the Fabric ${mp} corners and row 2 toward the Fabric ${mp} centre so seams nest; join rows. Check ${exact(d.unitTrim)} square unfinished.`,
+      `Block: row 1 = top-left nine-patch / Fabric ${solid} square / top-right nine-patch; row 2 = Fabric ${solid} square / centre nine-patch / Fabric ${solid} square; row 3 = bottom-left nine-patch / Fabric ${solid} square / bottom-right nine-patch. Press Row 1 and Row 3 seams toward the Fabric ${solid} square (inward); press Row 2 seams outward toward the Fabric ${solid} squares, so every vertical intersection nests flat without bulk. Pin those intersections, join the rows and press the two long seams toward Row 2. Check ${exact(d.blockTrim)} square unfinished (${s.blockSize}" finished). Straight seams only; no triangles, templates or Y-seams.`,
+    );
+    if (sashWidth > 0) {
+      const sash = fabric("sashing"), vertical = (blocksAcross-1)*blocksDown, horizontal = (blocksDown-1)*blocksAcross;
+      const count = vertical+horizontal, intersections = (blocksAcross-1)*(blocksDown-1);
+      if (count>0) addRails(reqs[sash], "Sashing strips between blocks", count, s.blockSize+SEAM, sashWidth+SEAM, s.fabricWidth);
+      if (intersections>0) addSquares(reqs[sash], "Sashing intersection squares", intersections, sashWidth+SEAM, s.fabricWidth);
+      notes.push(`Sashing: cut ${count} Fabric ${sash} strips at ${exact(sashWidth+SEAM)} × ${exact(s.blockSize+SEAM)} (${vertical} vertical, ${horizontal} horizontal), plus ${intersections} same-fabric intersection squares at ${exact(sashWidth+SEAM)}. Join block rows with vertical strips, piece full-width horizontal sashing rows with intersections, then add the optional border last. No outer sashing frame.`);
+    } else notes.push("Join Double Nine Patch blocks edge to edge, all in the same orientation; add the optional border last.");
   } else if (s.pattern === "grecian-square") {
     const d = grecianSquareDimensions(s.blockSize), c = GRECIAN_SQUARE_COUNTS, n = blockCount;
     const fabric = (id: string): FabricKey => {

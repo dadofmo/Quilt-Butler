@@ -64,6 +64,19 @@ const borderSection: PatternSection = {
 
 const BASE_PATTERNS: PatternDefBase[] = [
   {
+    id: "double-nine-patch", name: "Double Nine Patch", hasMath: true,
+    intro: "A 9×9 block set as a 3×3 layout: four small nine-patches in the corners, a small nine-patch in the centre and four whole setting squares between them. The centre nine-patch uses its own two fabrics so it stands apart from the four corner nine-patches. Five adjustable fabrics, squares only, straight seams that nest; optional sashing and border.",
+    sections: [
+      { id: "solid", label: "Large setting squares", defaultFabric: "A", hint: "Four whole squares between the nine-patches (one on each side of the centre)." },
+      { id: "cornerPrimary", label: "Corner nine-patches: corners & centres", defaultFabric: "B", hint: "Five small squares in each of the four outer nine-patches (20 per block)." },
+      { id: "cornerSecondary", label: "Corner nine-patches: edge squares", defaultFabric: "C", hint: "Four small squares in each of the four outer nine-patches (16 per block)." },
+      { id: "centerPrimary", label: "Centre nine-patch: corners & centre", defaultFabric: "D", hint: "Five small squares in the middle nine-patch." },
+      { id: "centerSecondary", label: "Centre nine-patch: edge squares", defaultFabric: "E", hint: "Four small squares in the middle nine-patch." },
+      { id: "sashing", label: "Sashing between blocks", defaultFabric: "F", hint: "Optional; set to zero for edge-to-edge blocks." },
+      { ...borderSection, defaultFabric: "G" },
+    ],
+  },
+  {
     id: "union-square", name: "Union Square", hasMath: true,
     layouts: ["straight"],
     intro: "A striking traditional block drafted on a 6×6 grid: a central framed square surrounded by four quarter-square hourglass units and four corner four-patches. Four adjustable fabrics create a luminous diamond star framing the centre, flanked by outward-pointing edge triangles and corner accents. Pieced with straight seams, zero templates, and zero Y-seams; optional sashing and border.",
@@ -2400,6 +2413,7 @@ const BASE_PATTERNS: PatternDefBase[] = [
  * equal the distinct default fabrics across both blocks, excluding sashing/cornerstone/border.
  */
 export const PATTERN_META: Record<string, PatternMeta> = {
+  "double-nine-patch": { skill: "confident", fabricCount: 5, techniques: ["squares"], precut: "fat-quarter" },
   "union-square": { skill: "confident", fabricCount: 4, techniques: ["squares", "hst"] },
   "flying-dutchman": { skill: "confident", fabricCount: 3, techniques: ["squares", "hst"] },
   "grecian-square": { skill: "beginner", fabricCount: 4, techniques: ["squares", "hst", "strips"] },

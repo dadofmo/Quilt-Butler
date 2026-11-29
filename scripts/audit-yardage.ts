@@ -3163,6 +3163,34 @@ console.log("\n=== Fancy Contrary Wife: nine 12-inch blocks ===");
   check("Fancy Contrary Wife sashing bolt inches", finished.fabrics.find(x => x.fabric === "F")?.totalInches ?? -1, 12.5);
   check("Fancy Contrary Wife border bolt inches", finished.fabrics.find(x => x.fabric === "G")?.totalInches ?? -1, 17.5);
 }
+console.log("\n=== Double Nine Patch: nine blocks at 9, 12, 15 and 18 inches ===");
+{
+  // 44" bolt -> 42.5" usable. Small squares = block/9 + 0.5; large = block/3 + 0.5.
+  // Per block: 4 A, 20 B, 16 C, 5 D, 4 E (49 pieces).
+  const cases: [number, number, number][] = [[9, 1.5, 3.5], [12, 11 / 6, 4.5], [15, 13 / 6, 5.5], [18, 2.5, 6.5]];
+  for (const [block, small, large] of cases) {
+    const r = calculateYardage({ ...base(), pattern: "double-nine-patch", quiltWidth: block * 3, quiltHeight: block * 3, blockSize: block });
+    const per = (cut: number) => Math.floor(42.5 / cut);
+    const inches = (n: number, cut: number) => Math.ceil(n / per(cut)) * cut;
+    const f = (k: string) => r.fabrics.find(x => x.fabric === k);
+    check(`DNP ${block}" large squares count`, f("A")?.pieces[0].count ?? -1, 36);
+    check(`DNP ${block}" large cut`, f("A")?.pieces[0].w ?? -1, large);
+    check(`DNP ${block}" A bolt inches`, f("A")?.totalInches ?? -1, inches(36, large));
+    for (const [k, n] of [["B", 180], ["C", 144], ["D", 45], ["E", 36]] as const) {
+      check(`DNP ${block}" ${k} small count`, f(k)?.pieces[0].count ?? -1, n);
+      check(`DNP ${block}" ${k} small cut`, f(k)?.pieces[0].w ?? -1, small);
+      check(`DNP ${block}" ${k} bolt inches`, f(k)?.totalInches ?? -1, inches(n, small));
+    }
+    check(`DNP ${block}" total pieces`, r.fabrics.reduce((s, x) => s + x.pieces.reduce((t, p) => t + p.count, 0), 0), 441);
+  }
+  // 12-inch hand check: A 4 strips × 4.5 = 18; B 8 strips × 1.8333 = 14.6667.
+  const r12 = calculateYardage({ ...base(), pattern: "double-nine-patch", quiltWidth: 36, quiltHeight: 36 });
+  check("DNP 12-inch A hand check", r12.fabrics.find(x => x.fabric === "A")?.totalInches ?? -1, 18);
+  check("DNP 12-inch B hand check", r12.fabrics.find(x => x.fabric === "B")?.totalInches ?? -1, 8 * 11 / 6);
+  const finished = calculateYardage({ ...base(), pattern: "double-nine-patch", quiltWidth: 46, quiltHeight: 46, borderWidth: 3, sashingWidth: 2, assignments: { sashing: "F", border: "G" } });
+  check("DNP sashing: 12 strips + 4 intersections in five 2.5-inch strips", finished.fabrics.find(x => x.fabric === "F")?.totalInches ?? -1, 12.5);
+  check("DNP 40-inch inner border: five 3.5-inch strips", finished.fabrics.find(x => x.fabric === "G")?.totalInches ?? -1, 17.5);
+}
 console.log("\n=== Grecian Square: nine 12-inch blocks ===");
 {
   const r = calculateYardage({ ...base(), pattern: "grecian-square", quiltWidth: 36, quiltHeight: 36 });

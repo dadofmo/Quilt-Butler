@@ -5,6 +5,7 @@ import { HoveringHawksBlock } from "./HoveringHawksBlock";
 import { IndianPuzzleBlock } from "./IndianPuzzleBlock";
 import { EccentricStarBlock } from "./EccentricStarBlock";
 import { GrecianSquareBlock } from "./GrecianSquareBlock";
+import { DoubleNinePatchBlock } from "./DoubleNinePatchBlock";
 import { FlyingDutchmanBlock } from "./FlyingDutchmanBlock";
 import { PinwheelParlorBlock } from "./PinwheelParlorBlock";
 import { FancyContraryWifeBlock } from "./FancyContraryWifeBlock";
@@ -1513,6 +1514,8 @@ function MiniBlock({
       return <FlyingDutchmanBlock size={200} assignments={assignments} photos={photos} />;
     case "grecian-square":
       return <GrecianSquareBlock size={200} assignments={assignments} photos={photos} />;
+    case "double-nine-patch":
+      return <DoubleNinePatchBlock size={200} assignments={assignments} photos={photos} />;
     case "eccentric-star":
       return <EccentricStarBlock size={200} assignments={assignments} photos={photos} />;
     case "five-spot":
