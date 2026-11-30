@@ -27,11 +27,16 @@ describe("Double Nine Patch reference and construction",()=>{
       ["solid","A"],["cornerPrimary","B"],["cornerSecondary","C"],["centerPrimary","D"],["centerSecondary","E"],["sashing","F"],["border","G"],
     ]);
     expect(countBlockFabrics(p.sections)).toBe(5);
-    expect(PATTERN_META["double-nine-patch"]).toEqual({ skill:"confident", fabricCount:5, techniques:["squares"], precut:"fat-quarter" });
+    expect(PATTERN_META["double-nine-patch"]).toEqual({ skill:"confident", fabricCount:5, techniques:["squares"] });
     expect(p.layouts).toBeUndefined();
     expect(PATTERNS[0].id).toBe("nine-patch");
     expect(PATTERNS).toHaveLength(89);
     expect(thumbnailAssignments("double-nine-patch")).toEqual({ solid:"A", cornerPrimary:"B", cornerSecondary:"C", centerPrimary:"D", centerSecondary:"E" });
+  });
+
+  it("has no precut designation",()=>{
+    expect(getPattern("double-nine-patch")?.precut).toBeUndefined();
+    expect(PATTERN_META["double-nine-patch"].precut).toBeUndefined();
   });
 
   it("matches the reference cell map: large squares on the sides, checkerboard nine-patches, distinct centre",()=>{

@@ -2413,7 +2413,7 @@ const BASE_PATTERNS: PatternDefBase[] = [
  * equal the distinct default fabrics across both blocks, excluding sashing/cornerstone/border.
  */
 export const PATTERN_META: Record<string, PatternMeta> = {
-  "double-nine-patch": { skill: "confident", fabricCount: 5, techniques: ["squares"], precut: "fat-quarter" },
+  "double-nine-patch": { skill: "confident", fabricCount: 5, techniques: ["squares"] },
   "union-square": { skill: "confident", fabricCount: 4, techniques: ["squares", "hst"] },
   "flying-dutchman": { skill: "confident", fabricCount: 3, techniques: ["squares", "hst"] },
   "grecian-square": { skill: "beginner", fabricCount: 4, techniques: ["squares", "hst", "strips"] },
