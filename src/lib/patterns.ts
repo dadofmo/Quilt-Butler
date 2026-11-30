@@ -64,6 +64,16 @@ const borderSection: PatternSection = {
 
 const BASE_PATTERNS: PatternDefBase[] = [
   {
+    id: "practical-orchard", name: "The Practical Orchard", hasMath: true,
+    intro: "A two-fabric nine-patch: four Fabric A corner squares, four Fabric B edge squares and one hourglass (quarter-square triangle) centre with Fabric A triangles left and right and Fabric B triangles top and bottom. Sewn in three straight-seam rows with no templates or Y-seams. One starter pair makes two hourglass centres. Optional sashing and border.",
+    sections: [
+      { id: "corners", label: "Corner squares & hourglass side triangles", defaultFabric: "A", hint: "Four whole corner squares and the left and right triangles of the centre hourglass." },
+      { id: "edges", label: "Edge squares & hourglass top/bottom triangles", defaultFabric: "B", hint: "Four whole edge squares (top, bottom, left, right) and the top and bottom triangles of the centre hourglass." },
+      { id: "sashing", label: "Sashing between blocks", defaultFabric: "C", hint: "Optional; set to zero for edge-to-edge blocks." },
+      { ...borderSection, defaultFabric: "D" },
+    ],
+  },
+  {
     id: "double-nine-patch", name: "Double Nine Patch", hasMath: true,
     intro: "A 9×9 block set as a 3×3 layout: four small nine-patches in the corners, a small nine-patch in the centre and four whole setting squares between them. The centre nine-patch uses its own two fabrics so it stands apart from the four corner nine-patches. Five adjustable fabrics, squares only, straight seams that nest; optional sashing and border.",
     sections: [
@@ -2413,6 +2423,7 @@ const BASE_PATTERNS: PatternDefBase[] = [
  * equal the distinct default fabrics across both blocks, excluding sashing/cornerstone/border.
  */
 export const PATTERN_META: Record<string, PatternMeta> = {
+  "practical-orchard": { skill: "beginner", fabricCount: 2, techniques: ["squares", "hst"] },
   "double-nine-patch": { skill: "confident", fabricCount: 5, techniques: ["squares"] },
   "union-square": { skill: "confident", fabricCount: 4, techniques: ["squares", "hst"] },
   "flying-dutchman": { skill: "confident", fabricCount: 3, techniques: ["squares", "hst"] },

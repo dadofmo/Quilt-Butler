@@ -3191,6 +3191,29 @@ console.log("\n=== Double Nine Patch: nine blocks at 9, 12, 15 and 18 inches ===
   check("DNP sashing: 12 strips + 4 intersections in five 2.5-inch strips", finished.fabrics.find(x => x.fabric === "F")?.totalInches ?? -1, 12.5);
   check("DNP 40-inch inner border: five 3.5-inch strips", finished.fabrics.find(x => x.fabric === "G")?.totalInches ?? -1, 17.5);
 }
+console.log("\n=== The Practical Orchard: two-fabric nine-patch with hourglass centre ===");
+{
+  // 12-inch, nine blocks: 36 squares at 4.5 (9 per 42.5" strip -> 4 strips = 18) + 5 starters at 5.25 (8 per strip -> 1 strip) = 23.25 per fabric.
+  const r = calculateYardage({ ...base(), pattern: "practical-orchard", quiltWidth: 36, quiltHeight: 36 });
+  const f = (k: string) => r.fabrics.find(x => x.fabric === k);
+  for (const k of ["A", "B"]) {
+    check(`PO 12-inch ${k} plain squares`, f(k)?.pieces[0].count ?? -1, 36);
+    check(`PO 12-inch ${k} square cut`, f(k)?.pieces[0].w ?? -1, 4.5);
+    check(`PO 12-inch ${k} hourglass starters (ceil(9/2))`, f(k)?.pieces[1].count ?? -1, 5);
+    check(`PO 12-inch ${k} hourglass starter cut (4 + 1.25)`, f(k)?.pieces[1].w ?? -1, 5.25);
+    check(`PO 12-inch ${k} bolt inches`, f(k)?.totalInches ?? -1, 23.25);
+  }
+  // 10-inch: unit 3.3333 -> squares 3.8333 (11 per strip -> 4 strips) + starters 4.5833 rounded UP to 4.625 (9 per strip -> 1 strip).
+  const ten = calculateYardage({ ...base(), pattern: "practical-orchard", quiltWidth: 30, quiltHeight: 30, blockSize: 10 });
+  check("PO 10-inch starter rounds up to 4.625", ten.fabrics.find(x => x.fabric === "A")?.pieces[1].w ?? -1, 4.625);
+  check("PO 10-inch A bolt inches", ten.fabrics.find(x => x.fabric === "A")?.totalInches ?? -1, 4 * 23 / 6 + 4.625);
+  // Twelve blocks -> six pairs, no spares.
+  const twelve = calculateYardage({ ...base(), pattern: "practical-orchard", quiltWidth: 48, quiltHeight: 36 });
+  check("PO twelve blocks: six starter pairs", twelve.fabrics.find(x => x.fabric === "B")?.pieces[1].count ?? -1, 6);
+  const finished = calculateYardage({ ...base(), pattern: "practical-orchard", quiltWidth: 46, quiltHeight: 46, borderWidth: 3, sashingWidth: 2 });
+  check("PO sashing: 12 strips + 4 intersections in five 2.5-inch strips", finished.fabrics.find(x => x.fabric === "C")?.totalInches ?? -1, 12.5);
+  check("PO border: five 3.5-inch strips", finished.fabrics.find(x => x.fabric === "D")?.totalInches ?? -1, 17.5);
+}
 console.log("\n=== Grecian Square: nine 12-inch blocks ===");
 {
   const r = calculateYardage({ ...base(), pattern: "grecian-square", quiltWidth: 36, quiltHeight: 36 });

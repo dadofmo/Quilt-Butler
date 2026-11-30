@@ -31,18 +31,18 @@ export default function PatternPicker() {
     <>
       <Helmet>
         <title>QuiltButler — Free Quilt Planner & Fabric Calculator</title>
-        <meta name="description" content="Plan quilts with QuiltButler: explore 80+ patterns, visualize fabrics, design your own block, use cutting guides, and calculate fabric needs. Nine Patch is free; upgrade to unlock all other patterns and tools." />
+        <meta name="description" content="Plan quilts with QuiltButler: explore 90+ patterns, visualize fabrics, design your own block, use cutting guides, and calculate fabric needs. Nine Patch is free; upgrade to unlock all other patterns and tools." />
         <link rel="canonical" href="https://quiltbutler.com/" />
         <link rel="preload" as="image" href={quiltButlerLogo} fetchPriority="high" />
         <meta property="og:title" content="QuiltButler — Free Quilt Planner & Fabric Calculator" />
-        <meta property="og:description" content="Plan quilts with QuiltButler: explore 80+ patterns, visualize fabrics, design your own block, use cutting guides, and calculate fabric needs. Nine Patch is free; upgrade to unlock all other patterns and tools." />
+        <meta property="og:description" content="Plan quilts with QuiltButler: explore 90+ patterns, visualize fabrics, design your own block, use cutting guides, and calculate fabric needs. Nine Patch is free; upgrade to unlock all other patterns and tools." />
         <meta property="og:url" content="https://quiltbutler.com/" />
         <script type="application/ld+json">{JSON.stringify({
           "@context": "https://schema.org",
           "@type": "WebApplication",
           "name": "QuiltButler",
           "url": "https://quiltbutler.com/",
-          "description": "Plan quilts with QuiltButler: explore 80+ patterns, visualize fabrics, design your own block, use cutting guides, and calculate fabric needs. Nine Patch is free; upgrade to unlock all other patterns and tools.",
+          "description": "Plan quilts with QuiltButler: explore 90+ patterns, visualize fabrics, design your own block, use cutting guides, and calculate fabric needs. Nine Patch is free; upgrade to unlock all other patterns and tools.",
           "applicationCategory": "DesignApplication",
           "operatingSystem": "Any",
           "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }

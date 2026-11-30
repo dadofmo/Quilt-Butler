@@ -6,6 +6,7 @@ import { indianPuzzleDimensions } from "./indian-puzzle";
 import { PINWHEEL_PARLOR_COUNTS, pinwheelParlorDimensions } from "./pinwheel-parlor";
 import { FLYING_DUTCHMAN_CELLS, FLYING_DUTCHMAN_COUNTS, OPPOSITE_CORNER, flyingDutchmanDimensions, seamFor } from "./flying-dutchman";
 import { DOUBLE_NINE_PATCH_COUNTS, doubleNinePatchDimensions, doubleNinePatchRulerFriendly, type DoubleNinePatchRole } from "./double-nine-patch";
+import { PRACTICAL_ORCHARD_COUNTS, practicalOrchardDimensions, practicalOrchardQstPairs } from "./practical-orchard";
 import { GRECIAN_SQUARE_CORNERS, GRECIAN_SQUARE_COUNTS, GRECIAN_SQUARE_SIDES, grecianSquareDimensions } from "./grecian-square";
 import { ECCENTRIC_STAR_CELLS, ECCENTRIC_STAR_COUNTS, eccentricStarDimensions } from "./eccentric-star";
 import { fancyContraryDimensions } from "./fancy-contrary-wife";
@@ -260,7 +261,7 @@ export function calculateYardage(s: PlannerState): CalcResult {
   const isAlbumCross = s.pattern === "album-cross";
   const isButlersTrellis = s.pattern === "butlers-trellis";
   const isContraryWife = s.pattern === "contrary-wife";
-  const isJericho = s.pattern === "double-nine-patch" || s.pattern === "union-square" || s.pattern === "flying-dutchman" || s.pattern === "grecian-square" || s.pattern === "pinwheel-parlor" || s.pattern === "dakota-gold" || s.pattern === "hovering-hawks" || s.pattern === "indian-puzzle" || s.pattern === "eccentric-star" || s.pattern === "fancy-contrary-wife" || s.pattern === "five-spot" || s.pattern === "eight-hands-around" || s.pattern === "wedding-rings" || s.pattern === "walls-of-jericho" || s.pattern === "country-roads" || s.pattern === "fools-square" || s.pattern === "dumbbell" || s.pattern === "broken-wheel";
+  const isJericho = s.pattern === "practical-orchard" || s.pattern === "double-nine-patch" || s.pattern === "union-square" || s.pattern === "flying-dutchman" || s.pattern === "grecian-square" || s.pattern === "pinwheel-parlor" || s.pattern === "dakota-gold" || s.pattern === "hovering-hawks" || s.pattern === "indian-puzzle" || s.pattern === "eccentric-star" || s.pattern === "fancy-contrary-wife" || s.pattern === "five-spot" || s.pattern === "eight-hands-around" || s.pattern === "wedding-rings" || s.pattern === "walls-of-jericho" || s.pattern === "country-roads" || s.pattern === "fools-square" || s.pattern === "dumbbell" || s.pattern === "broken-wheel";
   const isDuckAndDuckling = s.pattern === "duck-and-duckling" || s.pattern === "kansas-star";
   const isArkansasCrossroads = s.pattern === "arkansas-crossroads";
   const isAtticWindow = s.pattern === "attic-window";
@@ -1120,6 +1121,44 @@ export function calculateYardage(s: PlannerState): CalcResult {
       if (intersections>0) addSquares(reqs[sash], "Sashing intersection squares", intersections, sashWidth+SEAM, s.fabricWidth);
       notes.push(`Sashing: cut ${count} Fabric ${sash} strips at ${exact(sashWidth+SEAM)} × ${exact(s.blockSize+SEAM)} (${vertical} vertical, ${horizontal} horizontal), plus ${intersections} same-fabric intersection squares at ${exact(sashWidth+SEAM)}. Join block rows with vertical strips, piece full-width horizontal sashing rows with intersections, then add the optional border last. No outer sashing frame.`);
     } else notes.push("Join Double Nine Patch blocks edge to edge, all in the same orientation; add the optional border last.");
+  } else if (s.pattern === "practical-orchard") {
+    const d = practicalOrchardDimensions(s.blockSize), c = PRACTICAL_ORCHARD_COUNTS, n = blockCount;
+    const fabric = (id: string): FabricKey => {
+      const section = pattern.sections.find(section => section.id === id);
+      if (!section) throw new Error(`Missing The Practical Orchard section: ${id}`);
+      return s.assignments[id] ?? section.defaultFabric;
+    };
+    const a = fabric("corners"), b = fabric("edges"), q = practicalOrchardQstPairs(n);
+    // Pool identical cuts by the actual assigned fabric so one fabric never splits a strip.
+    const groups = new Map<string, { fabric: FabricKey; label: string; size: number; count: number; uses: string[] }>();
+    const add = (f: FabricKey, label: string, count: number, size: number, use: string) => {
+      const key = `${f}:${label}`;
+      const e = groups.get(key) ?? { fabric: f, label, size, count: 0, uses: [] };
+      e.count += count; e.uses.push(use); groups.set(key, e);
+    };
+    add(a, "Plain squares", c.cornerSquares*n, d.unitTrim, `${c.cornerSquares} per block: corner squares`);
+    add(b, "Plain squares", c.edgeSquares*n, d.unitTrim, `${c.edgeSquares} per block: top, bottom, left and right edge squares`);
+    add(a, "Hourglass QST starter squares", q.pairs, d.qstStarter, `pair with Fabric ${b}; one pair makes two hourglass units`);
+    add(b, "Hourglass QST starter squares", q.pairs, d.qstStarter, `pair with Fabric ${a}; one pair makes two hourglass units`);
+    for (const e of groups.values()) addSquares(reqs[e.fabric], `${e.label}||${e.uses.join("; ")}`, e.count, e.size, s.fabricWidth);
+    const exact = (v: number) => { const m = rulerMark(v); return `${v.toFixed(4)}" (${m.relation} ${m.label} ruler mark)`; };
+    const rounded = d.qstStarter - (d.unit + 1.25) > 1e-9;
+    notes.push(
+      `The Practical Orchard: a 3 × 3 nine-patch of ${exact(d.unit)} finished units — four whole Fabric ${a} corner squares, four whole Fabric ${b} edge squares and one hourglass (quarter-square triangle, QST) centre with Fabric ${a} triangles on the left and right and Fabric ${b} triangles on the top and bottom. Reference white lines are seams, not fabric strips.`,
+      `Cutting per block: Fabric ${a} — 4 corner squares at ${exact(d.unitTrim)}; Fabric ${b} — 4 edge squares at ${exact(d.unitTrim)}. Hourglass centres for the whole quilt: ${q.pairs} Fabric ${a} and ${q.pairs} Fabric ${b} starter squares at ${d.qstStarter.toFixed(3)}" (finished unit + 1 1/4"${rounded ? ", rounded UP to the next 1/8\"" : ""}). Each ${a}/${b} pair makes two hourglass units, so ${q.pairs} pair${q.pairs === 1 ? "" : "s"} make${q.pairs === 1 ? "s" : ""} ${q.units} for ${n} block${n === 1 ? "" : "s"}${q.spare ? ` (${q.spare} spare)` : ""}. Plain-square cuts are exact — ruler marks are guides, never permission to round down. Make one test block before chain-piecing.`,
+      `Hourglass stage 1: place one Fabric ${a} starter and one Fabric ${b} starter right sides together (RST). Draw one diagonal on the lighter square, sew 1/4" on both sides of the line, cut on the line and open. Press both seams toward Fabric ${b}. You now have two ${a}/${b} half-square triangles (HSTs). Do NOT trim them — the 1 1/4" formula only works with the full-size HSTs.`,
+      `Hourglass stage 2: lay the two HSTs RST with Fabric ${a} facing Fabric ${b} so the diagonal seams line up and nest (they were pressed the same way, so they butt together). Pin at the centre. Draw the other diagonal, corner to corner and perpendicular to that seam, sew 1/4" on both sides, cut on the line and open. This makes two identical hourglass units, each with Fabric ${a} opposite Fabric ${a} and Fabric ${b} opposite Fabric ${b}. Press the final seam open to spread the bulk where all four triangles meet; handle the bias edges gently.`,
+      `Square up each hourglass to ${exact(d.unitTrim)} UNFINISHED${rounded ? " (it starts a little oversized because the starter was rounded up)" : " — it should already measure this; trim only slivers if needed"}, keeping the centre crossing exactly in the middle and both diagonal seams running into the corners.`,
+      `Row 1 (top): Fabric ${a} corner square / Fabric ${b} edge square / Fabric ${a} corner square. Row 2 (middle): Fabric ${b} edge square / hourglass turned so its Fabric ${a} triangles sit on the left and right sides and its Fabric ${b} triangles on the top and bottom / Fabric ${b} edge square. Row 3 (bottom): same as row 1. Sew each row with accurate 1/4" seams. Press rows 1 and 3 toward the Fabric ${b} centre square and row 2 outward toward the Fabric ${b} edge squares, away from the hourglass, so every seam nests.`,
+      `Join row 1 to row 2 and row 2 to row 3, nesting seams and pinning at each intersection. With the hourglass on top, sew through the point where its diagonal seams cross the 1/4" line so its four corners stay sharp. Press both row seams away from the middle row. Check ${exact(d.blockTrim)} square unfinished (${s.blockSize}" finished). Straight seams only; no templates or Y-seams.`,
+    );
+    if (sashWidth > 0) {
+      const sash = fabric("sashing"), vertical = (blocksAcross-1)*blocksDown, horizontal = (blocksDown-1)*blocksAcross;
+      const count = vertical+horizontal, intersections = (blocksAcross-1)*(blocksDown-1);
+      if (count>0) addRails(reqs[sash], "Sashing strips between blocks", count, s.blockSize+SEAM, sashWidth+SEAM, s.fabricWidth);
+      if (intersections>0) addSquares(reqs[sash], "Sashing intersection squares", intersections, sashWidth+SEAM, s.fabricWidth);
+      notes.push(`Sashing: cut ${count} Fabric ${sash} strips at ${exact(sashWidth+SEAM)} × ${exact(s.blockSize+SEAM)} (${vertical} vertical, ${horizontal} horizontal), plus ${intersections} same-fabric intersection squares at ${exact(sashWidth+SEAM)}. Join block rows with vertical strips, piece full-width horizontal sashing rows with intersections, then add the optional border last.`);
+    } else notes.push("Join The Practical Orchard blocks edge to edge, all facing the same way as the block diagram; add the optional border last.");
   } else if (s.pattern === "grecian-square") {
     const d = grecianSquareDimensions(s.blockSize), c = GRECIAN_SQUARE_COUNTS, n = blockCount;
     const fabric = (id: string): FabricKey => {

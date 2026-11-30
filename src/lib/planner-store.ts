@@ -26,6 +26,7 @@ export type PatternId =
   | "union-square"
   | "flying-dutchman"
   | "grecian-square"
+  | "practical-orchard"
   | "pinwheel-parlor"
   | "dakota-gold"
   | "sawtooth"
