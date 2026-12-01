@@ -22,6 +22,7 @@ export type BlockLayout =
 
 
 export type PatternId =
+  | "wyoming-valley"
   | "double-nine-patch"
   | "union-square"
   | "flying-dutchman"

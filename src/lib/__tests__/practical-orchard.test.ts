@@ -29,7 +29,7 @@ describe("The Practical Orchard reference and construction",()=>{
     expect(countBlockFabrics(p.sections)).toBe(2);
     expect(p.sections.map(s=>[s.id,s.defaultFabric])).toEqual([["corners","A"],["edges","B"],["sashing","C"],["border","D"]]);
     expect(PATTERNS[0].id).toBe("nine-patch");
-    expect(PATTERNS).toHaveLength(90);
+    expect(PATTERNS).toHaveLength(91);
   });
   it("matches the reference: A corners, B edges, hourglass A left/right and B top/bottom",()=>{
     expect(PRACTICAL_ORCHARD_CELLS).toEqual([["corners","edges","corners"],["edges","hourglass","edges"],["corners","edges","corners"]]);

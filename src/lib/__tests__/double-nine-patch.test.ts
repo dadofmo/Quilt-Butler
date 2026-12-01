@@ -30,7 +30,7 @@ describe("Double Nine Patch reference and construction",()=>{
     expect(PATTERN_META["double-nine-patch"]).toEqual({ skill:"confident", fabricCount:5, techniques:["squares"] });
     expect(p.layouts).toBeUndefined();
     expect(PATTERNS[0].id).toBe("nine-patch");
-    expect(PATTERNS).toHaveLength(90);
+    expect(PATTERNS).toHaveLength(91);
     expect(thumbnailAssignments("double-nine-patch")).toEqual({ solid:"A", cornerPrimary:"B", cornerSecondary:"C", centerPrimary:"D", centerSecondary:"E" });
   });
 

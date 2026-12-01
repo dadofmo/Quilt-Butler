@@ -64,6 +64,19 @@ const borderSection: PatternSection = {
 
 const BASE_PATTERNS: PatternDefBase[] = [
   {
+    id: "wyoming-valley", name: "Wyoming Valley", hasMath: true,
+    layouts: ["straight", "alternating"],
+    intro: "A bold 6×6 star: four coral-style chevrons point into a framed centre pinwheel, with dark star frames and corner accents set on a plain background. Four whole corner squares and 32 two-at-a-time half-square triangles, sewn as a nine-patch of 2×2 units (or row by row) with straight seams only — no templates or Y-seams. Four adjustable fabrics; optional sashing and border.",
+    sections: [
+      { id: "background", label: "Background plain corners & star ground", defaultFabric: "A", hint: "Four whole corner squares and the background halves of 22 HSTs." },
+      { id: "darkStar", label: "Dark star frame & corner accents", defaultFabric: "B", hint: "Twelve corner-unit triangles and four centre pinwheel triangles." },
+      { id: "starPoints", label: "Primary star chevrons", defaultFabric: "C", hint: "The sixteen triangles forming the four outward chevrons." },
+      { id: "innerAccent", label: "Inner accent star & centre pinwheel", defaultFabric: "D", hint: "Eight inner chevron triangles and two centre pinwheel triangles." },
+      { id: "sashing", label: "Sashing between blocks", defaultFabric: "E", hint: "Optional; set to zero for edge-to-edge blocks." },
+      { ...borderSection, defaultFabric: "F" },
+    ],
+  },
+  {
     id: "practical-orchard", name: "The Practical Orchard", hasMath: true,
     intro: "A two-fabric nine-patch: four Fabric A corner squares, four Fabric B edge squares and one hourglass (quarter-square triangle) centre with Fabric A triangles left and right and Fabric B triangles top and bottom. Sewn in three straight-seam rows with no templates or Y-seams. One starter pair makes two hourglass centres. Optional sashing and border.",
     sections: [
@@ -2423,6 +2436,7 @@ const BASE_PATTERNS: PatternDefBase[] = [
  * equal the distinct default fabrics across both blocks, excluding sashing/cornerstone/border.
  */
 export const PATTERN_META: Record<string, PatternMeta> = {
+  "wyoming-valley": { skill: "intermediate", fabricCount: 4, techniques: ["squares", "hst"] },
   "practical-orchard": { skill: "beginner", fabricCount: 2, techniques: ["squares", "hst"] },
   "double-nine-patch": { skill: "confident", fabricCount: 5, techniques: ["squares"] },
   "union-square": { skill: "confident", fabricCount: 4, techniques: ["squares", "hst"] },

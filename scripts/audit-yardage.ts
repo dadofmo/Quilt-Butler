@@ -3257,6 +3257,33 @@ console.log("\n=== Hovering Hawks: nine 12-inch blocks ===");
   check("Hovering Hawks sashing bolt inches", finished.fabrics.find(x => x.fabric === "F")?.totalInches ?? -1, 12.5);
   check("Hovering Hawks border bolt inches", finished.fabrics.find(x => x.fabric === "G")?.totalInches ?? -1, 17.5);
 }
+console.log("\n=== Wyoming Valley: nine 12-inch and nine 9-inch blocks ===");
+{
+  const r = calculateYardage({ ...base(), pattern: "wyoming-valley", quiltWidth: 36, quiltHeight: 36 });
+  // Hand math, 42.5" usable. Unit 2", trim 2.5", starter 3".
+  // A = 36 corner squares (17/strip -> 3 strips = 7.5") + 99 starters (14/strip -> 8 strips = 24").
+  check("Wyoming Valley background bolt inches", r.fabrics.find(x => x.fabric === "A")?.totalInches ?? -1, 31.5);
+  // B = 72 starters (63 with A + 9 with D) -> 6 strips = 18"; C = 72 (36 with A + 36 with D) -> 18".
+  check("Wyoming Valley dark star bolt inches", r.fabrics.find(x => x.fabric === "B")?.totalInches ?? -1, 18);
+  check("Wyoming Valley star points bolt inches", r.fabrics.find(x => x.fabric === "C")?.totalInches ?? -1, 18);
+  // D = 45 starters (36 with C + 9 with B) -> 4 strips = 12".
+  check("Wyoming Valley inner accent bolt inches", r.fabrics.find(x => x.fabric === "D")?.totalInches ?? -1, 12);
+  const starters = (f: string) => r.fabrics.find(x => x.fabric === f)?.pieces.filter(p => p.label.startsWith("HST starter")).reduce((n, p) => n + p.count, 0) ?? -1;
+  check("Wyoming Valley A starters (11/block)", starters("A"), 99);
+  check("Wyoming Valley B starters (8/block)", starters("B"), 72);
+  check("Wyoming Valley C starters (8/block)", starters("C"), 72);
+  check("Wyoming Valley D starters (5/block)", starters("D"), 45);
+  const turned = calculateYardage({ ...base(), pattern: "wyoming-valley", quiltWidth: 36, quiltHeight: 36, blockLayout: "alternating" });
+  check("Wyoming Valley turning leaves background inches unchanged", turned.fabrics.find(x => x.fabric === "A")?.totalInches ?? -1, 31.5);
+  const nine = calculateYardage({ ...base(), pattern: "wyoming-valley", quiltWidth: 27, quiltHeight: 27, blockSize: 9 });
+  // Unit 1.5", trim 2", starter 2.5": A = 36 (21/strip, 2 strips = 4") + 99 (17/strip, 6 strips = 15").
+  check("Wyoming Valley 9-inch background inches", nine.fabrics.find(x => x.fabric === "A")?.totalInches ?? -1, 19);
+  check("Wyoming Valley 9-inch dark star inches", nine.fabrics.find(x => x.fabric === "B")?.totalInches ?? -1, 12.5);
+  check("Wyoming Valley 9-inch inner accent inches", nine.fabrics.find(x => x.fabric === "D")?.totalInches ?? -1, 7.5);
+  const finished = calculateYardage({ ...base(), pattern: "wyoming-valley", quiltWidth: 46, quiltHeight: 46, borderWidth: 3, sashingWidth: 2 });
+  check("Wyoming Valley sashing bolt inches", finished.fabrics.find(x => x.fabric === "E")?.totalInches ?? -1, 12.5);
+  check("Wyoming Valley border bolt inches", finished.fabrics.find(x => x.fabric === "F")?.totalInches ?? -1, 17.5);
+}
 console.log("\n=== Flying Dutchman: nine 12-inch blocks ===");
 {
   const r = calculateYardage({ ...base(), pattern: "flying-dutchman", quiltWidth: 36, quiltHeight: 36 });
