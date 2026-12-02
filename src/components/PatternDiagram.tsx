@@ -7,6 +7,7 @@ import { EccentricStarBlock } from "./EccentricStarBlock";
 import { GrecianSquareBlock } from "./GrecianSquareBlock";
 import { PracticalOrchardBlock } from "./PracticalOrchardBlock";
 import { WyomingValleyBlock } from "./WyomingValleyBlock";
+import { TwinkleLatticeBlock } from "./TwinkleLatticeBlock";
 import { DoubleNinePatchBlock } from "./DoubleNinePatchBlock";
 import { FlyingDutchmanBlock } from "./FlyingDutchmanBlock";
 import { PinwheelParlorBlock } from "./PinwheelParlorBlock";
@@ -125,6 +126,8 @@ function renderInner(
       return <UnionSquareBlock size={200} assignments={a} photos={photos} />;
     case "flying-dutchman":
       return <FlyingDutchmanBlock size={200} assignments={a} photos={photos} />;
+    case "twinkle-lattice":
+      return <TwinkleLatticeBlock size={200} assignments={a} photos={photos} />;
     case "wyoming-valley":
       return <WyomingValleyBlock size={200} assignments={a} photos={photos} />;
     case "practical-orchard":

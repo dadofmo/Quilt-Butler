@@ -8,6 +8,7 @@ import { EccentricStarBlock } from "./EccentricStarBlock";
 import { GrecianSquareBlock } from "./GrecianSquareBlock";
 import { PracticalOrchardBlock } from "./PracticalOrchardBlock";
 import { WyomingValleyBlock } from "./WyomingValleyBlock";
+import { TwinkleLatticeBlock } from "./TwinkleLatticeBlock";
 import { FlyingDutchmanBlock } from "./FlyingDutchmanBlock";
 import { PinwheelParlorBlock } from "./PinwheelParlorBlock";
 import { FancyContraryWifeBlock } from "./FancyContraryWifeBlock";
@@ -58,6 +59,7 @@ const PATTERN_ALT: Record<PatternId, string> = {
   "double-nine-patch": "Double Nine Patch: four small corner nine-patches and a contrasting centre nine-patch separated by four large setting squares",
   "union-square": "Union Square: four corner four-patches and four hourglass side units surrounding a whole centre square in four fabrics",
   "flying-dutchman": "Flying Dutchman: a four-by-four block with four background squares, eight outward-flying wing triangles and a four-triangle spinning centre star in three fabrics",
+  "twinkle-lattice": "Twinkle Lattice: a four-by-four block of sixteen half-square triangles forming a lattice frame and ring around an on-point centre diamond, with accent triangles in the outer corners, in four fabrics",
   "wyoming-valley": "Wyoming Valley: a six-by-six star of four chevrons pointing into a framed centre pinwheel, with dark corner accents on a plain background in four fabrics",
   "practical-orchard": "The Practical Orchard: a two-fabric nine-patch of four corner squares and four edge squares around an hourglass centre",
   "grecian-square": "Grecian Square: a nine-patch of four half-square-triangle corners and four two-bar side units around a whole centre square",
@@ -233,6 +235,8 @@ export function PatternThumb({ pattern, size = 96 }: Props) {
       return <svg {...common}><UnionSquareBlock size={90} assignments={thumbnailAssignments(pattern)} /></svg>;
     case "flying-dutchman":
       return <svg {...common}><FlyingDutchmanBlock size={90} assignments={thumbnailAssignments(pattern)} /></svg>;
+    case "twinkle-lattice":
+      return <svg {...common}><TwinkleLatticeBlock size={90} assignments={thumbnailAssignments(pattern)} /></svg>;
     case "wyoming-valley":
       return <svg {...common}><WyomingValleyBlock size={90} assignments={thumbnailAssignments(pattern)} /></svg>;
     case "practical-orchard":

@@ -64,6 +64,19 @@ const borderSection: PatternSection = {
 
 const BASE_PATTERNS: PatternDefBase[] = [
   {
+    id: "twinkle-lattice", name: "Twinkle Lattice", hasMath: true,
+    layouts: ["straight"],
+    intro: "A sparkling 4×4 block made entirely of half-square triangles: a lattice frame and ring surround an on-point centre diamond, with accent triangles twinkling in the four outer corners. Sixteen two-at-a-time HSTs, sewn as four identical 2×2 quadrants turned into place — straight seams only, no templates or Y-seams. Four adjustable fabrics; optional sashing and border.",
+    sections: [
+      { id: "cornerAccents", label: "Corner accent triangles", defaultFabric: "A", hint: "Four triangles at the block's outer corners." },
+      { id: "latticeFrame", label: "Lattice frame", defaultFabric: "B", hint: "Twelve triangles: four in the corner units facing in, eight along the edges facing out." },
+      { id: "latticeRing", label: "Lattice ring", defaultFabric: "C", hint: "Twelve triangles: eight along the edges facing in, four framing the centre diamond." },
+      { id: "twinkleCenter", label: "Twinkle centre diamond", defaultFabric: "D", hint: "Four triangles meeting at the block centre to form an on-point diamond." },
+      { id: "sashing", label: "Sashing between blocks", defaultFabric: "E", hint: "Optional; set to zero for edge-to-edge blocks." },
+      { ...borderSection, defaultFabric: "F" },
+    ],
+  },
+  {
     id: "wyoming-valley", name: "Wyoming Valley", hasMath: true,
     layouts: ["straight", "alternating"],
     intro: "A bold 6×6 star: four coral-style chevrons point into a framed centre pinwheel, with dark star frames and corner accents set on a plain background. Four whole corner squares and 32 two-at-a-time half-square triangles, sewn as a nine-patch of 2×2 units (or row by row) with straight seams only — no templates or Y-seams. Four adjustable fabrics; optional sashing and border.",
@@ -2436,6 +2449,7 @@ const BASE_PATTERNS: PatternDefBase[] = [
  * equal the distinct default fabrics across both blocks, excluding sashing/cornerstone/border.
  */
 export const PATTERN_META: Record<string, PatternMeta> = {
+  "twinkle-lattice": { skill: "beginner", fabricCount: 4, techniques: ["squares", "hst"] },
   "wyoming-valley": { skill: "intermediate", fabricCount: 4, techniques: ["squares", "hst"] },
   "practical-orchard": { skill: "beginner", fabricCount: 2, techniques: ["squares", "hst"] },
   "double-nine-patch": { skill: "confident", fabricCount: 5, techniques: ["squares"] },

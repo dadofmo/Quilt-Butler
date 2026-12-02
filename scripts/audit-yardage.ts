@@ -3257,6 +3257,39 @@ console.log("\n=== Hovering Hawks: nine 12-inch blocks ===");
   check("Hovering Hawks sashing bolt inches", finished.fabrics.find(x => x.fabric === "F")?.totalInches ?? -1, 12.5);
   check("Hovering Hawks border bolt inches", finished.fabrics.find(x => x.fabric === "G")?.totalInches ?? -1, 17.5);
 }
+console.log("\n=== Twinkle Lattice: nine 12-, 8-, 10- and 16-inch blocks ===");
+{
+  const inch = (r: ReturnType<typeof calculateYardage>, f: string) => r.fabrics.find(x => x.fabric === f)?.totalInches ?? -1;
+  const starters = (r: ReturnType<typeof calculateYardage>, f: string) => r.fabrics.find(x => x.fabric === f)?.pieces.filter(p => p.label.startsWith("HST starter")).reduce((n, p) => n + p.count, 0) ?? -1;
+  // 12" block: unit 3", trim 3.5", starter 4" -> 10 per 42.5" strip. Per block 2 A, 6 B, 6 C, 2 D.
+  const r = calculateYardage({ ...base(), pattern: "twinkle-lattice", quiltWidth: 36, quiltHeight: 36 });
+  check("Twinkle Lattice A starters (2/block)", starters(r, "A"), 18);
+  check("Twinkle Lattice B starters (6/block)", starters(r, "B"), 54);
+  check("Twinkle Lattice C starters (6/block)", starters(r, "C"), 54);
+  check("Twinkle Lattice D starters (2/block)", starters(r, "D"), 18);
+  check("Twinkle Lattice corner accent inches (18 -> 2 strips x 4)", inch(r, "A"), 8);
+  check("Twinkle Lattice frame inches (54 -> 6 strips x 4)", inch(r, "B"), 24);
+  check("Twinkle Lattice ring inches (54 -> 6 strips x 4)", inch(r, "C"), 24);
+  check("Twinkle Lattice centre inches (18 -> 2 strips x 4)", inch(r, "D"), 8);
+  // 8" block: unit 2", starter 3" -> 14 per strip.
+  const eight = calculateYardage({ ...base(), pattern: "twinkle-lattice", quiltWidth: 24, quiltHeight: 24, blockSize: 8 });
+  check("Twinkle Lattice 8-inch A inches (18 -> 2 x 3)", inch(eight, "A"), 6);
+  check("Twinkle Lattice 8-inch B inches (54 -> 4 x 3)", inch(eight, "B"), 12);
+  check("Twinkle Lattice 8-inch D inches (18 -> 2 x 3)", inch(eight, "D"), 6);
+  // 10" block: unit 2.5", starter 3.5" -> 12 per strip.
+  const ten = calculateYardage({ ...base(), pattern: "twinkle-lattice", quiltWidth: 30, quiltHeight: 30, blockSize: 10 });
+  check("Twinkle Lattice 10-inch A inches (18 -> 2 x 3.5)", inch(ten, "A"), 7);
+  check("Twinkle Lattice 10-inch C inches (54 -> 5 x 3.5)", inch(ten, "C"), 17.5);
+  // 16" block: unit 4", starter 5" -> 8 per strip.
+  const sixteen = calculateYardage({ ...base(), pattern: "twinkle-lattice", quiltWidth: 48, quiltHeight: 48, blockSize: 16 });
+  check("Twinkle Lattice 16-inch A inches (18 -> 3 x 5)", inch(sixteen, "A"), 15);
+  check("Twinkle Lattice 16-inch B inches (54 -> 7 x 5)", inch(sixteen, "B"), 35);
+  // 12" blocks, 2" sashing, 3" border on 46": 12 rails 2.5 x 12.5 (3/strip -> 4 strips) + 4 intersections (1 strip) = 12.5"; border 5 x 3.5".
+  const finished = calculateYardage({ ...base(), pattern: "twinkle-lattice", quiltWidth: 46, quiltHeight: 46, borderWidth: 3, sashingWidth: 2 });
+  check("Twinkle Lattice sashing bolt inches", inch(finished, "E"), 12.5);
+  check("Twinkle Lattice border bolt inches", inch(finished, "F"), 17.5);
+  check("Twinkle Lattice sashed quilt keeps nine blocks of B starters", starters(finished, "B"), 54);
+}
 console.log("\n=== Wyoming Valley: nine 12-inch and nine 9-inch blocks ===");
 {
   const r = calculateYardage({ ...base(), pattern: "wyoming-valley", quiltWidth: 36, quiltHeight: 36 });

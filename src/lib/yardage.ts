@@ -6,6 +6,7 @@ import { indianPuzzleDimensions } from "./indian-puzzle";
 import { PINWHEEL_PARLOR_COUNTS, pinwheelParlorDimensions } from "./pinwheel-parlor";
 import { FLYING_DUTCHMAN_CELLS, FLYING_DUTCHMAN_COUNTS, OPPOSITE_CORNER, flyingDutchmanDimensions, seamFor } from "./flying-dutchman";
 import { DOUBLE_NINE_PATCH_COUNTS, doubleNinePatchDimensions, doubleNinePatchRulerFriendly, type DoubleNinePatchRole } from "./double-nine-patch";
+import { TWINKLE_LATTICE_CELLS, TWINKLE_LATTICE_COUNTS, TWINKLE_LATTICE_PAIR_ROLES, describeTwinkleLatticeCell, twinkleLatticeDimensions, type TwinkleLatticePair, type TwinkleLatticeRole } from "./twinkle-lattice";
 import { WYOMING_VALLEY_CELLS, WYOMING_VALLEY_COUNTS, WYOMING_VALLEY_PAIR_ROLES, describeWyomingValleyCell, wyomingValleyDimensions, type WyomingValleyPair, type WyomingValleyRole } from "./wyoming-valley";
 import { PRACTICAL_ORCHARD_COUNTS, practicalOrchardDimensions, practicalOrchardQstPairs } from "./practical-orchard";
 import { GRECIAN_SQUARE_CORNERS, GRECIAN_SQUARE_COUNTS, GRECIAN_SQUARE_SIDES, grecianSquareDimensions } from "./grecian-square";
@@ -262,7 +263,7 @@ export function calculateYardage(s: PlannerState): CalcResult {
   const isAlbumCross = s.pattern === "album-cross";
   const isButlersTrellis = s.pattern === "butlers-trellis";
   const isContraryWife = s.pattern === "contrary-wife";
-  const isJericho = s.pattern === "wyoming-valley" || s.pattern === "practical-orchard" || s.pattern === "double-nine-patch" || s.pattern === "union-square" || s.pattern === "flying-dutchman" || s.pattern === "grecian-square" || s.pattern === "pinwheel-parlor" || s.pattern === "dakota-gold" || s.pattern === "hovering-hawks" || s.pattern === "indian-puzzle" || s.pattern === "eccentric-star" || s.pattern === "fancy-contrary-wife" || s.pattern === "five-spot" || s.pattern === "eight-hands-around" || s.pattern === "wedding-rings" || s.pattern === "walls-of-jericho" || s.pattern === "country-roads" || s.pattern === "fools-square" || s.pattern === "dumbbell" || s.pattern === "broken-wheel";
+  const isJericho = s.pattern === "twinkle-lattice" || s.pattern === "wyoming-valley" || s.pattern === "practical-orchard" || s.pattern === "double-nine-patch" || s.pattern === "union-square" || s.pattern === "flying-dutchman" || s.pattern === "grecian-square" || s.pattern === "pinwheel-parlor" || s.pattern === "dakota-gold" || s.pattern === "hovering-hawks" || s.pattern === "indian-puzzle" || s.pattern === "eccentric-star" || s.pattern === "fancy-contrary-wife" || s.pattern === "five-spot" || s.pattern === "eight-hands-around" || s.pattern === "wedding-rings" || s.pattern === "walls-of-jericho" || s.pattern === "country-roads" || s.pattern === "fools-square" || s.pattern === "dumbbell" || s.pattern === "broken-wheel";
   const isDuckAndDuckling = s.pattern === "duck-and-duckling" || s.pattern === "kansas-star";
   const isArkansasCrossroads = s.pattern === "arkansas-crossroads";
   const isAtticWindow = s.pattern === "attic-window";
@@ -1044,6 +1045,52 @@ export function calculateYardage(s: PlannerState): CalcResult {
       if (intersections>0) addSquares(reqs[sash], "Sashing intersection squares", intersections, sashWidth+SEAM, s.fabricWidth);
       notes.push(`Sashing: cut ${count} Fabric ${sash} strips at ${exact(sashWidth+SEAM)} × ${exact(s.blockSize+SEAM)} (${vertical} vertical, ${horizontal} horizontal), plus ${intersections} same-fabric intersection squares at ${exact(sashWidth+SEAM)}. Join block rows with vertical strips; piece horizontal sashing rows with intersections. No outer sashing frame. Add the optional border last.`);
     } else notes.push("Join Union Square blocks edge to edge in straight set, all facing the same way; add the optional border last.");
+  } else if (s.pattern === "twinkle-lattice") {
+    const d = twinkleLatticeDimensions(s.blockSize), c = TWINKLE_LATTICE_COUNTS, n = blockCount;
+    const fabric = (id: string): FabricKey => {
+      const section = pattern.sections.find(section => section.id === id);
+      if (!section) throw new Error(`Missing Twinkle Lattice section: ${id}`);
+      return s.assignments[id] ?? section.defaultFabric;
+    };
+    const f = (role: TwinkleLatticeRole) => fabric(role);
+    const corner = f("cornerAccents"), frame = f("latticeFrame"), ring = f("latticeRing"), centre = f("twinkleCenter");
+    const exact = (v: number) => { const m = rulerMark(v); return `${v.toFixed(4)}" (${m.relation} ${m.label} ruler mark)`; };
+    const starter = `${d.hstStarter.toFixed(3)}"`;
+    // Every starter is the same size, so all of one fabric's starters share strips.
+    const pairUse: Record<TwinkleLatticePair, string> = {
+      cornerFrame: "outer corner HSTs",
+      frameRing: "edge lattice HSTs",
+      ringCenter: "centre diamond HSTs",
+    };
+    const starters = new Map<FabricKey, { count: number; uses: string[] }>();
+    for (const pair of Object.keys(TWINKLE_LATTICE_PAIR_ROLES) as TwinkleLatticePair[]) {
+      const [x, y] = TWINKLE_LATTICE_PAIR_ROLES[pair], per = c.starterPairs[pair];
+      for (const [mine, partner] of [[x, y], [y, x]] as const) {
+        const entry = starters.get(f(mine)) ?? { count: 0, uses: [] };
+        entry.count += per*n; entry.uses.push(`${per} per block paired with Fabric ${f(partner)} for ${pairUse[pair]}`);
+        starters.set(f(mine), entry);
+      }
+    }
+    for (const [fab, e] of starters) addSquares(reqs[fab], `HST starter squares||${e.uses.join("; ")}; two HSTs per pair, trim to ${d.unitTrim.toFixed(4)}"`, e.count, d.hstStarter, s.fabricWidth);
+    const quadrant = [0, 1].map(dr => [0, 1].map(dc => describeTwinkleLatticeCell(TWINKLE_LATTICE_CELLS[dr][dc], f)).join(" | ")).join(" over ");
+    notes.push(
+      `Twinkle Lattice: a 4 × 4 grid of ${exact(d.unit)} finished units, every one a two-at-a-time HST — 16 HSTs, 32 triangles per block (4 Fabric ${corner}, 12 Fabric ${frame}, 12 Fabric ${ring}, 4 Fabric ${centre}). Straight seams only; no templates or Y-seams.`,
+      `Cutting per block: HST starter squares at ${starter} — Fabric ${corner}: 2 (paired with Fabric ${frame}); Fabric ${frame}: 6 (2 with Fabric ${corner}, 4 with Fabric ${ring}); Fabric ${ring}: 6 (4 with Fabric ${frame}, 2 with Fabric ${centre}); Fabric ${centre}: 2 (with Fabric ${ring}). 16 starter squares = 8 pairs. Starter counts are squares, not finished HSTs. Starters are oversized (unit + 1", rounded UP to an eighth) so every HST can be trimmed; never round a trim size down.`,
+      `Make the HSTs: place each starter right sides together with its partner, draw one diagonal on the lighter square, sew 1/4" on both sides of the line, cut on the line and press toward the darker fabric (or open). 2 Fabric ${corner}/${frame} pairs make the 4 outer corner HSTs, 4 Fabric ${frame}/${ring} pairs make the 8 edge HSTs, and 2 Fabric ${ring}/${centre} pairs make the 4 centre HSTs — exactly 16, no spares. Trim every HST to ${exact(d.unitTrim)} UNFINISHED with the seam exactly corner to corner; handle bias edges gently.`,
+      `Optional Magic 8 for the 8 Fabric ${frame}/${ring} HSTs: instead of 4 pairs, cut 1 Fabric ${frame} and 1 Fabric ${ring} square at ${exact(d.magicEightSquare)} per block (2 × unit + 1 3/4"), draw both diagonals on the lighter square, sew 1/4" on both sides of both lines, then cut horizontally, vertically and on both diagonals to get 8 HSTs. That size is exact with no trimming room; for room to trim, cut ${exact(d.magicEightSquare + 0.25)} instead. Magic 8 HSTs have bias outer edges, so press with care. The cutting list and yardage above use the two-at-a-time method.`,
+      `Quadrants (make 4, all alike): sew each 2 × 2 quadrant as two pairs, pressing the pairs in opposite directions so the centre seam nests, then join the pairs. Top-left quadrant as drawn: ${quadrant}. Fabric ${corner} sits at the block's outer corner and Fabric ${centre} points to the block centre. Each quadrant measures ${exact(d.quadrantTrim)} unfinished.`,
+      `Block assembly — four-patch of quadrants: place the top-left quadrant as drawn, turn the next a quarter turn clockwise for the top-right, a half turn for the bottom-right and three quarters for the bottom-left, so every Fabric ${centre} triangle meets at the centre to form the on-point diamond. Sew the top pair and bottom pair, pressing them in opposite directions, then join them matching the centre point. Swirl (spin) the centre seam allowance where the four Fabric ${centre} points meet and press it flat to remove bulk.`,
+      ...TWINKLE_LATTICE_CELLS.map((cells, row) => `Twinkle Lattice row ${row+1}, left to right: ` + cells.map(cell => describeTwinkleLatticeCell(cell, f)).join("; ") + "."),
+      `Check each block at ${exact(d.blockTrim)} square UNFINISHED (${s.blockSize}" finished). Make one test block before chain-piecing all ${n}.`,
+    );
+    if (sashWidth > 0) {
+      const sash = fabric("sashing"), vertical = (blocksAcross-1)*blocksDown, horizontal = (blocksDown-1)*blocksAcross;
+      const count = vertical+horizontal, intersections = (blocksAcross-1)*(blocksDown-1);
+      if (count>0) addRails(reqs[sash], "Sashing strips between blocks", count, s.blockSize+SEAM, sashWidth+SEAM, s.fabricWidth);
+      if (intersections>0) addSquares(reqs[sash], "Sashing intersection squares", intersections, sashWidth+SEAM, s.fabricWidth);
+      notes.push(`Sashing: cut ${count} Fabric ${sash} strips at ${exact(sashWidth+SEAM)} × ${exact(s.blockSize+SEAM)} (${vertical} vertical, ${horizontal} horizontal), plus ${intersections} same-fabric intersection squares at ${exact(sashWidth+SEAM)}. Join block rows with vertical strips, piece full-width horizontal sashing rows with intersections, then add the optional border last. No outer sashing frame.`);
+    } else notes.push("Join Twinkle Lattice blocks edge to edge in straight set, all facing the same way; add the optional border last.");
+    notes.push("Block setting — straight set only: Twinkle Lattice looks the same at every quarter turn, so turning blocks would not change the quilt.");
   } else if (s.pattern === "wyoming-valley") {
     const d = wyomingValleyDimensions(s.blockSize), c = WYOMING_VALLEY_COUNTS, n = blockCount;
     const fabric = (id: string): FabricKey => {
