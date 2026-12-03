@@ -6,6 +6,7 @@ import { indianPuzzleDimensions } from "./indian-puzzle";
 import { PINWHEEL_PARLOR_COUNTS, pinwheelParlorDimensions } from "./pinwheel-parlor";
 import { FLYING_DUTCHMAN_CELLS, FLYING_DUTCHMAN_COUNTS, OPPOSITE_CORNER, flyingDutchmanDimensions, seamFor } from "./flying-dutchman";
 import { DOUBLE_NINE_PATCH_COUNTS, doubleNinePatchDimensions, doubleNinePatchRulerFriendly, type DoubleNinePatchRole } from "./double-nine-patch";
+import { DIAMOND_WEAVE_CELLS, DIAMOND_WEAVE_COUNTS, DIAMOND_WEAVE_PAIR_ROLES, describeDiamondWeaveCell, diamondWeaveDimensions, type DiamondWeavePair, type DiamondWeaveRole } from "./diamond-weave";
 import { TWINKLE_LATTICE_CELLS, TWINKLE_LATTICE_COUNTS, TWINKLE_LATTICE_PAIR_ROLES, describeTwinkleLatticeCell, twinkleLatticeDimensions, type TwinkleLatticePair, type TwinkleLatticeRole } from "./twinkle-lattice";
 import { WYOMING_VALLEY_CELLS, WYOMING_VALLEY_COUNTS, WYOMING_VALLEY_PAIR_ROLES, describeWyomingValleyCell, wyomingValleyDimensions, type WyomingValleyPair, type WyomingValleyRole } from "./wyoming-valley";
 import { PRACTICAL_ORCHARD_COUNTS, practicalOrchardDimensions, practicalOrchardQstPairs } from "./practical-orchard";
@@ -263,7 +264,7 @@ export function calculateYardage(s: PlannerState): CalcResult {
   const isAlbumCross = s.pattern === "album-cross";
   const isButlersTrellis = s.pattern === "butlers-trellis";
   const isContraryWife = s.pattern === "contrary-wife";
-  const isJericho = s.pattern === "twinkle-lattice" || s.pattern === "wyoming-valley" || s.pattern === "practical-orchard" || s.pattern === "double-nine-patch" || s.pattern === "union-square" || s.pattern === "flying-dutchman" || s.pattern === "grecian-square" || s.pattern === "pinwheel-parlor" || s.pattern === "dakota-gold" || s.pattern === "hovering-hawks" || s.pattern === "indian-puzzle" || s.pattern === "eccentric-star" || s.pattern === "fancy-contrary-wife" || s.pattern === "five-spot" || s.pattern === "eight-hands-around" || s.pattern === "wedding-rings" || s.pattern === "walls-of-jericho" || s.pattern === "country-roads" || s.pattern === "fools-square" || s.pattern === "dumbbell" || s.pattern === "broken-wheel";
+  const isJericho = s.pattern === "diamond-weave" || s.pattern === "twinkle-lattice" || s.pattern === "wyoming-valley" || s.pattern === "practical-orchard" || s.pattern === "double-nine-patch" || s.pattern === "union-square" || s.pattern === "flying-dutchman" || s.pattern === "grecian-square" || s.pattern === "pinwheel-parlor" || s.pattern === "dakota-gold" || s.pattern === "hovering-hawks" || s.pattern === "indian-puzzle" || s.pattern === "eccentric-star" || s.pattern === "fancy-contrary-wife" || s.pattern === "five-spot" || s.pattern === "eight-hands-around" || s.pattern === "wedding-rings" || s.pattern === "walls-of-jericho" || s.pattern === "country-roads" || s.pattern === "fools-square" || s.pattern === "dumbbell" || s.pattern === "broken-wheel";
   const isDuckAndDuckling = s.pattern === "duck-and-duckling" || s.pattern === "kansas-star";
   const isArkansasCrossroads = s.pattern === "arkansas-crossroads";
   const isAtticWindow = s.pattern === "attic-window";
@@ -1045,6 +1046,58 @@ export function calculateYardage(s: PlannerState): CalcResult {
       if (intersections>0) addSquares(reqs[sash], "Sashing intersection squares", intersections, sashWidth+SEAM, s.fabricWidth);
       notes.push(`Sashing: cut ${count} Fabric ${sash} strips at ${exact(sashWidth+SEAM)} × ${exact(s.blockSize+SEAM)} (${vertical} vertical, ${horizontal} horizontal), plus ${intersections} same-fabric intersection squares at ${exact(sashWidth+SEAM)}. Join block rows with vertical strips; piece horizontal sashing rows with intersections. No outer sashing frame. Add the optional border last.`);
     } else notes.push("Join Union Square blocks edge to edge in straight set, all facing the same way; add the optional border last.");
+  } else if (s.pattern === "diamond-weave") {
+    const d = diamondWeaveDimensions(s.blockSize), c = DIAMOND_WEAVE_COUNTS, n = blockCount;
+    const fabric = (id: string): FabricKey => {
+      const section = pattern.sections.find(section => section.id === id);
+      if (!section) throw new Error(`Missing Diamond Weave section: ${id}`);
+      return s.assignments[id] ?? section.defaultFabric;
+    };
+    const f = (role: DiamondWeaveRole) => fabric(role);
+    const bg = f("background"), top = f("primaryRibbon"), under = f("secondaryRibbon"), accent = f("accentPoints");
+    const exact = (v: number) => { const m = rulerMark(v); return `${v.toFixed(4)}" (${m.relation} ${m.label} ruler mark)`; };
+    const starter = `${d.hstStarter.toFixed(3)}"`;
+    // Whole ribbon squares sit corner to corner on the diagonals, so none can merge into a bar.
+    if (top === under) addSquares(reqs[top], "Ribbon squares||8 per block (4 top ribbon + 4 under ribbon) along both diagonals", (c.plainSquares.primaryRibbon + c.plainSquares.secondaryRibbon)*n, d.unitTrim, s.fabricWidth);
+    else {
+      addSquares(reqs[top], "Top ribbon squares||4 per block along the top-left to bottom-right diagonal", c.plainSquares.primaryRibbon*n, d.unitTrim, s.fabricWidth);
+      addSquares(reqs[under], "Under ribbon squares||4 per block along the top-right to bottom-left diagonal", c.plainSquares.secondaryRibbon*n, d.unitTrim, s.fabricWidth);
+    }
+    // Every starter is the same size, so all of one fabric's starters share strips.
+    const pairUse: Record<DiamondWeavePair, string> = {
+      primaryBackground: "top ribbon edge HSTs",
+      secondaryBackground: "under ribbon edge HSTs",
+      accentBackground: "edge chevron HSTs",
+      ribbonCross: "ribbon crossing HSTs",
+    };
+    const starters = new Map<FabricKey, { count: number; uses: string[] }>();
+    for (const pair of Object.keys(DIAMOND_WEAVE_PAIR_ROLES) as DiamondWeavePair[]) {
+      const [x, y] = DIAMOND_WEAVE_PAIR_ROLES[pair], per = c.starterPairs[pair];
+      for (const [mine, partner] of [[x, y], [y, x]] as const) {
+        const entry = starters.get(f(mine)) ?? { count: 0, uses: [] };
+        entry.count += per*n; entry.uses.push(`${per} per block paired with Fabric ${f(partner)} for ${pairUse[pair]}`);
+        starters.set(f(mine), entry);
+      }
+    }
+    for (const [fab, e] of starters) addSquares(reqs[fab], `HST starter squares||${e.uses.join("; ")}; two HSTs per pair, trim to ${d.unitTrim.toFixed(4)}"`, e.count, d.hstStarter, s.fabricWidth);
+    notes.push(
+      `Diamond Weave: a 6 × 6 grid of ${exact(d.unit)} finished units — 8 whole squares (4 Fabric ${top}, 4 Fabric ${under}) and 28 two-at-a-time HSTs (64 pieces per block: 24 Fabric ${bg}, 16 Fabric ${top}, 16 Fabric ${under}, 8 Fabric ${accent}). The Fabric ${top} ribbon runs top-left to bottom-right and crosses over the Fabric ${under} ribbon at the centre; one Fabric ${accent} chevron sits at the middle of each edge. Straight seams only; no templates or Y-seams.`,
+      `Cutting per block: Fabric ${top} — 4 whole squares at ${exact(d.unitTrim)} and 6 HST starters at ${starter} (4 paired with Fabric ${bg}, 2 with Fabric ${under}); Fabric ${under} — 4 whole squares at ${exact(d.unitTrim)} and 6 starters (4 with Fabric ${bg}, 2 with Fabric ${top}); Fabric ${bg} — 12 starters (4 with Fabric ${top}, 4 with Fabric ${under}, 4 with Fabric ${accent}); Fabric ${accent} — 4 starters (all with Fabric ${bg}). Starter counts are squares, not finished HSTs. Starters are oversized (unit + 1", rounded UP to an eighth) so every HST can be trimmed; never round a plain cut or trim size down. The whole ribbon squares touch only at their corners, so each is cut separately.`,
+      `Make the HSTs: place each starter right sides together with its partner, draw one diagonal on the lighter square, sew 1/4" on both sides, cut on the line and press toward the darker fabric. 4 Fabric ${top}/${bg} pairs make 8 top ribbon edge HSTs, 4 Fabric ${under}/${bg} pairs make 8 under ribbon edge HSTs, 4 Fabric ${accent}/${bg} pairs make 8 edge chevron HSTs, and 2 Fabric ${top}/${under} pairs make the 4 ribbon crossing HSTs (one in the top-left and bottom-right block corners, two beside the centre) — exactly 28, no spares. Trim every HST to ${exact(d.unitTrim)} UNFINISHED with the seam exactly corner to corner; handle bias edges gently.`,
+      `Lay out all 36 units exactly as below before sewing. Each ribbon's HST seams line up into one straight diagonal edge, and each edge chevron is two HSTs side by side (or stacked) with the Fabric ${accent} triangles meeting in a point — check every seam direction against the block diagram.`,
+      ...DIAMOND_WEAVE_CELLS.map((cells, row) => `Diamond Weave row ${row+1}, left to right: ` + cells.map(cell => describeDiamondWeaveCell(cell, f)).join("; ") + "."),
+      `Sew six rows of six units with accurate 1/4" seams. Press odd rows to the left and even rows to the right so every row seam nests. Join rows 1–2, 3–4 and 5–6, then join the three pairs, pinning at every intersection so the ribbon edges and chevron points meet; pin the block centre first, where the two crossing HSTs meet two whole Fabric ${top} squares. Press the long row seams open or to one side.`,
+      `Check each block at ${exact(d.blockTrim)} square UNFINISHED (${s.blockSize}" finished). Make one test block before chain-piecing all ${n}.`,
+    );
+    if (sashWidth > 0) {
+      const sash = fabric("sashing"), vertical = (blocksAcross-1)*blocksDown, horizontal = (blocksDown-1)*blocksAcross;
+      const count = vertical+horizontal, intersections = (blocksAcross-1)*(blocksDown-1);
+      if (count>0) addRails(reqs[sash], "Sashing strips between blocks", count, s.blockSize+SEAM, sashWidth+SEAM, s.fabricWidth);
+      if (intersections>0) addSquares(reqs[sash], "Sashing intersection squares", intersections, sashWidth+SEAM, s.fabricWidth);
+      notes.push(`Sashing: cut ${count} Fabric ${sash} strips at ${exact(sashWidth+SEAM)} × ${exact(s.blockSize+SEAM)} (${vertical} vertical, ${horizontal} horizontal), plus ${intersections} same-fabric intersection squares at ${exact(sashWidth+SEAM)}. Join block rows with vertical strips, piece full-width horizontal sashing rows with intersections, then add the optional border last. No outer sashing frame.`);
+    } else notes.push("Join Diamond Weave blocks edge to edge in the selected straight or alternating-turn setting; add the optional border last.");
+    // The shared layout note covers the alternating turn; only straight set needs its own line.
+    if (s.blockLayout === "straight" || !pattern.layouts?.includes(s.blockLayout)) notes.push("Block setting — straight set: keep every Diamond Weave block facing the same way as the block diagram.");
   } else if (s.pattern === "twinkle-lattice") {
     const d = twinkleLatticeDimensions(s.blockSize), c = TWINKLE_LATTICE_COUNTS, n = blockCount;
     const fabric = (id: string): FabricKey => {

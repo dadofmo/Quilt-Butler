@@ -64,6 +64,19 @@ const borderSection: PatternSection = {
 
 const BASE_PATTERNS: PatternDefBase[] = [
   {
+    id: "diamond-weave", name: "Diamond Weave", hasMath: true,
+    layouts: ["straight", "alternating"],
+    intro: "A dynamic 6×6 block showcasing two woven diagonal ribbons that interlock across the center, flanked by crisp accent chevrons on all four edges. Composed of 8 whole squares and 28 two-at-a-time half-square triangles, sewn in 6 straight-seam rows with no templates or Y-seams. 180° rotational symmetry gives striking secondary woven networks across straight and alternating quilt layouts. Four adjustable block fabrics; optional sashing and border.",
+    sections: [
+      { id: "background", label: "Background framing triangles", defaultFabric: "A", hint: "The background halves of 24 HSTs framing both ribbons and the edge chevrons." },
+      { id: "primaryRibbon", label: "Top diagonal woven ribbon", defaultFabric: "B", hint: "Four whole squares and twelve HST halves running top-left to bottom-right." },
+      { id: "secondaryRibbon", label: "Under diagonal woven ribbon", defaultFabric: "C", hint: "Four whole squares and twelve HST halves running top-right to bottom-left." },
+      { id: "accentPoints", label: "Edge accent chevrons", defaultFabric: "D", hint: "Eight HST halves forming one chevron at the middle of each block edge." },
+      { id: "sashing", label: "Sashing between blocks", defaultFabric: "E", hint: "Optional; set to zero for edge-to-edge blocks." },
+      { ...borderSection, defaultFabric: "F" },
+    ],
+  },
+  {
     id: "twinkle-lattice", name: "Twinkle Lattice", hasMath: true,
     layouts: ["straight"],
     intro: "A sparkling 4×4 block made entirely of half-square triangles: a lattice frame and ring surround an on-point centre diamond, with accent triangles twinkling in the four outer corners. Sixteen two-at-a-time HSTs, sewn as four identical 2×2 quadrants turned into place — straight seams only, no templates or Y-seams. Four adjustable fabrics; optional sashing and border.",
@@ -2449,6 +2462,7 @@ const BASE_PATTERNS: PatternDefBase[] = [
  * equal the distinct default fabrics across both blocks, excluding sashing/cornerstone/border.
  */
 export const PATTERN_META: Record<string, PatternMeta> = {
+  "diamond-weave": { skill: "intermediate", fabricCount: 4, techniques: ["squares", "hst"] },
   "twinkle-lattice": { skill: "beginner", fabricCount: 4, techniques: ["squares", "hst"] },
   "wyoming-valley": { skill: "intermediate", fabricCount: 4, techniques: ["squares", "hst"] },
   "practical-orchard": { skill: "beginner", fabricCount: 2, techniques: ["squares", "hst"] },
