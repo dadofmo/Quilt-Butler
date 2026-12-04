@@ -30,7 +30,7 @@ function roleAt(x: number,y: number) {
 describe("Union Square approved reference and construction",()=> {
   it("registers four adjustable block fabrics and preserves all 87 prior patterns and Nine Patch first",()=> {
     const p=getPattern("union-square"); if(!p) throw new Error("Missing pattern");
-    expect(PATTERNS).toHaveLength(93); expect(PATTERNS[0].id).toBe("nine-patch");
+    expect(PATTERNS).toHaveLength(94); expect(PATTERNS[0].id).toBe("nine-patch");
     expect(countBlockFabrics(p.sections)).toBe(4);
     expect(p.sections.map(s=>[s.id,s.defaultFabric])).toEqual([["background","A"],["main","B"],["accent","C"],["outer","D"],["sashing","E"],["border","F"]]);
     expect(p.skill).toBe("confident"); expect(p.techniques).toEqual(["squares","hst"]);

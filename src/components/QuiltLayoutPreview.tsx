@@ -9,6 +9,7 @@ import { PracticalOrchardBlock } from "./PracticalOrchardBlock";
 import { WyomingValleyBlock } from "./WyomingValleyBlock";
 import { TwinkleLatticeBlock } from "./TwinkleLatticeBlock";
 import { DiamondWeaveBlock } from "./DiamondWeaveBlock";
+import { SteppingCubesBlock } from "./SteppingCubesBlock";
 import { DoubleNinePatchBlock } from "./DoubleNinePatchBlock";
 import { FlyingDutchmanBlock } from "./FlyingDutchmanBlock";
 import { PinwheelParlorBlock } from "./PinwheelParlorBlock";
@@ -1516,6 +1517,8 @@ function MiniBlock({
       return <UnionSquareBlock size={200} assignments={assignments} photos={photos} />;
     case "flying-dutchman":
       return <FlyingDutchmanBlock size={200} assignments={assignments} photos={photos} />;
+    case "stepping-cubes":
+      return <SteppingCubesBlock size={200} assignments={assignments} photos={photos} />;
     case "diamond-weave":
       return <DiamondWeaveBlock size={200} assignments={assignments} photos={photos} />;
     case "twinkle-lattice":

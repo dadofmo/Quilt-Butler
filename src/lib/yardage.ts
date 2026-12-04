@@ -6,6 +6,7 @@ import { indianPuzzleDimensions } from "./indian-puzzle";
 import { PINWHEEL_PARLOR_COUNTS, pinwheelParlorDimensions } from "./pinwheel-parlor";
 import { FLYING_DUTCHMAN_CELLS, FLYING_DUTCHMAN_COUNTS, OPPOSITE_CORNER, flyingDutchmanDimensions, seamFor } from "./flying-dutchman";
 import { DOUBLE_NINE_PATCH_COUNTS, doubleNinePatchDimensions, doubleNinePatchRulerFriendly, type DoubleNinePatchRole } from "./double-nine-patch";
+import { STEPPING_CUBES_CELLS, STEPPING_CUBES_COUNTS, STEPPING_CUBES_PAIR_ROLES, describeSteppingCubesCell, steppingCubesDimensions, type SteppingCubesPair, type SteppingCubesRole } from "./stepping-cubes";
 import { DIAMOND_WEAVE_CELLS, DIAMOND_WEAVE_COUNTS, DIAMOND_WEAVE_PAIR_ROLES, describeDiamondWeaveCell, diamondWeaveDimensions, type DiamondWeavePair, type DiamondWeaveRole } from "./diamond-weave";
 import { TWINKLE_LATTICE_CELLS, TWINKLE_LATTICE_COUNTS, TWINKLE_LATTICE_PAIR_ROLES, describeTwinkleLatticeCell, twinkleLatticeDimensions, type TwinkleLatticePair, type TwinkleLatticeRole } from "./twinkle-lattice";
 import { WYOMING_VALLEY_CELLS, WYOMING_VALLEY_COUNTS, WYOMING_VALLEY_PAIR_ROLES, describeWyomingValleyCell, wyomingValleyDimensions, type WyomingValleyPair, type WyomingValleyRole } from "./wyoming-valley";
@@ -264,7 +265,7 @@ export function calculateYardage(s: PlannerState): CalcResult {
   const isAlbumCross = s.pattern === "album-cross";
   const isButlersTrellis = s.pattern === "butlers-trellis";
   const isContraryWife = s.pattern === "contrary-wife";
-  const isJericho = s.pattern === "diamond-weave" || s.pattern === "twinkle-lattice" || s.pattern === "wyoming-valley" || s.pattern === "practical-orchard" || s.pattern === "double-nine-patch" || s.pattern === "union-square" || s.pattern === "flying-dutchman" || s.pattern === "grecian-square" || s.pattern === "pinwheel-parlor" || s.pattern === "dakota-gold" || s.pattern === "hovering-hawks" || s.pattern === "indian-puzzle" || s.pattern === "eccentric-star" || s.pattern === "fancy-contrary-wife" || s.pattern === "five-spot" || s.pattern === "eight-hands-around" || s.pattern === "wedding-rings" || s.pattern === "walls-of-jericho" || s.pattern === "country-roads" || s.pattern === "fools-square" || s.pattern === "dumbbell" || s.pattern === "broken-wheel";
+  const isJericho = s.pattern === "stepping-cubes" || s.pattern === "diamond-weave" || s.pattern === "twinkle-lattice" || s.pattern === "wyoming-valley" || s.pattern === "practical-orchard" || s.pattern === "double-nine-patch" || s.pattern === "union-square" || s.pattern === "flying-dutchman" || s.pattern === "grecian-square" || s.pattern === "pinwheel-parlor" || s.pattern === "dakota-gold" || s.pattern === "hovering-hawks" || s.pattern === "indian-puzzle" || s.pattern === "eccentric-star" || s.pattern === "fancy-contrary-wife" || s.pattern === "five-spot" || s.pattern === "eight-hands-around" || s.pattern === "wedding-rings" || s.pattern === "walls-of-jericho" || s.pattern === "country-roads" || s.pattern === "fools-square" || s.pattern === "dumbbell" || s.pattern === "broken-wheel";
   const isDuckAndDuckling = s.pattern === "duck-and-duckling" || s.pattern === "kansas-star";
   const isArkansasCrossroads = s.pattern === "arkansas-crossroads";
   const isAtticWindow = s.pattern === "attic-window";
@@ -1046,6 +1047,94 @@ export function calculateYardage(s: PlannerState): CalcResult {
       if (intersections>0) addSquares(reqs[sash], "Sashing intersection squares", intersections, sashWidth+SEAM, s.fabricWidth);
       notes.push(`Sashing: cut ${count} Fabric ${sash} strips at ${exact(sashWidth+SEAM)} × ${exact(s.blockSize+SEAM)} (${vertical} vertical, ${horizontal} horizontal), plus ${intersections} same-fabric intersection squares at ${exact(sashWidth+SEAM)}. Join block rows with vertical strips; piece horizontal sashing rows with intersections. No outer sashing frame. Add the optional border last.`);
     } else notes.push("Join Union Square blocks edge to edge in straight set, all facing the same way; add the optional border last.");
+  } else if (s.pattern === "stepping-cubes") {
+    const d = steppingCubesDimensions(s.blockSize), c = STEPPING_CUBES_COUNTS, n = blockCount;
+    const fabric = (id: string): FabricKey => {
+      const section = pattern.sections.find(section => section.id === id);
+      if (!section) throw new Error(`Missing Stepping Cubes section: ${id}`);
+      return s.assignments[id] ?? section.defaultFabric;
+    };
+    const f = (role: SteppingCubesRole) => fabric(role);
+    const acc = f("accent"), light = f("light"), field = f("field"), dark = f("dark");
+    const exact = (v: number) => { const m = rulerMark(v); return `${v.toFixed(4)}" (${m.relation} ${m.label} ruler mark)`; };
+    const starter = `${d.hstStarter.toFixed(3)}"`;
+    const usable = usableFabricWidth(s.fabricWidth);
+    // Collect every cut per fabric, then let the packer pool same-size cuts,
+    // share strips of one height and turn rectangles whichever way saves fabric.
+    const cutList = new Map<FabricKey, FlexibleCut[]>();
+    const addCut = (fab: FabricKey, cut: FlexibleCut) => { cutList.set(fab, [...(cutList.get(fab) ?? []), cut]); };
+    addCut(light, { label: "Single squares", detail: `${c.singleSquares.light} per block in rows 1 and 4 (columns 2 and 5)`, count: c.singleSquares.light*n, w: d.unitTrim, h: d.unitTrim });
+    addCut(dark, { label: "Single squares", detail: `${c.singleSquares.dark} per block at both ends of row 5`, count: c.singleSquares.dark*n, w: d.unitTrim, h: d.unitTrim });
+    addCut(dark, { label: "Top bars", detail: `${c.topBars} per block: row 2, columns 3–4, cut as one continuous piece`, count: c.topBars*n, w: d.twoByOne.w, h: d.twoByOne.h });
+    addCut(field, { label: "Large squares", detail: `${c.largeSquares} per block: rows 2–3 on each side of the centre, each cut as one continuous piece`, count: c.largeSquares*n, w: d.twoSquare, h: d.twoSquare });
+    addCut(field, { label: "Bottom rectangles", detail: `${c.bottomRectangles} per block: rows 5–6, columns 2–5, cut as one continuous piece`, count: c.bottomRectangles*n, w: d.fourByTwo.w, h: d.fourByTwo.h });
+    const pairUse: Record<SteppingCubesPair, string> = {
+      accentLight: "the outer top corners and the lower half of the diamond",
+      lightDark: "the top chevron point and the tops of the side columns",
+      accentDark: "the upper half of the diamond and the outer bottom corners",
+    };
+    for (const pair of Object.keys(STEPPING_CUBES_PAIR_ROLES) as SteppingCubesPair[]) {
+      const [x, y] = STEPPING_CUBES_PAIR_ROLES[pair], per = c.starterPairs[pair];
+      for (const [mine, partner] of [[x, y], [y, x]] as const)
+        addCut(f(mine), { label: "HST starter squares", detail: `${per} per block paired with Fabric ${f(partner)} for ${pairUse[pair]}`, count: per*n, w: d.hstStarter, h: d.hstStarter });
+    }
+    for (const [fab, list] of cutList) {
+      const starters = list.filter(cut => cut.label === "HST starter squares");
+      if (starters.length) starters[starters.length-1].detail += `; two HSTs per pair, trim to ${d.unitTrim.toFixed(4)}"`;
+      addFlexibleCuts(reqs[fab], list, s.fabricWidth);
+    }
+    // Describe the strip plan from what the packer actually counted.
+    const same = (a: number, b: number) => Math.abs(a-b) < 1e-6;
+    const stripPlan = (fab: FabricKey, w: number, h: number) => {
+      const groups = reqs[fab].strips.filter(g => g.pieces.some(p => (same(p.w, w) && same(p.h, h)) || (same(p.w, h) && same(p.h, w))));
+      const piece = groups[0]?.pieces.find(p => (same(p.w, w) && same(p.h, h)) || (same(p.w, h) && same(p.h, w)));
+      if (!groups.length || !piece) throw new Error("Stepping Cubes strip plan is missing a cut");
+      const height = groups[0].stripWidth;
+      const all = reqs[fab].strips.filter(g => same(g.stripWidth, height));
+      const strips = all.reduce((sum, g) => sum+g.count, 0);
+      const shared = all.some(g => g.pieces.some(p => !(same(p.w, piece.w) && same(p.h, piece.h))));
+      return { height, subcut: piece.w, strips, shared, perStrip: Math.max(1, Math.floor(usable/piece.w + 1e-9)) };
+    };
+    const plural = (k: number) => `${k} strip${k === 1 ? "" : "s"}`;
+    const rectPlan = stripPlan(field, d.fourByTwo.w, d.fourByTwo.h), barPlan = stripPlan(dark, d.twoByOne.w, d.twoByOne.h);
+    const rectLine = rectPlan.shared
+      ? `the ${n} bottom rectangles share ${plural(rectPlan.strips)} cut ${exact(rectPlan.height)} wide with the other Fabric ${field} cuts of that width (sub-cut the rectangles every ${exact(rectPlan.subcut)})`
+      : `cut ${plural(rectPlan.strips)} ${exact(rectPlan.height)} wide across the fabric for the ${n} bottom rectangles and sub-cut every ${exact(rectPlan.subcut)} (up to ${rectPlan.perStrip} per strip)${same(rectPlan.height, d.fourByTwo.w) ? " — the wider strip sub-cut at the short side wastes less than cutting the rectangles end to end" : ""}`;
+    const barLine = barPlan.shared
+      ? `the ${n} top bars come off the same ${plural(barPlan.strips)} cut ${exact(barPlan.height)} wide as the other Fabric ${dark} cuts of that width (sub-cut the bars every ${exact(barPlan.subcut)} first, then the squares)`
+      : `cut ${plural(barPlan.strips)} ${exact(barPlan.height)} wide for the ${n} top bars and sub-cut every ${exact(barPlan.subcut)} (up to ${barPlan.perStrip} per strip)`;
+    const size = (w: number, h: number) => `${exact(w)} × ${exact(h)}`;
+    const rowExtra: Record<number, string> = {
+      1: ` Columns 1–2 and 5–6 are the top halves of the two large Fabric ${field} squares; columns 3–4 are the one continuous Fabric ${dark} top bar.`,
+      2: ` Columns 1–2 and 5–6 are the bottom halves of the two large Fabric ${field} squares; the Fabric ${acc} halves in columns 3–4 form the top of the diamond.`,
+      3: ` The Fabric ${acc} halves in columns 3–4 form the bottom of the diamond.`,
+      4: ` Columns 2–5 are the top half of the one continuous Fabric ${field} bottom rectangle.`,
+      5: ` Columns 2–5 are the bottom half of the Fabric ${field} bottom rectangle.`,
+    };
+    notes.push(
+      `Stepping Cubes: a 6 × 6 grid of ${exact(d.unit)} finished units, built the way an experienced quilter would — same-fabric units that sit together in one sewing section are cut as one continuous piece, and the 12 half-square triangles (HSTs) are made two at a time, oversized and trimmed. Straight seams only; no templates or Y-seams.`,
+      `${c.cutPieces} cut pieces per block: 4 Fabric ${acc}, 8 Fabric ${light}, 3 Fabric ${field}, 7 Fabric ${dark}. ${c.patches} finished patches per block: 8 Fabric ${acc}, 12 Fabric ${light}, 3 Fabric ${field}, 11 Fabric ${dark}.`,
+      `Cutting per block: Fabric ${acc} — 4 HST starter squares at ${starter} (2 paired with Fabric ${light}, 2 with Fabric ${dark}); Fabric ${light} — 4 single squares at ${exact(d.unitTrim)} and 4 starters at ${starter} (2 with Fabric ${acc}, 2 with Fabric ${dark}); Fabric ${field} — 2 large squares at ${exact(d.twoSquare)} and 1 bottom rectangle at ${size(d.fourByTwo.w, d.fourByTwo.h)}; Fabric ${dark} — 1 top bar at ${size(d.twoByOne.w, d.twoByOne.h)}, 2 single squares at ${exact(d.unitTrim)} and 4 starters at ${starter} (2 with Fabric ${light}, 2 with Fabric ${acc}). Starter counts are squares, not finished HSTs. Starters are oversized (unit + 1", rounded UP to an eighth) so every HST can be trimmed; never round a plain cut or trim size down.`,
+      `Strip cutting, as counted in the cutting guide (${exact(usable)} usable fabric width): Fabric ${field} — ${rectLine}. Fabric ${dark} — ${barLine}.`,
+      `Make the HSTs: place each starter right sides together with its partner, draw one diagonal on the lighter square, sew 1/4" on both sides, cut on the line and press toward the darker fabric (with the standard fabrics: A/B toward B, B/D toward D, A/D toward D). 2 A/B, 2 B/D, 2 A/D pairs per block — exactly 12 HSTs, no spares${acc === "A" && light === "B" && dark === "D" ? "" : ` (here A/B is Fabric ${acc}/${light}, B/D is Fabric ${light}/${dark} and A/D is Fabric ${acc}/${dark})`}. Across the quilt that is ${2*n} pairs of each pairing, with every starter used. Trim every HST to ${exact(d.unitTrim)} UNFINISHED with the seam exactly corner to corner; handle bias edges gently.`,
+      `Lay out the block exactly as below before sewing (rows top to bottom, units left to right) and check every HST direction against the block diagram.`,
+      ...STEPPING_CUBES_CELLS.map((cells, row) => `Stepping Cubes row ${row+1}: ` + cells.map(cell => describeSteppingCubesCell(cell, f)).join("; ") + "." + (rowExtra[row] ?? "")),
+      `Section 1 — row 1: sew the six units left to right as mapped. Press the seams toward the single Fabric ${light} squares (columns 2 and 5) and press the centre seam between the two chevron HSTs open so the point lies flat. The strip measures ${size(d.blockTrim, d.unitTrim)}.`,
+      `Section 2 — band 2–3: (a) sew the row 3 column 3 and column 4 HSTs together so the Fabric ${acc} halves form the top of the diamond; press that seam to the left. (b) Sew the Fabric ${dark} top bar across the top of the pair and press toward the bar; the centre unit measures ${exact(d.twoSquare)} square. (c) Sew a large Fabric ${field} square to each side and press both long seams toward the centre unit. The band measures ${size(d.blockTrim, d.twoSquare)}.`,
+      `Section 3 — row 4: sew the six units left to right as mapped; the Fabric ${acc} halves in columns 3–4 form the bottom of the diamond. Press toward the single Fabric ${light} squares (columns 2 and 5) and press the centre seam to the right so it nests with the band 2–3 HST seam above. The strip measures ${size(d.blockTrim, d.unitTrim)}.`,
+      `Section 4 — band 5–6: (a) left column: sew a single Fabric ${dark} square on top of the row 6 column 1 HST; (b) right column: sew a single Fabric ${dark} square on top of the row 6 column 6 HST; press both toward the plain square. (c) Sew left column + Fabric ${field} bottom rectangle + right column and press the seams toward the outer Fabric ${dark} columns. The band measures ${size(d.blockTrim, d.twoSquare)}.`,
+      `Join the sections top to bottom: row 1, band 2–3, row 4, band 5–6. The vertical seams nest at columns 2|3 and 4|5 (rows 1 and 4 against band 2–3) and at columns 1|2 and 5|6 (row 4 against band 5–6). Pin and match these points first: the chevron apex at the centre of the top edge, the diamond's top point where the Fabric ${dark} bar meets the HST pair, its two side points on the row 3 / row 4 seam, and its bottom point where row 4 meets band 5–6 on the centre line. Press the three long seams toward the bands (away from the HST rows) or open.`,
+      `Check each block at ${exact(d.blockTrim)} UNFINISHED (${s.blockSize}" finished). Make one test block before chain-piecing all ${n}.`,
+    );
+    if (sashWidth > 0) {
+      const sash = fabric("sashing"), vertical = (blocksAcross-1)*blocksDown, horizontal = (blocksDown-1)*blocksAcross;
+      const count = vertical+horizontal, intersections = (blocksAcross-1)*(blocksDown-1);
+      if (count>0) addRails(reqs[sash], "Sashing strips between blocks", count, s.blockSize+SEAM, sashWidth+SEAM, s.fabricWidth);
+      if (intersections>0) addSquares(reqs[sash], "Sashing intersection squares", intersections, sashWidth+SEAM, s.fabricWidth);
+      notes.push(`Sashing: cut ${count} Fabric ${sash} strips at ${exact(sashWidth+SEAM)} × ${exact(s.blockSize+SEAM)} (${vertical} vertical, ${horizontal} horizontal), plus ${intersections} same-fabric intersection squares at ${exact(sashWidth+SEAM)}. Join block rows with vertical strips, piece full-width horizontal sashing rows with intersections, then add the optional border last. No outer sashing frame.`);
+    } else notes.push("Join Stepping Cubes blocks edge to edge in the selected straight or alternating-turn setting; add the optional border last.");
+    // The shared layout note covers the alternating turn; only straight set needs its own line.
+    if (s.blockLayout === "straight" || !pattern.layouts?.includes(s.blockLayout)) notes.push("Block setting — straight set: keep every Stepping Cubes block facing the same way as the block diagram.");
   } else if (s.pattern === "diamond-weave") {
     const d = diamondWeaveDimensions(s.blockSize), c = DIAMOND_WEAVE_COUNTS, n = blockCount;
     const fabric = (id: string): FabricKey => {
@@ -6342,6 +6431,63 @@ function addSharedStrips(
     req.strips.push({ stripWidth: stripHeight, count: shape.strips, pieces: parts, label });
   }
   req.totalInches += bins.length * stripHeight;
+}
+
+/** A square or rectangular cut whose strip direction the packer may choose. */
+type FlexibleCut = { label: string; detail?: string; count: number; w: number; h: number };
+
+/**
+ * Pack one fabric's cuts the way a quilter would at the cutting mat:
+ *  - same-size cuts pool into one line;
+ *  - a rectangle may run either way along the strip (long side along the
+ *    strip, or a wider strip sub-cut at the short side);
+ *  - cuts sharing a strip height come off the same strips.
+ * Every orientation combination is packed with the real helpers on a scratch
+ * requirement and the one using the least fabric wins; ties keep the long
+ * side along the strip (narrowest strips). Totals therefore always equal what
+ * addSquares / addRails / addSharedStrips report for the chosen plan.
+ */
+function addFlexibleCuts(req: FabricRequirement, cuts: FlexibleCut[], fabricWidth: number) {
+  const same = (a: number, b: number) => Math.abs(a - b) < 1e-6;
+  const pooled: { labels: string[]; details: string[]; count: number; long: number; short: number }[] = [];
+  for (const cut of cuts) {
+    if (cut.count <= 0) continue;
+    const long = Math.max(cut.w, cut.h), short = Math.min(cut.w, cut.h);
+    let entry = pooled.find(p => same(p.long, long) && same(p.short, short));
+    if (!entry) { entry = { labels: [], details: [], count: 0, long, short }; pooled.push(entry); }
+    entry.count += cut.count;
+    if (!entry.labels.includes(cut.label)) entry.labels.push(cut.label);
+    if (cut.detail) entry.details.push(cut.detail);
+  }
+  const rects = pooled.map((p, i) => (same(p.long, p.short) ? -1 : i)).filter(i => i >= 0);
+  const apply = (target: FabricRequirement, mask: number) => {
+    const groups: { height: number; items: { len: number; count: number; label: string; full: string }[] }[] = [];
+    pooled.forEach((p, i) => {
+      const turned = rects.indexOf(i) >= 0 && (mask >> rects.indexOf(i)) & 1;
+      const len = turned ? p.short : p.long, height = turned ? p.long : p.short;
+      const label = p.labels.join(" + ");
+      const full = p.details.length ? `${label}||${p.details.join("; ")}` : label;
+      let group = groups.find(g => same(g.height, height));
+      if (!group) { group = { height, items: [] }; groups.push(group); }
+      group.items.push({ len, count: p.count, label, full });
+    });
+    for (const g of groups) {
+      if (g.items.length === 1) addRails(target, g.items[0].full, g.items[0].count, g.items[0].len, g.height, fabricWidth);
+      else {
+        // Strip captions join labels with " + ", so details ride on the piece lines only.
+        const start = target.pieces.length;
+        addSharedStrips(target, g.items.map(({ len, count, label }) => ({ len, count, label })), g.height, fabricWidth);
+        g.items.forEach((item, i) => { target.pieces[start + i].label = item.full; });
+      }
+    }
+  };
+  let bestMask = 0, bestInches = Infinity;
+  for (let mask = 0; mask < 1 << rects.length; mask++) {
+    const scratch: FabricRequirement = { fabric: req.fabric, pieces: [], strips: [], totalInches: 0, yards: 0 };
+    apply(scratch, mask);
+    if (scratch.totalInches < bestInches - 1e-9) { bestInches = scratch.totalInches; bestMask = mask; }
+  }
+  apply(req, bestMask);
 }
 
 /**

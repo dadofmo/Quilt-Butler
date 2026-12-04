@@ -22,6 +22,7 @@ export type BlockLayout =
 
 
 export type PatternId =
+  | "stepping-cubes"
   | "diamond-weave"
   | "twinkle-lattice"
   | "wyoming-valley"

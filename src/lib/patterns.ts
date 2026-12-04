@@ -64,6 +64,19 @@ const borderSection: PatternSection = {
 
 const BASE_PATTERNS: PatternDefBase[] = [
   {
+    id: "stepping-cubes", name: "Stepping Cubes", hasMath: true,
+    layouts: ["straight", "alternating"],
+    intro: "A 6×6 block of stacked, stepping cubes: an accent diamond on the centre line under a dark chevron, dark side columns below and accent triangles in all four corners, on a two-tone light and field ground. Built the experienced quilter's way — continuous field squares, bar and rectangle wherever same-fabric units sit together, plus 12 two-at-a-time half-square triangles — and joined in four straight-seam sections with no templates or Y-seams. Mirror symmetric left to right, so the alternating turn gives a second quilt layout from identical blocks. Four adjustable block fabrics; optional sashing and border.",
+    sections: [
+      { id: "accent", label: "Accent / cube tops", defaultFabric: "A", hint: "Eight HST halves: the centre diamond and the four outer corner triangles." },
+      { id: "light", label: "Light", defaultFabric: "B", hint: "Four single squares and eight HST halves across rows 1 and 4." },
+      { id: "field", label: "Field / background", defaultFabric: "C", hint: "Two large squares beside the centre and one continuous bottom rectangle." },
+      { id: "dark", label: "Dark", defaultFabric: "D", hint: "The top chevron bar, two side squares and eight HST halves." },
+      { id: "sashing", label: "Sashing between blocks", defaultFabric: "E", hint: "Optional; set to zero for edge-to-edge blocks." },
+      { ...borderSection, defaultFabric: "F" },
+    ],
+  },
+  {
     id: "diamond-weave", name: "Diamond Weave", hasMath: true,
     layouts: ["straight", "alternating"],
     intro: "A dynamic 6×6 block showcasing two woven diagonal ribbons that interlock across the center, flanked by crisp accent chevrons on all four edges. Composed of 8 whole squares and 28 two-at-a-time half-square triangles, sewn in 6 straight-seam rows with no templates or Y-seams. 180° rotational symmetry gives striking secondary woven networks across straight and alternating quilt layouts. Four adjustable block fabrics; optional sashing and border.",
@@ -2462,6 +2475,7 @@ const BASE_PATTERNS: PatternDefBase[] = [
  * equal the distinct default fabrics across both blocks, excluding sashing/cornerstone/border.
  */
 export const PATTERN_META: Record<string, PatternMeta> = {
+  "stepping-cubes": { skill: "intermediate", fabricCount: 4, techniques: ["squares", "hst"] },
   "diamond-weave": { skill: "intermediate", fabricCount: 4, techniques: ["squares", "hst"] },
   "twinkle-lattice": { skill: "beginner", fabricCount: 4, techniques: ["squares", "hst"] },
   "wyoming-valley": { skill: "intermediate", fabricCount: 4, techniques: ["squares", "hst"] },

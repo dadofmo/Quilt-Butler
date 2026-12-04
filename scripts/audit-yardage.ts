@@ -3257,6 +3257,57 @@ console.log("\n=== Hovering Hawks: nine 12-inch blocks ===");
   check("Hovering Hawks sashing bolt inches", finished.fabrics.find(x => x.fabric === "F")?.totalInches ?? -1, 12.5);
   check("Hovering Hawks border bolt inches", finished.fabrics.find(x => x.fabric === "G")?.totalInches ?? -1, 17.5);
 }
+console.log("\n=== Stepping Cubes: nine 12-, 9- and 10-inch blocks ===");
+{
+  const inch = (r: ReturnType<typeof calculateYardage>, f: string) => r.fabrics.find(x => x.fabric === f)?.totalInches ?? -1;
+  const pieces = (r: ReturnType<typeof calculateYardage>, f: string, label: string) => r.fabrics.find(x => x.fabric === f)?.pieces.filter(p => p.label.startsWith(label)).reduce((n, p) => n + p.count, 0) ?? -1;
+  const stripsAt = (r: ReturnType<typeof calculateYardage>, f: string, width: number) => r.fabrics.find(x => x.fabric === f)?.strips.filter(g => Math.abs(g.stripWidth - width) < 1e-6).reduce((n, g) => n + g.count, 0) ?? -1;
+  // 12" block: unit 2", trim 2.5", large square 4.5", bar 4.5 x 2.5, rectangle 8.5 x 4.5, starter 3".
+  // 42.5" usable -> 17 x 2.5", 14 x 3", 9 x 4.5" per strip.
+  // Per block: A 4 starters; B 4 squares + 4 starters; C 2 large squares + 1 rectangle; D 1 bar + 2 squares + 4 starters.
+  const r = calculateYardage({ ...base(), pattern: "stepping-cubes", quiltWidth: 36, quiltHeight: 36 });
+  check("Stepping Cubes A starters (4/block)", pieces(r, "A", "HST starter"), 36);
+  check("Stepping Cubes B starters (4/block)", pieces(r, "B", "HST starter"), 36);
+  check("Stepping Cubes D starters (4/block)", pieces(r, "D", "HST starter"), 36);
+  check("Stepping Cubes B single squares (4/block)", pieces(r, "B", "Single squares"), 36);
+  check("Stepping Cubes D single squares (2/block)", pieces(r, "D", "Single squares"), 18);
+  check("Stepping Cubes C large squares (2/block)", pieces(r, "C", "Large squares"), 18);
+  check("Stepping Cubes C bottom rectangles (1/block)", pieces(r, "C", "Bottom rectangles"), 9);
+  check("Stepping Cubes D top bars (1/block)", pieces(r, "D", "Top bars"), 9);
+  check("Stepping Cubes accent inches (36 -> 3 strips x 3)", inch(r, "A"), 9);
+  check("Stepping Cubes light inches (3 x 2.5 + 3 x 3)", inch(r, "B"), 16.5);
+  check("Stepping Cubes field inches (2 x 4.5 + 1 x 8.5 strip sub-cut at 4.5)", inch(r, "C"), 17.5);
+  check("Stepping Cubes field uses one 8.5-inch strip for the rectangles", stripsAt(r, "C", 8.5), 1);
+  check("Stepping Cubes dark inches (85.5 inches of bars + squares -> 3 x 2.5, + 3 x 3)", inch(r, "D"), 16.5);
+  check("Stepping Cubes dark bars and squares share three 2.5-inch strips", stripsAt(r, "D", 2.5), 3);
+  const turned = calculateYardage({ ...base(), pattern: "stepping-cubes", quiltWidth: 36, quiltHeight: 36, blockLayout: "alternating" });
+  check("Stepping Cubes turning leaves field inches unchanged", inch(turned, "C"), 17.5);
+  check("Stepping Cubes turning leaves dark inches unchanged", inch(turned, "D"), 16.5);
+  // 9" block: unit 1.5", trim 2", large square 3.5", bar 3.5 x 2, rectangle 6.5 x 3.5, starter 2.5".
+  // 21 x 2", 17 x 2.5", 12 x 3.5" per strip. A: 36 -> 3 x 2.5 = 7.5. B: 36 sq -> 2 x 2 + 3 x 2.5 = 11.5.
+  // C: 9 rectangles (58.5") + 18 squares (63") share 3.5" strips: 6 rect + 1 sq (42.5"), 3 rect + 6 sq (40.5"), 11 sq (38.5")
+  //    -> 3 strips x 3.5 = 10.5, beating a separate 6.5" strip for the rectangles (2 x 3.5 + 6.5 = 13.5).
+  // D: 9 bars (31.5") + 18 squares (36") = 67.5" on 2" strips -> 2 strips = 4; + 3 x 2.5 = 11.5.
+  const nine = calculateYardage({ ...base(), pattern: "stepping-cubes", quiltWidth: 27, quiltHeight: 27, blockSize: 9 });
+  check("Stepping Cubes 9-inch accent inches", inch(nine, "A"), 7.5);
+  check("Stepping Cubes 9-inch light inches", inch(nine, "B"), 11.5);
+  check("Stepping Cubes 9-inch field inches", inch(nine, "C"), 10.5);
+  check("Stepping Cubes 9-inch field shares three 3.5-inch strips", stripsAt(nine, "C", 3.5), 3);
+  check("Stepping Cubes 9-inch dark inches", inch(nine, "D"), 11.5);
+  // 10" block: trim 2.1667 (19/strip), large square 3.8333 (11/strip), rectangle 7.1667 x 3.8333, starter 2.75 (15/strip).
+  // A: 3 x 2.75 = 8.25. B: 2 x 2.1667 + 8.25 = 12.5833. C: 2 x 3.8333 + 1 x 7.1667 = 14.8333.
+  // D: 9 bars (34.5") + 18 squares (39") = 73.5" -> 2 strips x 2.1667 + 8.25 = 12.5833.
+  const ten = calculateYardage({ ...base(), pattern: "stepping-cubes", quiltWidth: 30, quiltHeight: 30, blockSize: 10 });
+  check("Stepping Cubes 10-inch accent inches", inch(ten, "A"), 8.25);
+  check("Stepping Cubes 10-inch light inches", inch(ten, "B"), 2 * (10 / 6 + 0.5) + 8.25);
+  check("Stepping Cubes 10-inch field inches", inch(ten, "C"), 2 * (20 / 6 + 0.5) + (40 / 6 + 0.5));
+  check("Stepping Cubes 10-inch dark inches", inch(ten, "D"), 2 * (10 / 6 + 0.5) + 8.25);
+  // 12" blocks, 2" sashing, 3" border on 46": 12 rails 2.5 x 12.5 + 4 intersections = 12.5"; border 5 x 3.5".
+  const finished = calculateYardage({ ...base(), pattern: "stepping-cubes", quiltWidth: 46, quiltHeight: 46, borderWidth: 3, sashingWidth: 2 });
+  check("Stepping Cubes sashing bolt inches", inch(finished, "E"), 12.5);
+  check("Stepping Cubes border bolt inches", inch(finished, "F"), 17.5);
+  check("Stepping Cubes sashed quilt keeps nine blocks of rectangles", pieces(finished, "C", "Bottom rectangles"), 9);
+}
 console.log("\n=== Diamond Weave: nine 12-inch and nine 9-inch blocks ===");
 {
   const inch = (r: ReturnType<typeof calculateYardage>, f: string) => r.fabrics.find(x => x.fabric === f)?.totalInches ?? -1;
