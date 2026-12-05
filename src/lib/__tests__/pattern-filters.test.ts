@@ -120,6 +120,34 @@ describe("filterPatterns", () => {
     );
   });
 
+  it.each(["diamond-weave", "stepping-cubes"] as const)(
+    "places %s in every specified skill, fabric and technique filter",
+    (id) => {
+      const pattern = getPattern(id);
+      expect(pattern).toBeDefined();
+      const matchingStates = [
+        f({ skills: ["intermediate"] }),
+        f({ fabrics: ["4+"] }),
+        f({ techniques: ["squares"] }),
+        f({ techniques: ["hst"] }),
+        f({ features: ["sashing"] }),
+        f({ skills: ["intermediate"], fabrics: ["4+"], techniques: ["squares", "hst"] }),
+      ];
+      matchingStates.forEach((state) => {
+        expect(filterPatterns(PATTERNS, state).map((p) => p.id)).toContain(id);
+      });
+      const excludedStates = [
+        f({ skills: ["beginner"] }),
+        f({ fabrics: ["1-2"] }),
+        f({ fabrics: ["3"] }),
+        f({ techniques: ["geese"] }),
+      ];
+      excludedStates.forEach((state) => {
+        expect(filterPatterns(PATTERNS, state).map((p) => p.id)).not.toContain(id);
+      });
+    },
+  );
+
   it("counts all six X Marks the Chain fabrics across both blocks, not just the three in X", () => {
     const { a, b } = xChainDesigns();
     const fabrics = (design: typeof a) => Object.values(design.cells).flatMap(c => c.fabrics);
