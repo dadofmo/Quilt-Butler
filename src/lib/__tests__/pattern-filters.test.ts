@@ -5,6 +5,7 @@ import {
   EMPTY_FILTERS,
   FABRIC_OPTIONS,
   FEATURE_OPTIONS,
+  FAMILY_OPTIONS,
   SKILL_OPTIONS,
   TECHNIQUE_OPTIONS,
   activeFilterCount,
@@ -66,8 +67,8 @@ describe("fabricBucket", () => {
     expect(fabricBucket(1)).toBe("1-2");
     expect(fabricBucket(2)).toBe("1-2");
     expect(fabricBucket(3)).toBe("3");
-    expect(fabricBucket(4)).toBe("4+");
-    expect(fabricBucket(5)).toBe("4+");
+    expect(fabricBucket(4)).toBe("4");
+    expect(fabricBucket(5)).toBe("5+");
   });
 });
 
@@ -115,8 +116,8 @@ describe("filterPatterns", () => {
     filterPatterns(PATTERNS, f({ fabrics: ["1-2"] })).forEach((p) =>
       expect(p.fabricCount).toBeLessThanOrEqual(2),
     );
-    filterPatterns(PATTERNS, f({ fabrics: ["4+"] })).forEach((p) =>
-      expect(p.fabricCount).toBeGreaterThanOrEqual(4),
+    filterPatterns(PATTERNS, f({ fabrics: ["4"] })).forEach((p) =>
+      expect(p.fabricCount).toBe(4),
     );
   });
 
@@ -127,11 +128,11 @@ describe("filterPatterns", () => {
       expect(pattern).toBeDefined();
       const matchingStates = [
         f({ skills: ["intermediate"] }),
-        f({ fabrics: ["4+"] }),
+        f({ fabrics: ["4"] }),
         f({ techniques: ["squares"] }),
         f({ techniques: ["hst"] }),
         f({ features: ["sashing"] }),
-        f({ skills: ["intermediate"], fabrics: ["4+"], techniques: ["squares", "hst"] }),
+        f({ skills: ["intermediate"], fabrics: ["4"], techniques: ["squares", "hst"] }),
       ];
       matchingStates.forEach((state) => {
         expect(filterPatterns(PATTERNS, state).map((p) => p.id)).toContain(id);
@@ -155,7 +156,7 @@ describe("filterPatterns", () => {
     expect(new Set([...fabrics(a), ...fabrics(b)]).size).toBe(6);
     expect(getPattern("x-marks-the-chain")?.fabricCount).toBe(6);
     expect(filterPatterns(PATTERNS, f({ fabrics: ["3"] })).map(p => p.id)).not.toContain("x-marks-the-chain");
-    expect(filterPatterns(PATTERNS, f({ fabrics: ["4+"] })).map(p => p.id)).toContain("x-marks-the-chain");
+    expect(filterPatterns(PATTERNS, f({ fabrics: ["5+"] })).map(p => p.id)).toContain("x-marks-the-chain");
   });
 
   it("filters by features (all selected features must be present)", () => {
@@ -187,6 +188,7 @@ describe("url encoding", () => {
     fabrics: ["3"],
     techniques: ["hst", "geese"],
     features: ["alternate"],
+    families: ["star"],
   };
 
   it("round-trips", () => {
@@ -205,6 +207,7 @@ describe("url encoding", () => {
       fabrics: ["3"],
       techniques: [],
       features: [],
+      families: [],
     });
   });
 });
@@ -223,7 +226,7 @@ describe("helpers", () => {
   });
 
   it("exposes stable option lists", () => {
-    expect(FABRIC_OPTIONS).toHaveLength(3);
-    expect(FEATURE_OPTIONS).toHaveLength(3);
+    expect(FABRIC_OPTIONS).toHaveLength(4);
+    expect(FEATURE_OPTIONS).toHaveLength(5);
   });
 });

@@ -31,7 +31,7 @@ describe("Alaska reference and registration", () => {
     expect(getPattern("alaska")?.sections.map(s => s.defaultFabric)).toEqual(["A", "B", "C", "D", "E", "F", "G", "H", "I"]);
   });
   it("is searchable and filterable as intermediate, seven-fabric diagonal piecing", () => {
-    expect(filterPatterns(PATTERNS, { ...EMPTY_FILTERS, query: "Alaska", skills: ["intermediate"], fabrics: ["4+"], techniques: ["hst", "onpoint"], features: ["sashing"] }).map(p => p.id)).toEqual(["alaska"]);
+    expect(filterPatterns(PATTERNS, { ...EMPTY_FILTERS, query: "Alaska", skills: ["intermediate"], fabrics: ["5+"], techniques: ["hst", "onpoint"], features: ["sashing"] }).map(p => p.id)).toEqual(["alaska"]);
     expect(getPattern("alaska")?.fabricCount).toBe(7);
     expect(rotationFor("alaska", "alternating", 0, 1, 3, 3)).toBe(0);
   });

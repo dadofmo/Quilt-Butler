@@ -54,7 +54,7 @@ describe("Walls of Jericho geometry", () => {
   it("appears in the three-fabric HST/sashing filter, not four-plus or alternate layouts", () => {
     const ids = (filters: Partial<typeof EMPTY_FILTERS>) => filterPatterns(PATTERNS, { ...EMPTY_FILTERS, query: "Walls of Jericho", ...filters }).map(p => p.id);
     expect(ids({ fabrics: ["3"], techniques: ["hst"], features: ["sashing"] })).toEqual(["walls-of-jericho"]);
-    expect(ids({ fabrics: ["4+"] })).toEqual([]);
+    expect(ids({ fabrics: ["4", "5+"] })).toEqual([]);
     expect(ids({ features: ["alternate"] })).toEqual([]);
   });
 });

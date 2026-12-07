@@ -22,7 +22,7 @@ describe("Kansas Star reference and construction", () => {
     expect(PATTERNS.filter(p => p.id === "kansas-star")).toHaveLength(1);
     expect(PATTERNS[0].id).toBe("nine-patch");
     expect(getPattern("kansas-star")?.fabricCount).toBe(3);
-    expect(getPattern("kansas-star")?.techniques).toEqual(["squares", "onpoint"]);
+    expect(getPattern("kansas-star")?.techniques).toEqual(["squares", "sis"]);
     expect(getPattern("kansas-star")?.supportsAlternate).toBeUndefined();
     expect(getPattern("kansas-star")?.layouts).toBeUndefined();
     expect(filterPatterns(PATTERNS, { ...EMPTY_FILTERS, query: "Kansas Star" }).map(p => p.id)).toEqual(["kansas-star"]);

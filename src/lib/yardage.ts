@@ -392,6 +392,10 @@ export function calculateYardage(s: PlannerState): CalcResult {
       `Across all ${blockCount} blocks: ${centerCount} squares of Fabric ${centerFab} (5 × ${blockCount}) and ${outerCount} squares of Fabric ${outerFab} (4 × ${blockCount}).`,
     );
 
+    notes.push(
+      `Optional strip-piecing shortcut: instead of subcutting the listed strips into individual ${cut.toFixed(4)}" squares first, sew three strips cut ${cut.toFixed(4)}" wide into Fabric ${centerFab} / Fabric ${outerFab} / Fabric ${centerFab} and Fabric ${outerFab} / Fabric ${centerFab} / Fabric ${outerFab} strip sets with 1/4" seams. Press toward the darker fabric; subcut the sets every ${cut.toFixed(4)}" for ready-sewn rows. Each block uses two first-type rows and one second-type row. The cutting list and yardage remain the individual-square plan; check your strip-set yield and any end-squaring allowance before choosing this optional shortcut.`,
+    );
+
     // Optional sashing between blocks only (no cornerstones for Nine Patch).
     if (sashWidth > 0) {
       const sashFab = (s.assignments["sashing"] ?? "C") as FabricKey;

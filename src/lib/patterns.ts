@@ -2520,7 +2520,7 @@ export const PATTERN_META: Record<string, PatternMeta> = {
   "walls-of-jericho": { skill: "confident", fabricCount: 3, techniques: ["squares", "hst"] },
   "contrary-wife": { skill: "beginner", fabricCount: 4, techniques: ["squares", "hst"] },
   "duck-and-duckling": { skill: "intermediate", fabricCount: 4, techniques: ["squares", "hst"] },
-  "nine-patch": { skill: "beginner", fabricCount: 2, techniques: ["squares"] },
+  "nine-patch": { skill: "beginner", fabricCount: 2, techniques: ["squares", "strips"] },
   "hst": { skill: "beginner", fabricCount: 2, techniques: ["hst"] },
   "simple-squares": { skill: "beginner", fabricCount: 1, techniques: ["squares"], precut: "fat-quarter" },
   "rail-fence": { skill: "beginner", fabricCount: 3, techniques: ["strips"], precut: "jelly-roll" },

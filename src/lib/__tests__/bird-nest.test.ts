@@ -27,7 +27,7 @@ describe("Bird Nest reference and construction",()=>{
     expect(PATTERNS[0].id).toBe("nine-patch");
     expect(filterPatterns(PATTERNS,{...EMPTY_FILTERS,query:"Bird Nest"}).map(p=>p.id)).toEqual(["bird-nest"]);
     expect(getPattern("bird-nest")?.fabricCount).toBe(6);
-    expect(getPattern("bird-nest")?.techniques).toEqual(["squares","hst","onpoint"]);
+    expect(getPattern("bird-nest")?.techniques).toEqual(["squares","hst","sis","onpoint"]);
   });
   it("preserves the nine reference diamonds and separately coloured centre",()=>{
     expect(BIRD_NEST_DIAMONDS.map(d=>[d.col,d.row,d.role])).toEqual([

@@ -75,3 +75,7 @@ Subdirectories may have their own `AGENTS.md`; read it before changing files the
 - Broken Wheel 3×3: sq-in-sq corners, bar sides
 
 - Indian Puzzle: follow src/lib/AGENTS.md for consistency.
+
+## Pattern discovery
+- Keep technique tags and block families in `patterns.ts`; compare tags to actual cutting/sewing construction, not fabric blank shapes or negative glossary mentions. Why: square starters can become QSTs, setting triangles or templates, not necessarily HSTs.
+- Keep filter logic and URL compatibility in `pattern-filters.ts`; the filter bar only presents it. Rotation layouts and A/B fabric reversal are distinct features. Why: saved links must preserve results and fabric reversal is not a block turn.

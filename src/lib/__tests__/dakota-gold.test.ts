@@ -31,7 +31,7 @@ describe("Dakota Gold reference geometry and construction", () => {
     expect(PATTERNS[0].id).toBe("nine-patch");
     expect(countBlockFabrics(pattern.sections)).toBe(5);
     expect(pattern.sections.slice(0, 5).map((s) => s.defaultFabric)).toEqual(["B", "A", "C", "D", "E"]);
-    expect(pattern.techniques).toEqual(["squares", "hst", "strips"]);
+    expect(pattern.techniques).toEqual(["squares", "hst"]);
     expect(pattern.skill).toBe("confident");
     expect(pattern.supportsAlternate).toBeUndefined();
     expect(pattern.layouts).toBeUndefined();
@@ -39,9 +39,9 @@ describe("Dakota Gold reference geometry and construction", () => {
 
   it("appears in search, five-fabric, technique and sashing filters", () => {
     expect(filterPatterns(PATTERNS, { ...EMPTY_FILTERS, query: "Dakota Gold" }).map((p) => p.id)).toContain("dakota-gold");
-    expect(filterPatterns(PATTERNS, { ...EMPTY_FILTERS, fabrics: ["4+"] }).map((p) => p.id)).toContain("dakota-gold");
+    expect(filterPatterns(PATTERNS, { ...EMPTY_FILTERS, fabrics: ["5+"] }).map((p) => p.id)).toContain("dakota-gold");
     expect(filterPatterns(PATTERNS, { ...EMPTY_FILTERS, fabrics: ["3"] }).map((p) => p.id)).not.toContain("dakota-gold");
-    for (const technique of ["squares", "hst", "strips"] as const) {
+    for (const technique of ["squares", "hst"] as const) {
       expect(filterPatterns(PATTERNS, { ...EMPTY_FILTERS, techniques: [technique] }).map((p) => p.id)).toContain("dakota-gold");
     }
     expect(filterPatterns(PATTERNS, { ...EMPTY_FILTERS, features: ["sashing"] }).map((p) => p.id)).toContain("dakota-gold");

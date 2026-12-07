@@ -33,7 +33,7 @@ describe("Union Square approved reference and construction",()=> {
     expect(PATTERNS).toHaveLength(94); expect(PATTERNS[0].id).toBe("nine-patch");
     expect(countBlockFabrics(p.sections)).toBe(4);
     expect(p.sections.map(s=>[s.id,s.defaultFabric])).toEqual([["background","A"],["main","B"],["accent","C"],["outer","D"],["sashing","E"],["border","F"]]);
-    expect(p.skill).toBe("confident"); expect(p.techniques).toEqual(["squares","hst"]);
+    expect(p.skill).toBe("confident"); expect(p.techniques).toEqual(["squares","hst","qst"]);
     expect(p.layouts).toEqual(["straight"]);
   });
   it("matches all four reference corners, including both corrected bottom-left HSTs",()=> {

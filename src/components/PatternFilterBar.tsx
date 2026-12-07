@@ -4,6 +4,7 @@ import {
   EMPTY_FILTERS,
   FABRIC_OPTIONS,
   FEATURE_OPTIONS,
+  FAMILY_OPTIONS,
   SKILL_OPTIONS,
   TECHNIQUE_OPTIONS,
   activeFilterCount,
@@ -28,7 +29,7 @@ export function PatternFilterBar({ state, onChange, shown, total }: Props) {
   const count = activeFilterCount(state);
   const active = describeActiveFilters(state);
 
-  const toggle = <K extends "skills" | "fabrics" | "techniques" | "features">(
+  const toggle = <K extends "skills" | "fabrics" | "techniques" | "features" | "families">(
     group: K,
     value: FilterState[K][number],
   ) => onChange({ ...state, [group]: toggleValue(state[group] as string[], value as string) } as FilterState);
@@ -45,8 +46,8 @@ export function PatternFilterBar({ state, onChange, shown, total }: Props) {
             type="search"
             value={state.query}
             onChange={(e) => onChange({ ...state, query: e.target.value })}
-            placeholder="Search patterns…"
-            aria-label="Search quilt patterns by name"
+            placeholder="Search names, techniques or descriptions…"
+            aria-label="Search quilt patterns"
             className="border-border bg-card text-foreground placeholder:text-muted-foreground focus-visible:ring-ring h-11 w-full rounded-xl border-2 pl-9 pr-3 text-base focus-visible:outline-none focus-visible:ring-2"
           />
         </div>
@@ -92,6 +93,16 @@ export function PatternFilterBar({ state, onChange, shown, total }: Props) {
                   label={o.label}
                   selected={state.techniques.includes(o.value)}
                   onClick={() => toggle("techniques", o.value)}
+                />
+              ))}
+            </Group>
+            <Group title="Block family">
+              {FAMILY_OPTIONS.map((o) => (
+                <Chip
+                  key={o.value}
+                  label={o.label}
+                  selected={state.families.includes(o.value)}
+                  onClick={() => toggle("families", o.value)}
                 />
               ))}
             </Group>

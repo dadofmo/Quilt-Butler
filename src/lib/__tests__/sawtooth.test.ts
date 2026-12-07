@@ -33,7 +33,7 @@ describe("Sawtooth reference geometry and construction", () => {
     expect(star.fabricCount).toBe(3);
     expect(countBlockFabrics(pattern.sections)).toBe(4);
     expect(pattern.sections.slice(0, 4).map((s) => s.defaultFabric)).toEqual(["A", "B", "C", "D"]);
-    expect(pattern.techniques).toEqual(["squares", "hst", "onpoint"]);
+    expect(pattern.techniques).toEqual(["squares", "hst", "sis"]);
     expect(pattern.skill).toBe("confident");
     expect(pattern.precut).toBeUndefined();
     expect(pattern.supportsAlternate).toBeUndefined();
@@ -42,9 +42,9 @@ describe("Sawtooth reference geometry and construction", () => {
 
   it("appears in search, four-plus fabric, technique and sashing filters", () => {
     expect(filterPatterns(PATTERNS, { ...EMPTY_FILTERS, query: "Sawtooth" }).map((p) => p.id)).toContain("sawtooth");
-    expect(filterPatterns(PATTERNS, { ...EMPTY_FILTERS, fabrics: ["4+"] }).map((p) => p.id)).toContain("sawtooth");
+    expect(filterPatterns(PATTERNS, { ...EMPTY_FILTERS, fabrics: ["4"] }).map((p) => p.id)).toContain("sawtooth");
     expect(filterPatterns(PATTERNS, { ...EMPTY_FILTERS, fabrics: ["3"] }).map((p) => p.id)).not.toContain("sawtooth");
-    expect(filterPatterns(PATTERNS, { ...EMPTY_FILTERS, techniques: ["onpoint"] }).map((p) => p.id)).toContain("sawtooth");
+    expect(filterPatterns(PATTERNS, { ...EMPTY_FILTERS, techniques: ["sis"] }).map((p) => p.id)).toContain("sawtooth");
     expect(filterPatterns(PATTERNS, { ...EMPTY_FILTERS, features: ["sashing"] }).map((p) => p.id)).toContain("sawtooth");
     expect(filterPatterns(PATTERNS, { ...EMPTY_FILTERS, features: ["alternate"] }).map((p) => p.id)).not.toContain("sawtooth");
   });
