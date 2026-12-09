@@ -10,6 +10,7 @@ import { WyomingValleyBlock } from "./WyomingValleyBlock";
 import { TwinkleLatticeBlock } from "./TwinkleLatticeBlock";
 import { DiamondWeaveBlock } from "./DiamondWeaveBlock";
 import { SteppingCubesBlock } from "./SteppingCubesBlock";
+import { PinwheelGardenBlock } from "./PinwheelGardenBlock";
 import { DoubleNinePatchBlock } from "./DoubleNinePatchBlock";
 import { FlyingDutchmanBlock } from "./FlyingDutchmanBlock";
 import { PinwheelParlorBlock } from "./PinwheelParlorBlock";
@@ -128,6 +129,8 @@ function renderInner(
       return <UnionSquareBlock size={200} assignments={a} photos={photos} />;
     case "flying-dutchman":
       return <FlyingDutchmanBlock size={200} assignments={a} photos={photos} />;
+    case "pinwheel-garden":
+      return <PinwheelGardenBlock size={200} assignments={a} photos={photos} />;
     case "stepping-cubes":
       return <SteppingCubesBlock size={200} assignments={a} photos={photos} />;
     case "diamond-weave":

@@ -81,6 +81,19 @@ const borderSection: PatternSection = {
 
 const BASE_PATTERNS: PatternDefBase[] = [
   {
+    id: "pinwheel-garden", name: "Pinwheel Garden", hasMath: true,
+    layouts: ["straight"],
+    intro: "A spinning pinwheel centre ringed by four flying geese that point inward, with a turning triangle in every corner. Built the experienced quilter's way on a 4×4 layout: eight two-at-a-time half-square triangles and one no-waste set of four flying geese per block, sewn as three straight-seam rows with no templates or Y-seams. Set edge to edge, the corner triangles meet as secondary pinwheels and the geese meet as on-point squares. Quarter-turn symmetric, so it is straight set only. Four adjustable block fabrics; optional sashing and border.",
+    sections: [
+      { id: "background", label: "Background", defaultFabric: "A", hint: "Half of every corner and pinwheel triangle unit, plus the sky triangles beside each flying goose." },
+      { id: "pinwheel", label: "Centre pinwheel", defaultFabric: "B", hint: "Four blades spinning around the block centre." },
+      { id: "geese", label: "Flying geese", defaultFabric: "C", hint: "Four large triangles, one on each side, pointing at the centre." },
+      { id: "corners", label: "Corner triangles", defaultFabric: "D", hint: "One triangle in each corner; four blocks meet to make a secondary pinwheel." },
+      { id: "sashing", label: "Sashing between blocks", defaultFabric: "E", hint: "Optional; set to zero for edge-to-edge blocks." },
+      { ...borderSection, defaultFabric: "F" },
+    ],
+  },
+  {
     id: "stepping-cubes", name: "Stepping Cubes", hasMath: true,
     layouts: ["straight", "alternating"],
     intro: "A 6×6 block of stacked, stepping cubes: an accent diamond on the centre line under a dark chevron, dark side columns below and accent triangles in all four corners, on a two-tone light and field ground. Built the experienced quilter's way — continuous field squares, bar and rectangle wherever same-fabric units sit together, plus 12 two-at-a-time half-square triangles — and joined in four straight-seam sections with no templates or Y-seams. Mirror symmetric left to right, so the alternating turn gives a second quilt layout from identical blocks. Four adjustable block fabrics; optional sashing and border.",
@@ -2492,6 +2505,7 @@ const BASE_PATTERNS: PatternDefBase[] = [
  * equal the distinct default fabrics across both blocks, excluding sashing/cornerstone/border.
  */
 export const PATTERN_META: Record<string, PatternMeta> = {
+  "pinwheel-garden": { skill: "intermediate", fabricCount: 4, techniques: ["squares", "hst", "geese"] },
   "stepping-cubes": { skill: "intermediate", fabricCount: 4, techniques: ["squares", "hst"] },
   "diamond-weave": { skill: "intermediate", fabricCount: 4, techniques: ["squares", "hst"] },
   "twinkle-lattice": { skill: "beginner", fabricCount: 4, techniques: ["squares", "hst"] },
@@ -2599,6 +2613,7 @@ export const PATTERN_META: Record<string, PatternMeta> = {
  */
 export const PATTERN_FAMILIES: Record<string, BlockFamily[]> = {
   "nine-patch": ["ninepatch"],
+  "pinwheel-garden": ["pinwheel"],
   "stepping-cubes": ["geometric"],
   "diamond-weave": ["geometric"],
   "twinkle-lattice": ["geometric"],

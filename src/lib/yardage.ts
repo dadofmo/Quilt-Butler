@@ -6,6 +6,7 @@ import { indianPuzzleDimensions } from "./indian-puzzle";
 import { PINWHEEL_PARLOR_COUNTS, pinwheelParlorDimensions } from "./pinwheel-parlor";
 import { FLYING_DUTCHMAN_CELLS, FLYING_DUTCHMAN_COUNTS, OPPOSITE_CORNER, flyingDutchmanDimensions, seamFor } from "./flying-dutchman";
 import { DOUBLE_NINE_PATCH_COUNTS, doubleNinePatchDimensions, doubleNinePatchRulerFriendly, type DoubleNinePatchRole } from "./double-nine-patch";
+import { PINWHEEL_GARDEN_COUNTS, describePinwheelGardenHst, pinwheelGardenDimensions, pinwheelGardenHstAt, type PinwheelGardenRole } from "./pinwheel-garden";
 import { STEPPING_CUBES_CELLS, STEPPING_CUBES_COUNTS, STEPPING_CUBES_PAIR_ROLES, describeSteppingCubesCell, steppingCubesDimensions, type SteppingCubesPair, type SteppingCubesRole } from "./stepping-cubes";
 import { DIAMOND_WEAVE_CELLS, DIAMOND_WEAVE_COUNTS, DIAMOND_WEAVE_PAIR_ROLES, describeDiamondWeaveCell, diamondWeaveDimensions, type DiamondWeavePair, type DiamondWeaveRole } from "./diamond-weave";
 import { TWINKLE_LATTICE_CELLS, TWINKLE_LATTICE_COUNTS, TWINKLE_LATTICE_PAIR_ROLES, describeTwinkleLatticeCell, twinkleLatticeDimensions, type TwinkleLatticePair, type TwinkleLatticeRole } from "./twinkle-lattice";
@@ -265,7 +266,7 @@ export function calculateYardage(s: PlannerState): CalcResult {
   const isAlbumCross = s.pattern === "album-cross";
   const isButlersTrellis = s.pattern === "butlers-trellis";
   const isContraryWife = s.pattern === "contrary-wife";
-  const isJericho = s.pattern === "stepping-cubes" || s.pattern === "diamond-weave" || s.pattern === "twinkle-lattice" || s.pattern === "wyoming-valley" || s.pattern === "practical-orchard" || s.pattern === "double-nine-patch" || s.pattern === "union-square" || s.pattern === "flying-dutchman" || s.pattern === "grecian-square" || s.pattern === "pinwheel-parlor" || s.pattern === "dakota-gold" || s.pattern === "hovering-hawks" || s.pattern === "indian-puzzle" || s.pattern === "eccentric-star" || s.pattern === "fancy-contrary-wife" || s.pattern === "five-spot" || s.pattern === "eight-hands-around" || s.pattern === "wedding-rings" || s.pattern === "walls-of-jericho" || s.pattern === "country-roads" || s.pattern === "fools-square" || s.pattern === "dumbbell" || s.pattern === "broken-wheel";
+  const isJericho = s.pattern === "pinwheel-garden" || s.pattern === "stepping-cubes" || s.pattern === "diamond-weave" || s.pattern === "twinkle-lattice" || s.pattern === "wyoming-valley" || s.pattern === "practical-orchard" || s.pattern === "double-nine-patch" || s.pattern === "union-square" || s.pattern === "flying-dutchman" || s.pattern === "grecian-square" || s.pattern === "pinwheel-parlor" || s.pattern === "dakota-gold" || s.pattern === "hovering-hawks" || s.pattern === "indian-puzzle" || s.pattern === "eccentric-star" || s.pattern === "fancy-contrary-wife" || s.pattern === "five-spot" || s.pattern === "eight-hands-around" || s.pattern === "wedding-rings" || s.pattern === "walls-of-jericho" || s.pattern === "country-roads" || s.pattern === "fools-square" || s.pattern === "dumbbell" || s.pattern === "broken-wheel";
   const isDuckAndDuckling = s.pattern === "duck-and-duckling" || s.pattern === "kansas-star";
   const isArkansasCrossroads = s.pattern === "arkansas-crossroads";
   const isAtticWindow = s.pattern === "attic-window";
@@ -1051,6 +1052,67 @@ export function calculateYardage(s: PlannerState): CalcResult {
       if (intersections>0) addSquares(reqs[sash], "Sashing intersection squares", intersections, sashWidth+SEAM, s.fabricWidth);
       notes.push(`Sashing: cut ${count} Fabric ${sash} strips at ${exact(sashWidth+SEAM)} × ${exact(s.blockSize+SEAM)} (${vertical} vertical, ${horizontal} horizontal), plus ${intersections} same-fabric intersection squares at ${exact(sashWidth+SEAM)}. Join block rows with vertical strips; piece horizontal sashing rows with intersections. No outer sashing frame. Add the optional border last.`);
     } else notes.push("Join Union Square blocks edge to edge in straight set, all facing the same way; add the optional border last.");
+  } else if (s.pattern === "pinwheel-garden") {
+    const d = pinwheelGardenDimensions(s.blockSize), c = PINWHEEL_GARDEN_COUNTS, n = blockCount;
+    const fabric = (id: string): FabricKey => {
+      const section = pattern.sections.find(section => section.id === id);
+      if (!section) throw new Error(`Missing Pinwheel Garden section: ${id}`);
+      return s.assignments[id] ?? section.defaultFabric;
+    };
+    const f = (role: PinwheelGardenRole) => fabric(role);
+    const bg = f("background"), pin = f("pinwheel"), goose = f("geese"), cor = f("corners");
+    const exact = (v: number) => { const m = rulerMark(v); return `${v.toFixed(4)}" (${m.relation} ${m.label} ruler mark)`; };
+    const size = (w: number, h: number) => `${exact(w)} × ${exact(h)}`;
+    const usable = usableFabricWidth(s.fabricWidth);
+    // Collect every cut per fabric, then let the packer pool same-size squares
+    // (HST starters and goose sky squares are one size) and share strips.
+    const cutList = new Map<FabricKey, FlexibleCut[]>();
+    const addCut = (fab: FabricKey, cut: FlexibleCut) => { cutList.set(fab, [...(cutList.get(fab) ?? []), cut]); };
+    const b = c.backgroundSquares;
+    addCut(bg, { label: "HST starter squares", detail: `${b.pinwheelPairs} per block paired with Fabric ${pin} for the centre pinwheel; ${b.cornerPairs} per block paired with Fabric ${cor} for the corners; two HSTs per pair, trim to ${d.hstTrim.toFixed(4)}"`, count: (b.pinwheelPairs+b.cornerPairs)*n, w: d.starter, h: d.starter });
+    addCut(bg, { label: "Flying-geese sky squares", detail: `${b.gooseSky} per block for one no-waste set of four geese`, count: b.gooseSky*n, w: d.starter, h: d.starter });
+    addCut(pin, { label: "HST starter squares", detail: `${c.pinwheelStarters} per block paired with Fabric ${bg} for the centre pinwheel; two HSTs per pair, trim to ${d.hstTrim.toFixed(4)}"`, count: c.pinwheelStarters*n, w: d.starter, h: d.starter });
+    addCut(cor, { label: "HST starter squares", detail: `${c.cornerStarters} per block paired with Fabric ${bg} for the corners; two HSTs per pair, trim to ${d.hstTrim.toFixed(4)}"`, count: c.cornerStarters*n, w: d.starter, h: d.starter });
+    addCut(goose, { label: "Flying-geese large squares", detail: `${c.geeseLargeSquares} per block; each makes four geese, trim to ${d.geeseTrim.w.toFixed(4)}" × ${d.geeseTrim.h.toFixed(4)}"`, count: c.geeseLargeSquares*n, w: d.geeseLarge, h: d.geeseLarge });
+    // Describe the strip plan from what the packer actually counted.
+    const plural = (k: number, word: string) => `${k} ${word}${k === 1 ? "" : "s"}`;
+    const stripLines: string[] = [];
+    for (const [fab, list] of cutList) {
+      const before = reqs[fab].strips.length;
+      addFlexibleCuts(reqs[fab], list, s.fabricWidth);
+      const heights = new Map<number, { strips: number; parts: Map<number, number> }>();
+      for (const g of reqs[fab].strips.slice(before)) {
+        const key = Math.round(g.stripWidth*1e4)/1e4, entry = heights.get(key) ?? { strips: 0, parts: new Map<number, number>() };
+        entry.strips += g.count;
+        for (const p of g.pieces) { const w = Math.round(p.w*1e4)/1e4; entry.parts.set(w, (entry.parts.get(w) ?? 0) + p.count); }
+        heights.set(key, entry);
+      }
+      if (!heights.size) throw new Error("Pinwheel Garden strip plan is missing a cut");
+      stripLines.push(`Fabric ${fab} — ` + [...heights].map(([height, e]) =>
+        `${plural(e.strips, "strip")} cut ${exact(height)} wide, sub-cut into ${[...e.parts].map(([w, k]) => `${k} at ${exact(w)}${Math.abs(w-height) < 1e-6 ? " square" : ""} (up to ${Math.max(1, Math.floor(usable/w + 1e-9))} per strip)`).join(" and ")}`).join("; "));
+    }
+    const hst = (row: number, col: number) => describePinwheelGardenHst(pinwheelGardenHstAt(row, col), f);
+    notes.push(
+      `Pinwheel Garden: a 4 × 4 layout of ${exact(d.m)} finished units, built the way an experienced quilter would — 4 corner half-square triangles (HSTs), 4 flying geese (each two units wide) pointing at the centre, and a centre pinwheel of 4 HSTs. HSTs are made two at a time and the geese four at a time by the no-waste method, all oversized and trimmed. Straight seams only; no templates or Y-seams.`,
+      `${c.cutPieces} cut pieces per block make ${c.hsts} HSTs and ${c.geese} flying geese (${c.patches} finished patches). The background-to-background seams between the corners, geese and pinwheel are kept on purpose: joining those triangles into one piece would need set-in seams.`,
+      `Cutting per block: Fabric ${bg} — ${b.total} squares at ${exact(d.starter)} (${b.pinwheelPairs} pair with Fabric ${pin}, ${b.cornerPairs} pair with Fabric ${cor}, ${b.gooseSky} are flying-geese sky squares); Fabric ${pin} — ${c.pinwheelStarters} squares at ${exact(d.starter)}; Fabric ${cor} — ${c.cornerStarters} squares at ${exact(d.starter)}; Fabric ${goose} — ${c.geeseLargeSquares} large square at ${exact(d.geeseLarge)}. Counts are squares, not finished units. Every square is oversized so each unit can be trimmed exactly (small squares are unit + 1", rounded UP to an eighth; the large square is twice the small square less 1/2"); never round a trim size down.`,
+      `Strip cutting, as counted in the cutting guide (${exact(usable)} usable fabric width): ${stripLines.join(". ")}.`,
+      `Step 1 — HSTs (${b.cornerPairs} Fabric ${cor}/${bg} pairs and ${b.pinwheelPairs} Fabric ${pin}/${bg} pairs per block; ${b.cornerPairs*n} and ${b.pinwheelPairs*n} pairs for the quilt): draw a diagonal on the wrong side of each Fabric ${bg} square, place it right sides together with its partner, stitch 1/4" on both sides of the line, cut on the line and press toward Fabric ${pin} or Fabric ${cor} (away from the background). Each pair makes two HSTs — exactly ${c.hsts} per block, no spares. Trim every HST to ${exact(d.hstTrim)} UNFINISHED with the seam on the ruler's 45° line, exactly corner to corner.`,
+      `Step 2 — flying geese, no-waste four at a time (1 set per block; ${n} sets for the quilt): draw a diagonal on the wrong side of the 4 Fabric ${bg} sky squares. Lay the large Fabric ${goose} square right side up and place two sky squares right side down on opposite corners, overlapping in the middle, so the drawn lines form one line from corner to corner. Stitch 1/4" on both sides of the line, cut on the line and press toward Fabric ${bg}. On each half, place one more sky square on the remaining Fabric ${goose} corner with its line running from that corner to between the two triangles; stitch 1/4" on both sides, cut on the line and press toward Fabric ${bg} — 4 geese. Trim each to ${size(d.geeseTrim.w, d.geeseTrim.h)} UNFINISHED, centring the tip and keeping exactly 1/4" of Fabric ${bg} above it.`,
+      `Step 3 — pinwheel centre: lay out the four Fabric ${pin}/${bg} HSTs — top left: ${hst(1, 1)}; top right: ${hst(1, 2)}; bottom left: ${hst(2, 1)}; bottom right: ${hst(2, 2)}. Every diagonal seam runs through the centre. Sew the top pair and press that seam to the left; sew the bottom pair and press to the right so the seams nest. Join the pairs, then spin (swirl) the centre seam allowance and press it flat to remove bulk. The centre measures ${exact(d.centreTrim)} square UNFINISHED.`,
+      `Step 4 — row 1: top-left corner (${hst(0, 0)}) + top goose with its tip pointing DOWN + top-right corner (${hst(0, 3)}). In every corner the Fabric ${cor} triangle sits against the goose that comes next going clockwise, and its diagonal points at the block centre. Press both seams toward the corners. The row measures ${size(d.blockTrim, d.hstTrim)}.`,
+      `Step 5 — row 2: left goose with its tip pointing RIGHT + pinwheel centre + right goose with its tip pointing LEFT. Sew each seam with the goose on top so you can stitch exactly through the X of threads at its tip; that tip lines up with the centre's horizontal seam. Press both seams toward the centre. The row measures ${size(d.blockTrim, d.centreTrim)}.`,
+      `Step 6 — row 3: bottom-left corner (${hst(3, 0)}) + bottom goose with its tip pointing UP + bottom-right corner (${hst(3, 3)}). Press both seams toward the corners. The row measures ${size(d.blockTrim, d.hstTrim)}.`,
+      `Step 7 — join the rows: the vertical seams nest (outer rows are pressed outward, the middle row inward). Pin where the top and bottom goose tips meet the centre's vertical seam, sew with the goose on top and stitch through the X at each tip. Press the two long seams toward the middle row, away from the goose tips, or open. Check each block at ${exact(d.blockTrim)} square UNFINISHED (${s.blockSize}" finished). Make one test block before chain-piecing all ${n}.`,
+    );
+    if (sashWidth > 0) {
+      const sash = fabric("sashing"), vertical = (blocksAcross-1)*blocksDown, horizontal = (blocksDown-1)*blocksAcross;
+      const count = vertical+horizontal, intersections = (blocksAcross-1)*(blocksDown-1);
+      if (count>0) addRails(reqs[sash], "Sashing strips between blocks", count, s.blockSize+SEAM, sashWidth+SEAM, s.fabricWidth);
+      if (intersections>0) addSquares(reqs[sash], "Sashing intersection squares", intersections, sashWidth+SEAM, s.fabricWidth);
+      notes.push(`Step 8 — quilt top with sashing: cut ${count} Fabric ${sash} strips at ${exact(sashWidth+SEAM)} × ${exact(s.blockSize+SEAM)} (${vertical} vertical, ${horizontal} horizontal), plus ${intersections} same-fabric intersection squares at ${exact(sashWidth+SEAM)}. Keep every block facing the same way, join block rows with vertical strips, piece full-width horizontal sashing rows with intersections, then add the optional border last. No outer sashing frame. Sashing keeps each block separate, so the secondary pinwheels and on-point squares of the edge-to-edge setting do not form.`);
+    } else notes.push(`Step 8 — quilt top, straight set edge to edge: keep every block facing the same way and add the optional border last. Tip: where four blocks meet, the Fabric ${cor} corner triangles form secondary pinwheels, and where two blocks meet side by side the geese form Fabric ${goose} on-point squares. Pin those four-way intersections and the goose-to-goose seams first, and press the block-joining seams open to spread the bulk.`);
+    notes.push("Block setting — straight set only: Pinwheel Garden looks the same at every quarter turn, so turning blocks would not change the quilt.");
   } else if (s.pattern === "stepping-cubes") {
     const d = steppingCubesDimensions(s.blockSize), c = STEPPING_CUBES_COUNTS, n = blockCount;
     const fabric = (id: string): FabricKey => {

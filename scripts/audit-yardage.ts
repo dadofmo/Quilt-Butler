@@ -3427,6 +3427,56 @@ for (const [height, n, a, b] of [[36,9,33,21],[48,12,41.5,28.5]]) {
   check("Union Square sashing inches",r.fabrics.find(f=>f.fabric==="E")?.totalInches ?? -1,12.5);
   check("Union Square border inches",r.fabrics.find(f=>f.fabric==="F")?.totalInches ?? -1,17.5);
 }
+console.log("\n=== Pinwheel Garden: twelve 12-inch blocks, 8-, 10- and 16-inch, sashed ===");
+{
+  const inch = (r: ReturnType<typeof calculateYardage>, f: string) => r.fabrics.find(x => x.fabric === f)?.totalInches ?? -1;
+  const cutCount = (r: ReturnType<typeof calculateYardage>, f: string) => r.fabrics.find(x => x.fabric === f)?.pieces.reduce((n, p) => n + p.count, 0) ?? -1;
+  const cutSize = (r: ReturnType<typeof calculateYardage>, f: string) => r.fabrics.find(x => x.fabric === f)?.pieces[0]?.w ?? -1;
+  // Hand math, 44" WOF = 42.5" usable. 12" block: m 3", small squares 4", goose square 7.5".
+  // Per block: A 8 (2 with B, 2 with D, 4 sky), B 2, D 2, C 1 -> 13 cuts, 8 HSTs, 4 geese.
+  const r = calculateYardage({ ...base(), pattern: "pinwheel-garden", quiltWidth: 36, quiltHeight: 48 });
+  check("Pinwheel Garden A squares (8/block x 12)", cutCount(r, "A"), 96);
+  check("Pinwheel Garden B starters (2/block x 12)", cutCount(r, "B"), 24);
+  check("Pinwheel Garden C goose squares (1/block x 12)", cutCount(r, "C"), 12);
+  check("Pinwheel Garden D starters (2/block x 12)", cutCount(r, "D"), 24);
+  check("Pinwheel Garden HSTs for the quilt", (cutCount(r, "B") + cutCount(r, "D")) * 2, 96);
+  check("Pinwheel Garden geese for the quilt", cutCount(r, "C") * 4, 48);
+  check("Pinwheel Garden small square size", cutSize(r, "A"), 4);
+  check("Pinwheel Garden goose square size", cutSize(r, "C"), 7.5);
+  check("Pinwheel Garden A inches (96 @ 10/strip -> 10 strips x 4)", inch(r, "A"), 40);
+  check("Pinwheel Garden B inches (24 -> 3 strips x 4)", inch(r, "B"), 12);
+  check("Pinwheel Garden D inches (24 -> 3 strips x 4)", inch(r, "D"), 12);
+  check("Pinwheel Garden C inches (12 @ 5/strip -> 3 strips x 7.5)", inch(r, "C"), 22.5);
+
+  // Nine blocks at every table size: [block, small square, goose square, A inches, B/D inches, C inches].
+  // 8": 72 @ 14/strip -> 6 x 3 = 18; 18 -> 2 x 3 = 6; 9 @ 7/strip -> 2 x 5.5 = 11.
+  // 10": 72 @ 12 -> 6 x 3.5 = 21; 18 -> 2 x 3.5 = 7; 9 @ 6 -> 2 x 6.5 = 13.
+  // 12": 72 @ 10 -> 8 x 4 = 32; 18 -> 2 x 4 = 8; 9 @ 5 -> 2 x 7.5 = 15.
+  // 16": 72 @ 8 -> 9 x 5 = 45; 18 -> 3 x 5 = 15; 9 @ 4 -> 3 x 9.5 = 28.5.
+  for (const [block, small, large, a, bd, c] of [[8, 3, 5.5, 18, 6, 11], [10, 3.5, 6.5, 21, 7, 13], [12, 4, 7.5, 32, 8, 15], [16, 5, 9.5, 45, 15, 28.5]]) {
+    const q = calculateYardage({ ...base(), pattern: "pinwheel-garden", quiltWidth: block * 3, quiltHeight: block * 3, blockSize: block });
+    check(`Pinwheel Garden ${block}-inch A squares`, cutCount(q, "A"), 72);
+    check(`Pinwheel Garden ${block}-inch B starters`, cutCount(q, "B"), 18);
+    check(`Pinwheel Garden ${block}-inch C goose squares`, cutCount(q, "C"), 9);
+    check(`Pinwheel Garden ${block}-inch D starters`, cutCount(q, "D"), 18);
+    check(`Pinwheel Garden ${block}-inch small square size`, cutSize(q, "A"), small);
+    check(`Pinwheel Garden ${block}-inch B square size`, cutSize(q, "B"), small);
+    check(`Pinwheel Garden ${block}-inch D square size`, cutSize(q, "D"), small);
+    check(`Pinwheel Garden ${block}-inch goose square size`, cutSize(q, "C"), large);
+    check(`Pinwheel Garden ${block}-inch A inches`, inch(q, "A"), a);
+    check(`Pinwheel Garden ${block}-inch B inches`, inch(q, "B"), bd);
+    check(`Pinwheel Garden ${block}-inch D inches`, inch(q, "D"), bd);
+    check(`Pinwheel Garden ${block}-inch C inches`, inch(q, "C"), c);
+  }
+
+  // Nine 12" blocks, 2" sashing, 3" border: 46 x 46. Sashing 12 strips 2.5 x 12.5 (3/strip -> 4)
+  // + 4 squares -> 5 strips x 2.5 = 12.5; border 5 strips x 3.5 = 17.5.
+  const finished = calculateYardage({ ...base(), pattern: "pinwheel-garden", quiltWidth: 46, quiltHeight: 46, borderWidth: 3, sashingWidth: 2 });
+  check("Pinwheel Garden sashed quilt keeps nine blocks of A squares", cutCount(finished, "A"), 72);
+  check("Pinwheel Garden sashed A inches", inch(finished, "A"), 32);
+  check("Pinwheel Garden sashing bolt inches", inch(finished, "E"), 12.5);
+  check("Pinwheel Garden border bolt inches", inch(finished, "F"), 17.5);
+}
 if (failures.length === 0) {
   console.log("✅ ALL MATH CHECKS PASSED");
 } else {
