@@ -81,6 +81,18 @@ const borderSection: PatternSection = {
 
 const BASE_PATTERNS: PatternDefBase[] = [
   {
+    id: "kisses-and-rings", name: "Kisses and Rings", hasMath: true,
+    layouts: ["straight"],
+    intro: "A bold centre X of 'kisses' framed by diagonal 'rings' in every corner. Built the experienced quilter's way as a nine-patch of units: large half-square triangles with stitch-and-flip corners, edge squares with flipped corners, and a solid centre square, so the ring bands and background stay unbroken. Three straight-seam rows, no templates or Y-seams. Set edge to edge, the corners join into on-point rings. Symmetric every way, so it is straight set only. Three adjustable block fabrics; optional sashing and border.",
+    sections: [
+      { id: "ring", label: "Rings", defaultFabric: "A", hint: "The diagonal band across each corner; four blocks meet to make an on-point ring." },
+      { id: "background", label: "Background", defaultFabric: "B", hint: "The field around the X, including the tiny triangle at each outer corner." },
+      { id: "kiss", label: "Kisses (centre X)", defaultFabric: "C", hint: "The bold X in the middle of the block: a centre square with triangle points." },
+      { id: "sashing", label: "Sashing between blocks", defaultFabric: "D", hint: "Optional; set to zero for edge-to-edge blocks." },
+      { ...borderSection, defaultFabric: "E" },
+    ],
+  },
+  {
     id: "pinwheel-garden", name: "Pinwheel Garden", hasMath: true,
     layouts: ["straight"],
     intro: "A spinning pinwheel centre ringed by four flying geese that point inward, with a turning triangle in every corner. Built the experienced quilter's way on a 4×4 layout: eight two-at-a-time half-square triangles and one no-waste set of four flying geese per block, sewn as three straight-seam rows with no templates or Y-seams. Set edge to edge, the corner triangles meet as secondary pinwheels and the geese meet as on-point squares. Quarter-turn symmetric, so it is straight set only. Four adjustable block fabrics; optional sashing and border.",
@@ -2505,6 +2517,7 @@ const BASE_PATTERNS: PatternDefBase[] = [
  * equal the distinct default fabrics across both blocks, excluding sashing/cornerstone/border.
  */
 export const PATTERN_META: Record<string, PatternMeta> = {
+  "kisses-and-rings": { skill: "confident", fabricCount: 3, techniques: ["squares", "hst", "flip"] },
   "pinwheel-garden": { skill: "intermediate", fabricCount: 4, techniques: ["squares", "hst", "geese"] },
   "stepping-cubes": { skill: "intermediate", fabricCount: 4, techniques: ["squares", "hst"] },
   "diamond-weave": { skill: "intermediate", fabricCount: 4, techniques: ["squares", "hst"] },
@@ -2613,6 +2626,7 @@ export const PATTERN_META: Record<string, PatternMeta> = {
  */
 export const PATTERN_FAMILIES: Record<string, BlockFamily[]> = {
   "nine-patch": ["ninepatch"],
+  "kisses-and-rings": ["cross"],
   "pinwheel-garden": ["pinwheel"],
   "stepping-cubes": ["geometric"],
   "diamond-weave": ["geometric"],

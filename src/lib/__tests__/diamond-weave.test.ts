@@ -39,8 +39,8 @@ describe("Diamond Weave reference and construction", () => {
     expect(PATTERN_META["diamond-weave"]).toEqual({ skill: "intermediate", fabricCount: 4, techniques: ["squares", "hst"] });
     expect(p.layouts).toEqual(["straight", "alternating"]);
     expect(PATTERNS[0].id).toBe("nine-patch");
-    expect(PATTERNS[2].id).toBe("stepping-cubes");
-    expect(PATTERNS).toHaveLength(95);
+    expect(PATTERNS[3].id).toBe("stepping-cubes");
+    expect(PATTERNS).toHaveLength(96);
   });
 
   it("matches the reference image cell by cell (top, right, bottom, left edge samples)", () => {

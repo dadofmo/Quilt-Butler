@@ -834,7 +834,7 @@ function CuttingDiagram({ req, fabricWidth, pattern, photo }: { req: FabricRequi
   const totalSquares = subCutPieces.reduce((sum, p) => sum + p.count, 0);
   const firstSubCut = subCutPieces[0];
   // Mixed squares + rectangles (e.g. Broken Wheel diamonds and bars) read as "pieces".
-  const cutPrecision = pattern === "pinwheel-garden" || pattern === "stepping-cubes" || pattern === "diamond-weave" || pattern === "twinkle-lattice" || pattern === "wyoming-valley" || pattern === "practical-orchard" || pattern === "sawtooth" || pattern === "double-nine-patch" || pattern === "dakota-gold" || pattern === "pinwheel-parlor" ? 4 : 2;
+  const cutPrecision = pattern === "kisses-and-rings" || pattern === "pinwheel-garden" || pattern === "stepping-cubes" || pattern === "diamond-weave" || pattern === "twinkle-lattice" || pattern === "wyoming-valley" || pattern === "practical-orchard" || pattern === "sawtooth" || pattern === "double-nine-patch" || pattern === "dakota-gold" || pattern === "pinwheel-parlor" ? 4 : 2;
   const shape = describePieceSet(subCutPieces, cutPrecision);
   const cut = (value: number) => value.toFixed(cutPrecision);
   const pieceNoun = shape.noun;

@@ -12,6 +12,7 @@ import { TwinkleLatticeBlock } from "./TwinkleLatticeBlock";
 import { DiamondWeaveBlock } from "./DiamondWeaveBlock";
 import { SteppingCubesBlock } from "./SteppingCubesBlock";
 import { PinwheelGardenBlock } from "./PinwheelGardenBlock";
+import { KissesAndRingsBlock } from "./KissesAndRingsBlock";
 import { FlyingDutchmanBlock } from "./FlyingDutchmanBlock";
 import { PinwheelParlorBlock } from "./PinwheelParlorBlock";
 import { FancyContraryWifeBlock } from "./FancyContraryWifeBlock";
@@ -62,6 +63,7 @@ const PATTERN_ALT: Record<PatternId, string> = {
   "double-nine-patch": "Double Nine Patch: four small corner nine-patches and a contrasting centre nine-patch separated by four large setting squares",
   "union-square": "Union Square: four corner four-patches and four hourglass side units surrounding a whole centre square in four fabrics",
   "flying-dutchman": "Flying Dutchman: a four-by-four block with four background squares, eight outward-flying wing triangles and a four-triangle spinning centre star in three fabrics",
+  "kisses-and-rings": "Kisses and Rings: a bold centre X made of a square with eight triangle points, on a background with a diagonal ring band and a tiny background triangle across each corner, in three fabrics",
   "pinwheel-garden": "Pinwheel Garden: a centre pinwheel ringed by four flying geese pointing inward, with a turning triangle in each corner, in four fabrics",
   "stepping-cubes": "Stepping Cubes: a six-by-six block with an accent diamond under a dark chevron on the centre line, dark side columns, accent triangles in all four corners and a two-tone light and field ground, in four fabrics",
   "diamond-weave": "Diamond Weave: a six-by-six block of two diagonal ribbons crossing at the centre, with an accent chevron at the middle of each edge on a background frame, in four fabrics",
@@ -241,6 +243,8 @@ export function PatternThumb({ pattern, size = 96 }: Props) {
       return <svg {...common}><UnionSquareBlock size={90} assignments={thumbnailAssignments(pattern)} /></svg>;
     case "flying-dutchman":
       return <svg {...common}><FlyingDutchmanBlock size={90} assignments={thumbnailAssignments(pattern)} /></svg>;
+    case "kisses-and-rings":
+      return <svg {...common}><KissesAndRingsBlock size={90} assignments={thumbnailAssignments(pattern)} /></svg>;
     case "pinwheel-garden":
       return <svg {...common}><PinwheelGardenBlock size={90} assignments={thumbnailAssignments(pattern)} /></svg>;
     case "stepping-cubes":

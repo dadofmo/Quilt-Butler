@@ -8,6 +8,7 @@ import type { PlannerState } from "@/lib/planner-store";
 // labels and pattern-specific directions (not inferred at test runtime).
 // Evidence and review limits: .lovable/reviews/pattern-technique-audit.md.
 const EXPECTED: Record<string, string[]> = {
+  "kisses-and-rings": ["squares", "hst", "flip"],
   "pinwheel-garden": ["squares", "hst", "geese"],
   "stepping-cubes": ["squares", "hst"],
   "diamond-weave": ["squares", "hst"],

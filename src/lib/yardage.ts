@@ -6,6 +6,7 @@ import { indianPuzzleDimensions } from "./indian-puzzle";
 import { PINWHEEL_PARLOR_COUNTS, pinwheelParlorDimensions } from "./pinwheel-parlor";
 import { FLYING_DUTCHMAN_CELLS, FLYING_DUTCHMAN_COUNTS, OPPOSITE_CORNER, flyingDutchmanDimensions, seamFor } from "./flying-dutchman";
 import { DOUBLE_NINE_PATCH_COUNTS, doubleNinePatchDimensions, doubleNinePatchRulerFriendly, type DoubleNinePatchRole } from "./double-nine-patch";
+import { KISSES_AND_RINGS_COUNTS, kissesAndRingsDimensions, type KissesAndRingsRole } from "./kisses-and-rings";
 import { PINWHEEL_GARDEN_COUNTS, describePinwheelGardenHst, pinwheelGardenDimensions, pinwheelGardenHstAt, type PinwheelGardenRole } from "./pinwheel-garden";
 import { STEPPING_CUBES_CELLS, STEPPING_CUBES_COUNTS, STEPPING_CUBES_PAIR_ROLES, describeSteppingCubesCell, steppingCubesDimensions, type SteppingCubesPair, type SteppingCubesRole } from "./stepping-cubes";
 import { DIAMOND_WEAVE_CELLS, DIAMOND_WEAVE_COUNTS, DIAMOND_WEAVE_PAIR_ROLES, describeDiamondWeaveCell, diamondWeaveDimensions, type DiamondWeavePair, type DiamondWeaveRole } from "./diamond-weave";
@@ -266,7 +267,7 @@ export function calculateYardage(s: PlannerState): CalcResult {
   const isAlbumCross = s.pattern === "album-cross";
   const isButlersTrellis = s.pattern === "butlers-trellis";
   const isContraryWife = s.pattern === "contrary-wife";
-  const isJericho = s.pattern === "pinwheel-garden" || s.pattern === "stepping-cubes" || s.pattern === "diamond-weave" || s.pattern === "twinkle-lattice" || s.pattern === "wyoming-valley" || s.pattern === "practical-orchard" || s.pattern === "double-nine-patch" || s.pattern === "union-square" || s.pattern === "flying-dutchman" || s.pattern === "grecian-square" || s.pattern === "pinwheel-parlor" || s.pattern === "dakota-gold" || s.pattern === "hovering-hawks" || s.pattern === "indian-puzzle" || s.pattern === "eccentric-star" || s.pattern === "fancy-contrary-wife" || s.pattern === "five-spot" || s.pattern === "eight-hands-around" || s.pattern === "wedding-rings" || s.pattern === "walls-of-jericho" || s.pattern === "country-roads" || s.pattern === "fools-square" || s.pattern === "dumbbell" || s.pattern === "broken-wheel";
+  const isJericho = s.pattern === "kisses-and-rings" || s.pattern === "pinwheel-garden" || s.pattern === "stepping-cubes" || s.pattern === "diamond-weave" || s.pattern === "twinkle-lattice" || s.pattern === "wyoming-valley" || s.pattern === "practical-orchard" || s.pattern === "double-nine-patch" || s.pattern === "union-square" || s.pattern === "flying-dutchman" || s.pattern === "grecian-square" || s.pattern === "pinwheel-parlor" || s.pattern === "dakota-gold" || s.pattern === "hovering-hawks" || s.pattern === "indian-puzzle" || s.pattern === "eccentric-star" || s.pattern === "fancy-contrary-wife" || s.pattern === "five-spot" || s.pattern === "eight-hands-around" || s.pattern === "wedding-rings" || s.pattern === "walls-of-jericho" || s.pattern === "country-roads" || s.pattern === "fools-square" || s.pattern === "dumbbell" || s.pattern === "broken-wheel";
   const isDuckAndDuckling = s.pattern === "duck-and-duckling" || s.pattern === "kansas-star";
   const isArkansasCrossroads = s.pattern === "arkansas-crossroads";
   const isAtticWindow = s.pattern === "attic-window";
@@ -1052,6 +1053,76 @@ export function calculateYardage(s: PlannerState): CalcResult {
       if (intersections>0) addSquares(reqs[sash], "Sashing intersection squares", intersections, sashWidth+SEAM, s.fabricWidth);
       notes.push(`Sashing: cut ${count} Fabric ${sash} strips at ${exact(sashWidth+SEAM)} × ${exact(s.blockSize+SEAM)} (${vertical} vertical, ${horizontal} horizontal), plus ${intersections} same-fabric intersection squares at ${exact(sashWidth+SEAM)}. Join block rows with vertical strips; piece horizontal sashing rows with intersections. No outer sashing frame. Add the optional border last.`);
     } else notes.push("Join Union Square blocks edge to edge in straight set, all facing the same way; add the optional border last.");
+  } else if (s.pattern === "kisses-and-rings") {
+    const d = kissesAndRingsDimensions(s.blockSize), c = KISSES_AND_RINGS_COUNTS, n = blockCount;
+    const fabric = (id: string): FabricKey => {
+      const section = pattern.sections.find(section => section.id === id);
+      if (!section) throw new Error(`Missing Kisses and Rings section: ${id}`);
+      return s.assignments[id] ?? section.defaultFabric;
+    };
+    const f = (role: KissesAndRingsRole) => fabric(role);
+    const ring = f("ring"), bg = f("background"), kiss = f("kiss");
+    const exact = (v: number) => { const m = rulerMark(v); return `${v.toFixed(4)}" (${m.relation} ${m.label} ruler mark)`; };
+    const size = (w: number, h: number) => `${exact(w)} × ${exact(h)}`;
+    const usable = usableFabricWidth(s.fabricWidth);
+    // Collect every cut per fabric, then let the packer pool same-size squares
+    // (edge and centre squares are one size, as are all flip squares) when
+    // roles share a fabric. Every cut is a square routed through the helpers.
+    const cutList = new Map<FabricKey, FlexibleCut[]>();
+    const addCut = (fab: FabricKey, cut: FlexibleCut) => { cutList.set(fab, [...(cutList.get(fab) ?? []), cut]); };
+    const trimTo = `trim to ${d.unitTrim.toFixed(4)}"`;
+    addCut(ring, { label: "Large HST starter squares", detail: `${c.ringStarters} per block paired with Fabric ${bg}; two corner-unit HSTs per pair, ${trimTo}`, count: c.ringStarters*n, w: d.hstStarter, h: d.hstStarter });
+    addCut(bg, { label: "Large HST starter squares", detail: `${c.backgroundStarters} per block paired with Fabric ${ring}; two corner-unit HSTs per pair, ${trimTo}`, count: c.backgroundStarters*n, w: d.hstStarter, h: d.hstStarter });
+    addCut(bg, { label: "Edge squares", detail: `${c.backgroundEdgeSquares} per block; each becomes an edge unit with two flipped corners`, count: c.backgroundEdgeSquares*n, w: d.unitTrim, h: d.unitTrim });
+    addCut(bg, { label: "Corner flip squares", detail: `${c.backgroundFlipSquares} per block; stitch-and-flip on the outer corner of each corner unit`, count: c.backgroundFlipSquares*n, w: d.flipSquare, h: d.flipSquare });
+    addCut(kiss, { label: "Centre squares", detail: `${c.kissCentreSquares} per block; used whole`, count: c.kissCentreSquares*n, w: d.unitTrim, h: d.unitTrim });
+    addCut(kiss, { label: "Flip squares", detail: `${c.kissFlipSquares} per block; ${c.kissEdgeFlipSquares} for the edge units and ${c.kissCornerFlipSquares} for the inner corner of the corner units`, count: c.kissFlipSquares*n, w: d.flipSquare, h: d.flipSquare });
+    // Describe the strip plan from what the packer actually counted.
+    const plural = (k: number, word: string) => `${k} ${word}${k === 1 ? "" : "s"}`;
+    const stripLines: string[] = [];
+    for (const [fab, list] of cutList) {
+      const before = reqs[fab].strips.length;
+      addFlexibleCuts(reqs[fab], list, s.fabricWidth);
+      const heights = new Map<number, { strips: number; parts: Map<number, number> }>();
+      for (const g of reqs[fab].strips.slice(before)) {
+        const key = Math.round(g.stripWidth*1e4)/1e4, entry = heights.get(key) ?? { strips: 0, parts: new Map<number, number>() };
+        entry.strips += g.count;
+        for (const p of g.pieces) { const w = Math.round(p.w*1e4)/1e4; entry.parts.set(w, (entry.parts.get(w) ?? 0) + p.count); }
+        heights.set(key, entry);
+      }
+      if (!heights.size) throw new Error("Kisses and Rings strip plan is missing a cut");
+      stripLines.push(`Fabric ${fab} — ` + [...heights].map(([height, e]) =>
+        `${plural(e.strips, "strip")} cut ${exact(height)} wide, sub-cut into ${[...e.parts].map(([w, k]) => `${k} at ${exact(w)}${Math.abs(w-height) < 1e-6 ? " square" : ""} (up to ${Math.max(1, Math.floor(usable/w + 1e-9))} per strip)`).join(" and ")}`).join("; "));
+    }
+    // Cut pieces per fabric letter, merged when roles share a fabric.
+    const perFabric = new Map<FabricKey, number>();
+    for (const role of ["ring", "background", "kiss"] as const) perFabric.set(f(role), (perFabric.get(f(role)) ?? 0) + c.cutsByRole[role]);
+    const pieceCount = [...perFabric].map(([fab, k]) => `${k} Fabric ${fab}`).join(", ");
+    const cornerTurn = `its small Fabric ${bg} corner triangle at the block's outer corner and its Fabric ${kiss} tip toward the block centre`;
+    notes.push(
+      `Kisses and Rings: drafted on a 6 × 6 grid of ${exact(d.unit)} finished units and built the way an experienced quilter would — as a nine-patch of three kinds of unit, each ${exact(d.unitTrim)} square UNFINISHED: 4 corner units (one large half-square triangle (HST) with two stitch-and-flip corners), 4 edge units (one square with two stitch-and-flip corners) and 1 whole centre square. Every Fabric ${ring} ring band, every Fabric ${bg} edge field and the Fabric ${kiss} centre stays in one piece — the grid lines in a drafted diagram are not seams. Straight seams only; no templates or Y-seams.`,
+      `${c.cutPieces} cut pieces per block: ${pieceCount}. They make ${c.largeHsts} large HSTs, ${c.cornerUnits} corner units, ${c.edgeUnits} edge units and ${c.centres} centre per block — ${c.largeHsts*n} large HSTs (${c.hstPairs*n} pairs), ${c.cornerUnits*n} corner units, ${c.edgeUnits*n} edge units and ${c.centres*n} ${n === 1 ? "centre" : "centres"} for the quilt.`,
+      `Cutting per block: Fabric ${ring} — ${c.ringStarters} large HST starter squares at ${exact(d.hstStarter)}. Fabric ${bg} — ${c.backgroundStarters} large HST starter squares at ${exact(d.hstStarter)}, ${c.backgroundEdgeSquares} edge squares at ${exact(d.unitTrim)} and ${c.backgroundFlipSquares} corner flip squares at ${exact(d.flipSquare)}. Fabric ${kiss} — ${c.kissCentreSquares} centre square at ${exact(d.unitTrim)} and ${c.kissFlipSquares} flip squares at ${exact(d.flipSquare)} (${c.kissEdgeFlipSquares} for the edge units, ${c.kissCornerFlipSquares} for the corner units). Counts are squares, not finished units. Only the HST starter is oversized (two units + 1", rounded UP to an eighth) so each HST can be trimmed exactly; edge, centre and flip squares are cut at their exact size. Never round a cut or trim size down.`,
+      `Strip cutting, as counted in the cutting guide (${exact(usable)} usable fabric width): ${stripLines.join(". ")}.`,
+      `Step 1 — large HSTs (2 Fabric ${ring}/${bg} pairs per block — exactly 4 large HSTs, no spares; ${c.hstPairs*n} pairs for the quilt): draw one diagonal on the wrong side of each Fabric ${bg} starter square, place it right sides together with a Fabric ${ring} starter, sew 1/4" on both sides of the line and cut on the line. Each pair makes 2 HSTs. Press toward Fabric ${bg}. Trim every HST to ${exact(d.unitTrim)} square UNFINISHED with the seam on the ruler's 45° line, running exactly corner to corner.`,
+      `Step 2 — corner units (${c.cornerUnits} per block): draw one diagonal on the wrong side of every flip square. Lay a large HST right side up. Place a Fabric ${bg} flip square right sides together on the Fabric ${ring} corner, and a Fabric ${kiss} flip square on the opposite (Fabric ${bg}) corner, raw edges even with the unit's corner. Turn both flip squares so their drawn lines run parallel to the HST seam. Work one corner at a time: sew a thread's width on the corner side of the line, trim 1/4" beyond the stitching and press toward the corner, then add the second flip square. The unit runs corner to corner: small Fabric ${bg} triangle, Fabric ${ring} band, Fabric ${bg} field, Fabric ${kiss} tip. Check that it is still ${exact(d.unitTrim)} square and that the Fabric ${ring} band is an even width all the way across — it is one continuous piece with no seam through it.`,
+      `Step 3 — edge units (${c.edgeUnits} per block): place a Fabric ${kiss} flip square right sides together on two neighbouring corners of a Fabric ${bg} edge square — the two corners that will face the centre square. Turn them so the two drawn lines form a V that opens toward the far edge; the flip squares overlap by 1/2" at the middle of the side, so work one corner at a time. Sew a thread's width on the corner side of the line, trim 1/4" beyond the stitching and press toward the corner, then add the second flip square. The two Fabric ${kiss} tips meet exactly 1/4" in from the raw edge at the midpoint of that side, leaving a sharp Fabric ${bg} point. Check the unit at ${exact(d.unitTrim)} square.`,
+      `Step 4 — row 1: corner unit + top edge unit (V opening UP, Fabric ${kiss} tips toward the bottom) + corner unit. Turn each corner unit with ${cornerTurn}. Pin where the Fabric ${kiss} tip of each corner unit meets the Fabric ${kiss} tip of the edge unit. Press both seams toward the corner units. The row measures ${size(d.rowTrim.w, d.rowTrim.h)}.`,
+      `Step 5 — row 2: left edge unit (Fabric ${kiss} tips toward the right) + Fabric ${kiss} centre square + right edge unit (Fabric ${kiss} tips toward the left). Sew with the edge unit on top so you can see the point where its two flip seams cross, and stitch exactly through it so the Fabric ${bg} point lands on the seam line. Press both seams toward the centre square. The row measures ${size(d.rowTrim.w, d.rowTrim.h)}.`,
+      `Step 6 — row 3: corner unit + bottom edge unit (Fabric ${kiss} tips toward the top) + corner unit, each corner unit with ${cornerTurn}. Pin the Fabric ${kiss} tips as in row 1. Press both seams toward the corner units. The row measures ${size(d.rowTrim.w, d.rowTrim.h)}.`,
+      `Step 7 — join the rows: Row 1 to Row 2, then Row 3. The vertical seams nest at both joins (rows 1 and 3 are pressed outward, row 2 inward). Pin the nested seams, the four remaining Fabric ${kiss} tip matches and the Fabric ${bg} points above and below the centre square. Sew with Row 1, then Row 3, on top so you can stitch exactly through the crossing of the two flip seams at each of those points. Press the two long seams toward Row 2, or press them open to flatten the points where several seams meet. Check each block at ${exact(d.blockTrim)} square UNFINISHED (${s.blockSize}" finished). Make one test block before chain-piecing all ${n}.`,
+      `Points to match and pin: the eight "kiss" tips — where the Fabric ${kiss} tip of a corner unit meets the Fabric ${kiss} tip of an edge unit across a seam — and the Fabric ${bg} point at the midpoint of each side of the centre square, which must land exactly on the seam line. Nothing else crosses an intersection.`,
+      `Pressing plan, so seams nest: large HSTs toward Fabric ${bg}; flipped corners toward the corner (the flipped fabric); rows 1 and 3 toward the corner units; row 2 toward the centre square; row joins toward Row 2, or open.`,
+      `Optional tip (not in the counts or yardage): before trimming a flipped corner, sew a second seam 1/2" outside the first, toward the corner, and cut between the two seams — each trimmed corner becomes a bonus mini-HST for another project.`,
+    );
+    if (sashWidth > 0) {
+      const sash = fabric("sashing"), vertical = (blocksAcross-1)*blocksDown, horizontal = (blocksDown-1)*blocksAcross;
+      const count = vertical+horizontal, intersections = (blocksAcross-1)*(blocksDown-1);
+      if (count>0) addRails(reqs[sash], "Sashing strips between blocks", count, s.blockSize+SEAM, sashWidth+SEAM, s.fabricWidth);
+      if (intersections>0) addSquares(reqs[sash], "Sashing intersection squares", intersections, sashWidth+SEAM, s.fabricWidth);
+      notes.push(`Step 8 — quilt top with sashing: cut ${count} Fabric ${sash} strips at ${exact(sashWidth+SEAM)} × ${exact(s.blockSize+SEAM)} (${vertical} vertical, ${horizontal} horizontal), plus ${intersections} same-fabric intersection squares at ${exact(sashWidth+SEAM)}. Join block rows with vertical strips, piece full-width horizontal sashing rows with intersections, then add the optional border last. No outer sashing frame. Sashing keeps each block separate, so the on-point rings of the edge-to-edge setting do not form.`);
+    } else notes.push(`Step 8 — quilt top, straight set edge to edge: join the blocks in rows, then join the rows, and add the optional border last. Tip: where four blocks meet, the four small Fabric ${bg} corner triangles form a small on-point square and the four Fabric ${ring} bands join into a continuous on-point ring around it. Pin those four-way corner intersections first so the ring seams line up, and press the block-joining seams open to spread the bulk.`);
+    notes.push("Block setting — straight set only: Kisses and Rings looks the same at every turn and flip, so turning blocks would not change the quilt.");
   } else if (s.pattern === "pinwheel-garden") {
     const d = pinwheelGardenDimensions(s.blockSize), c = PINWHEEL_GARDEN_COUNTS, n = blockCount;
     const fabric = (id: string): FabricKey => {

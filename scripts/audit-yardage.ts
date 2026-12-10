@@ -3,6 +3,7 @@
  * Tests calculator output against independent hand-calcs.
  */
 import { calculateYardage, calculateMaterials, computePrecutPlan } from "/dev-server/src/lib/yardage";
+import { kissesAndRingsDimensions } from "/dev-server/src/lib/kisses-and-rings";
 import type { PlannerState, FabricKey } from "/dev-server/src/lib/planner-store";
 import { rotateDesign, type CustomBlockDesign, type CustomCell } from "/dev-server/src/lib/custom-block";
 
@@ -3476,6 +3477,92 @@ console.log("\n=== Pinwheel Garden: twelve 12-inch blocks, 8-, 10- and 16-inch, 
   check("Pinwheel Garden sashed A inches", inch(finished, "A"), 32);
   check("Pinwheel Garden sashing bolt inches", inch(finished, "E"), 12.5);
   check("Pinwheel Garden border bolt inches", inch(finished, "F"), 17.5);
+}
+console.log("\n=== Kisses and Rings: nine blocks at every table size, shared, reassigned, sashed ===");
+{
+  type Res = ReturnType<typeof calculateYardage>;
+  const inch = (r: Res, f: string) => r.fabrics.find(x => x.fabric === f)?.totalInches ?? -1;
+  const line = (r: Res, f: string, size: number) => r.fabrics.find(x => x.fabric === f)?.strips.find(g => Math.abs(g.stripWidth - size) < 1e-6);
+  const cutsAt = (r: Res, f: string, size: number) => line(r, f, size)?.pieces.reduce((n, p) => n + p.count, 0) ?? -1;
+  const stripsAt = (r: Res, f: string, size: number) => line(r, f, size)?.count ?? -1;
+  // Hand math, 44" WOF = 42.5" usable, nine blocks (3 x 3), no sashing or border.
+  // Per block: A 2 starters; B 2 starters + 4 edge squares + 4 flip squares; C 1 centre + 12 flip squares.
+  // Quilt: A 18 starters; B 18 starters, 36 edge, 36 flip; C 9 centre, 108 flip.
+  // [block, unit, flip, unitTrim, starter, blockTrim, starter strips, B edge strips, B flip strips, C centre strips, C flip strips]
+  //  6": starter 3 (14/strip) -> 2; edge 2.5 (17) -> 3; flip 1.5 (28) -> 2; centre -> 1; C flip 108/28 -> 4.
+  //  9": starter 4 (10) -> 2; edge 3.5 (12) -> 3; flip 2 (21) -> 2; centre -> 1; C flip 108/21 -> 6.
+  // 10": starter 4.375 (9) -> 2; edge 3.8333 (11) -> 4; flip 2.1667 (19) -> 2; centre -> 1; C flip 108/19 -> 6.
+  // 12": starter 5 (8) -> 3; edge 4.5 (9) -> 4; flip 2.5 (17) -> 3; centre -> 1; C flip 108/17 -> 7.
+  // 15": starter 6 (7) -> 3; edge 5.5 (7) -> 6; flip 3 (14) -> 3; centre 9/7 -> 2; C flip 108/14 -> 8.
+  // 18": starter 7 (6) -> 3; edge 6.5 (6) -> 6; flip 3.5 (12) -> 3; centre 9/6 -> 2; C flip 108/12 -> 9.
+  const table: number[][] = [
+    [6, 1, 1.5, 2.5, 3, 6.5, 2, 3, 2, 1, 4],
+    [9, 1.5, 2, 3.5, 4, 9.5, 2, 3, 2, 1, 6],
+    [10, 10 / 6, 10 / 6 + 0.5, 20 / 6 + 0.5, 4.375, 10.5, 2, 4, 2, 1, 6],
+    [12, 2, 2.5, 4.5, 5, 12.5, 3, 4, 3, 1, 7],
+    [15, 2.5, 3, 5.5, 6, 15.5, 3, 6, 3, 2, 8],
+    [18, 3, 3.5, 6.5, 7, 18.5, 3, 6, 3, 2, 9],
+  ];
+  for (const [block, unit, flip, unitTrim, starter, blockTrim, sStrips, eStrips, bfStrips, cStrips, cfStrips] of table) {
+    const d = kissesAndRingsDimensions(block);
+    check(`Kisses and Rings ${block}-inch unit`, d.unit, unit);
+    check(`Kisses and Rings ${block}-inch flip square`, d.flipSquare, flip);
+    check(`Kisses and Rings ${block}-inch unit trim`, d.unitTrim, unitTrim);
+    check(`Kisses and Rings ${block}-inch HST starter`, d.hstStarter, starter);
+    check(`Kisses and Rings ${block}-inch block trim`, d.blockTrim, blockTrim);
+    check(`Kisses and Rings ${block}-inch row width`, d.rowTrim.w, blockTrim);
+    check(`Kisses and Rings ${block}-inch row height`, d.rowTrim.h, unitTrim);
+    check(`Kisses and Rings ${block}-inch three units less two seams`, 3 * d.unitTrim - 1, blockTrim);
+    const q = calculateYardage({ ...base(), pattern: "kisses-and-rings", quiltWidth: block * 3, quiltHeight: block * 3, blockSize: block });
+    check(`Kisses and Rings ${block}-inch A starters`, cutsAt(q, "A", starter), 18);
+    check(`Kisses and Rings ${block}-inch A starter strips`, stripsAt(q, "A", starter), sStrips);
+    check(`Kisses and Rings ${block}-inch B starters`, cutsAt(q, "B", starter), 18);
+    check(`Kisses and Rings ${block}-inch B starter strips`, stripsAt(q, "B", starter), sStrips);
+    check(`Kisses and Rings ${block}-inch B edge squares`, cutsAt(q, "B", unitTrim), 36);
+    check(`Kisses and Rings ${block}-inch B edge strips`, stripsAt(q, "B", unitTrim), eStrips);
+    check(`Kisses and Rings ${block}-inch B flip squares`, cutsAt(q, "B", flip), 36);
+    check(`Kisses and Rings ${block}-inch B flip strips`, stripsAt(q, "B", flip), bfStrips);
+    check(`Kisses and Rings ${block}-inch C centre squares`, cutsAt(q, "C", unitTrim), 9);
+    check(`Kisses and Rings ${block}-inch C centre strips`, stripsAt(q, "C", unitTrim), cStrips);
+    check(`Kisses and Rings ${block}-inch C flip squares`, cutsAt(q, "C", flip), 108);
+    check(`Kisses and Rings ${block}-inch C flip strips`, stripsAt(q, "C", flip), cfStrips);
+    check(`Kisses and Rings ${block}-inch A inches`, inch(q, "A"), sStrips * starter);
+    check(`Kisses and Rings ${block}-inch B inches`, inch(q, "B"), sStrips * starter + eStrips * unitTrim + bfStrips * flip);
+    check(`Kisses and Rings ${block}-inch C inches`, inch(q, "C"), cStrips * unitTrim + cfStrips * flip);
+  }
+  // The 12" base case as plain numbers: A 15", B 15 + 18 + 7.5 = 40.5", C 4.5 + 17.5 = 22".
+  const twelve = calculateYardage({ ...base(), pattern: "kisses-and-rings", quiltWidth: 36, quiltHeight: 36 });
+  check("Kisses and Rings 12-inch A inches (3 x 5)", inch(twelve, "A"), 15);
+  check("Kisses and Rings 12-inch B inches (15 + 18 + 7.5)", inch(twelve, "B"), 40.5);
+  check("Kisses and Rings 12-inch C inches (4.5 + 17.5)", inch(twelve, "C"), 22);
+  check("Kisses and Rings 12-inch A yards", twelve.fabrics.find(x => x.fabric === "A")?.yards ?? -1, 0.5);
+  check("Kisses and Rings 12-inch B yards", twelve.fabrics.find(x => x.fabric === "B")?.yards ?? -1, 1.25);
+  check("Kisses and Rings 12-inch C yards", twelve.fabrics.find(x => x.fabric === "C")?.yards ?? -1, 0.75);
+  // 10" exact widths: A 2 x 4.375 = 8.75; B 8.75 + 4 x 3.8333 + 2 x 2.1667 = 28.4167; C 3.8333 + 6 x 2.1667 = 16.8333.
+  const ten = calculateYardage({ ...base(), pattern: "kisses-and-rings", quiltWidth: 30, quiltHeight: 30, blockSize: 10 });
+  check("Kisses and Rings 10-inch A inches", inch(ten, "A"), 8.75);
+  check("Kisses and Rings 10-inch B inches", inch(ten, "B"), 28.4167, 0.001);
+  check("Kisses and Rings 10-inch C inches", inch(ten, "C"), 16.8333, 0.001);
+  // Background + kisses on one fabric: 45 squares at 4.5" -> 5 strips; 144 at 2.5" -> 9 strips.
+  const shared = calculateYardage({ ...base(), pattern: "kisses-and-rings", quiltWidth: 36, quiltHeight: 36, assignments: { kiss: "B" } });
+  check("Kisses and Rings shared 4.5-inch squares", cutsAt(shared, "B", 4.5), 45);
+  check("Kisses and Rings shared 4.5-inch strips", stripsAt(shared, "B", 4.5), 5);
+  check("Kisses and Rings shared 2.5-inch squares", cutsAt(shared, "B", 2.5), 144);
+  check("Kisses and Rings shared 2.5-inch strips", stripsAt(shared, "B", 2.5), 9);
+  check("Kisses and Rings shared B inches (15 + 22.5 + 22.5)", inch(shared, "B"), 60);
+  // Reassigned fabrics move intact.
+  const moved = calculateYardage({ ...base(), pattern: "kisses-and-rings", quiltWidth: 36, quiltHeight: 36, assignments: { ring: "H", background: "I", kiss: "J" } });
+  check("Kisses and Rings reassigned ring inches", inch(moved, "H"), 15);
+  check("Kisses and Rings reassigned background inches", inch(moved, "I"), 40.5);
+  check("Kisses and Rings reassigned kiss inches", inch(moved, "J"), 22);
+  // Nine 12" blocks, 2" sashing, 3" border: 46 x 46. Sashing 12 strips 2.5 x 12.5 (3/strip -> 4)
+  // + 4 squares -> 5 strips x 2.5 = 12.5; border 5 strips x 3.5 = 17.5.
+  const finished = calculateYardage({ ...base(), pattern: "kisses-and-rings", quiltWidth: 46, quiltHeight: 46, borderWidth: 3, sashingWidth: 2 });
+  check("Kisses and Rings sashed A inches", inch(finished, "A"), 15);
+  check("Kisses and Rings sashed B inches", inch(finished, "B"), 40.5);
+  check("Kisses and Rings sashed C inches", inch(finished, "C"), 22);
+  check("Kisses and Rings sashing bolt inches", inch(finished, "D"), 12.5);
+  check("Kisses and Rings border bolt inches", inch(finished, "E"), 17.5);
 }
 if (failures.length === 0) {
   console.log("✅ ALL MATH CHECKS PASSED");
