@@ -46,4 +46,11 @@ describe("Kisses and Rings fabric rendering and print", () => {
     expect(container.querySelectorAll("polygon")).toHaveLength(29);
     expect(container.querySelector("line, [stroke]")).toBeNull();
   });
+  it("never draws a visible seam outline: any stroke is the piece's own colour", () => {
+    const { container } = render(<svg><KissesAndRingsBlock size={240} /></svg>);
+    const pieces = [...container.querySelectorAll("polygon")];
+    expect(pieces).toHaveLength(29);
+    expect(container.querySelector("line")).toBeNull();
+    expect(pieces.every(p => p.getAttribute("stroke") === p.getAttribute("fill"))).toBe(true);
+  });
 });
