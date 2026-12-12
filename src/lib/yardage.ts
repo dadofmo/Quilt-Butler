@@ -6,6 +6,7 @@ import { indianPuzzleDimensions } from "./indian-puzzle";
 import { PINWHEEL_PARLOR_COUNTS, pinwheelParlorDimensions } from "./pinwheel-parlor";
 import { FLYING_DUTCHMAN_CELLS, FLYING_DUTCHMAN_COUNTS, OPPOSITE_CORNER, flyingDutchmanDimensions, seamFor } from "./flying-dutchman";
 import { DOUBLE_NINE_PATCH_COUNTS, doubleNinePatchDimensions, doubleNinePatchRulerFriendly, type DoubleNinePatchRole } from "./double-nine-patch";
+import { RATTAN_DIAMONDS_COUNTS, rattanDiamondsDimensions, rattanDiamondsUnitLayout, type RattanDiamondsRole } from "./rattan-diamonds";
 import { KISSES_AND_RINGS_COUNTS, kissesAndRingsDimensions, type KissesAndRingsRole } from "./kisses-and-rings";
 import { PINWHEEL_GARDEN_COUNTS, describePinwheelGardenHst, pinwheelGardenDimensions, pinwheelGardenHstAt, type PinwheelGardenRole } from "./pinwheel-garden";
 import { STEPPING_CUBES_CELLS, STEPPING_CUBES_COUNTS, STEPPING_CUBES_PAIR_ROLES, describeSteppingCubesCell, steppingCubesDimensions, type SteppingCubesPair, type SteppingCubesRole } from "./stepping-cubes";
@@ -267,7 +268,7 @@ export function calculateYardage(s: PlannerState): CalcResult {
   const isAlbumCross = s.pattern === "album-cross";
   const isButlersTrellis = s.pattern === "butlers-trellis";
   const isContraryWife = s.pattern === "contrary-wife";
-  const isJericho = s.pattern === "kisses-and-rings" || s.pattern === "pinwheel-garden" || s.pattern === "stepping-cubes" || s.pattern === "diamond-weave" || s.pattern === "twinkle-lattice" || s.pattern === "wyoming-valley" || s.pattern === "practical-orchard" || s.pattern === "double-nine-patch" || s.pattern === "union-square" || s.pattern === "flying-dutchman" || s.pattern === "grecian-square" || s.pattern === "pinwheel-parlor" || s.pattern === "dakota-gold" || s.pattern === "hovering-hawks" || s.pattern === "indian-puzzle" || s.pattern === "eccentric-star" || s.pattern === "fancy-contrary-wife" || s.pattern === "five-spot" || s.pattern === "eight-hands-around" || s.pattern === "wedding-rings" || s.pattern === "walls-of-jericho" || s.pattern === "country-roads" || s.pattern === "fools-square" || s.pattern === "dumbbell" || s.pattern === "broken-wheel";
+  const isJericho = s.pattern === "rattan-diamonds" || s.pattern === "kisses-and-rings" || s.pattern === "pinwheel-garden" || s.pattern === "stepping-cubes" || s.pattern === "diamond-weave" || s.pattern === "twinkle-lattice" || s.pattern === "wyoming-valley" || s.pattern === "practical-orchard" || s.pattern === "double-nine-patch" || s.pattern === "union-square" || s.pattern === "flying-dutchman" || s.pattern === "grecian-square" || s.pattern === "pinwheel-parlor" || s.pattern === "dakota-gold" || s.pattern === "hovering-hawks" || s.pattern === "indian-puzzle" || s.pattern === "eccentric-star" || s.pattern === "fancy-contrary-wife" || s.pattern === "five-spot" || s.pattern === "eight-hands-around" || s.pattern === "wedding-rings" || s.pattern === "walls-of-jericho" || s.pattern === "country-roads" || s.pattern === "fools-square" || s.pattern === "dumbbell" || s.pattern === "broken-wheel";
   const isDuckAndDuckling = s.pattern === "duck-and-duckling" || s.pattern === "kansas-star";
   const isArkansasCrossroads = s.pattern === "arkansas-crossroads";
   const isAtticWindow = s.pattern === "attic-window";
@@ -1053,6 +1054,81 @@ export function calculateYardage(s: PlannerState): CalcResult {
       if (intersections>0) addSquares(reqs[sash], "Sashing intersection squares", intersections, sashWidth+SEAM, s.fabricWidth);
       notes.push(`Sashing: cut ${count} Fabric ${sash} strips at ${exact(sashWidth+SEAM)} × ${exact(s.blockSize+SEAM)} (${vertical} vertical, ${horizontal} horizontal), plus ${intersections} same-fabric intersection squares at ${exact(sashWidth+SEAM)}. Join block rows with vertical strips; piece horizontal sashing rows with intersections. No outer sashing frame. Add the optional border last.`);
     } else notes.push("Join Union Square blocks edge to edge in straight set, all facing the same way; add the optional border last.");
+  } else if (s.pattern === "rattan-diamonds") {
+    const d = rattanDiamondsDimensions(s.blockSize), c = RATTAN_DIAMONDS_COUNTS, n = blockCount;
+    const fabric = (id: string): FabricKey => {
+      const section = pattern.sections.find(section => section.id === id);
+      if (!section) throw new Error(`Missing Rattan Diamonds section: ${id}`);
+      return s.assignments[id] ?? section.defaultFabric;
+    };
+    const f = (role: RattanDiamondsRole) => fabric(role);
+    const centre = f("centre"), dia = f("diamonds"), corner = f("corners"), weave = f("weave");
+    const exact = (v: number) => { const m = rulerMark(v); return `${v.toFixed(4)}" (${m.relation} ${m.label} ruler mark)`; };
+    const size = (w: number, h: number) => `${exact(w)} × ${exact(h)}`;
+    const usable = usableFabricWidth(s.fabricWidth);
+    const plural = (k: number, word: string) => `${k} ${word}${k === 1 ? "" : "s"}`;
+    // Every cut is a square. Same-kind, same-size squares pool into one cutting
+    // line when roles share a fabric; each line goes through addSquares.
+    type Kind = "quarter" | "half" | "centre";
+    const KIND = {
+      quarter: { label: "Quarter-square triangle squares", how: "cut twice diagonally; 4 quarters each" },
+      half: { label: "Half-square triangle squares", how: "cut once diagonally; 2 halves each" },
+      centre: { label: "Centre squares", how: "used whole" },
+    } as const;
+    const cutLines: { fab: FabricKey; kind: Kind; size: number; count: number; uses: string[] }[] = [];
+    const addCut = (fab: FabricKey, kind: Kind, cutSize: number, perBlock: number, use: string) => {
+      if (perBlock <= 0) return;
+      let line = cutLines.find(l => l.fab === fab && l.kind === kind);
+      if (!line) { line = { fab, kind, size: cutSize, count: 0, uses: [] }; cutLines.push(line); }
+      line.count += perBlock * n; line.uses.push(`${perBlock} per block ${use}`);
+    };
+    addCut(centre, "quarter", d.quarterSquare, c.quarterSquares.centre, "for the edge units");
+    addCut(centre, "centre", d.unitTrim, c.centreSquares, "for the block centre");
+    addCut(dia, "quarter", d.quarterSquare, c.quarterSquares.diamonds, "for the corner and edge units");
+    addCut(corner, "half", d.halfSquare, c.halfSquares.corners, "for the corner units");
+    addCut(weave, "quarter", d.quarterSquare, c.quarterSquares.weave, "for the corner units");
+    addCut(weave, "half", d.halfSquare, c.halfSquares.weave, "for the edge units");
+    for (const l of cutLines) addSquares(reqs[l.fab], `${KIND[l.kind].label}||${KIND[l.kind].how}; ${l.uses.join(", ")}`, l.count, l.size, s.fabricWidth);
+    const stripLines = [...new Set(cutLines.map(l => l.fab))].map(fab => `Fabric ${fab} — ` + cutLines.filter(l => l.fab === fab).map(l => {
+      const per = piecesPerStrip(l.size, s.fabricWidth);
+      return `${plural(Math.ceil(l.count / per), "strip")} cut ${exact(l.size)} wide, sub-cut into ${l.count} squares (up to ${per} per strip; ${KIND[l.kind].how.split(";")[0]})`;
+    }).join("; "));
+    const perFabric = new Map<FabricKey, number>();
+    for (const role of ["centre", "diamonds", "corners", "weave"] as const) perFabric.set(f(role), (perFabric.get(f(role)) ?? 0) + c.squaresByRole[role]);
+    const pieceCount = [...perFabric].map(([fab, k]) => `${k} Fabric ${fab}`).join(", ");
+    // Orientation wording comes from the shared geometry, so it follows the drawn block.
+    const lay = (unit: "corner" | "edge", turn: number) => {
+      const u = rattanDiamondsUnitLayout(unit, turn);
+      return `Fabric ${f(u.half.role)} half ${u.half.at}, Fabric ${f(u.quarters[0].role)} quarter on the ${u.quarters[0].at}, Fabric ${f(u.quarters[1].role)} quarter on the ${u.quarters[1].at}`;
+    };
+    const unitAt = (unit: "corner" | "edge", turn: number) => `${rattanDiamondsUnitLayout(unit, turn).spot} ${unit} unit (${lay(unit, turn)})`;
+    const row = size(d.rowTrim.w, d.rowTrim.h);
+    notes.push(
+      `Rattan Diamonds: drafted on a 6 × 6 grid of ${exact(d.cell)} finished cells and built the way an experienced quilter would — as a nine-patch of ${exact(d.unit)} finished units, each ${exact(d.unitTrim)} square UNFINISHED: 4 corner units and 4 edge units, each a three-triangle unit (one half-square triangle sewn to two quarter-square triangles), around 1 whole Fabric ${centre} centre square. Each Fabric ${corner} corner triangle and the centre square stay in one piece — the grid lines in a drafted diagram are not seams. Straight seams only; no templates, Y-seams or partial seams.`,
+      `${c.cutSquares} squares per block (${pieceCount}), cut into ${c.patches} pieces with no spare triangles. They make ${c.cornerUnits} corner units, ${c.edgeUnits} edge units and ${c.centres} centre per block — ${c.cornerUnits*n} corner units, ${c.edgeUnits*n} edge units and ${c.centres*n} ${n === 1 ? "centre" : "centres"} for the quilt.`,
+      `Cutting per block: Fabric ${centre} — ${c.centreSquares} centre square at ${exact(d.unitTrim)} (used whole) and ${c.quarterSquares.centre} square at ${exact(d.quarterSquare)} cut twice diagonally (4 quarters). Fabric ${dia} — ${c.quarterSquares.diamonds} squares at ${exact(d.quarterSquare)} cut twice diagonally (8 quarters). Fabric ${corner} — ${c.halfSquares.corners} squares at ${exact(d.halfSquare)} cut once diagonally (4 halves). Fabric ${weave} — ${c.quarterSquares.weave} square at ${exact(d.quarterSquare)} cut twice diagonally (4 quarters) and ${c.halfSquares.weave} squares at ${exact(d.halfSquare)} cut once diagonally (4 halves). Counts are squares, not triangles. The two triangle squares are oversized (finished unit + 1 1/4" for halves and + 1 1/2" for quarters, rounded UP to an eighth) so every unit can be squared up exactly; the centre square is cut at its exact size. Never round a cut or trim size down.`,
+      `Strip cutting, as counted in the cutting guide (${exact(usable)} usable fabric width): ${stripLines.join(". ")}.`,
+      `Grain: a half-square triangle (square cut once) has straight grain on its two short sides; a quarter-square triangle (square cut twice) has straight grain on its long side. Built this way, every outer edge of every unit is on the straight grain and every stretchy bias edge is sewn inside the unit — that is why the units are cut like this.`,
+      `Mirror-image warning: these units are chiral. If the two quarters swap places you get a mirror-image unit that cannot be turned to fit — the most common mistake on this block. Lay out each unit exactly as described before sewing, and make all four units of each type the same way round. The quick "HST + square" shortcut for three-triangle units is not used here because it always makes one unit plus its mirror image.`,
+      `Step 1 — cut the triangles: cut each ${exact(d.quarterSquare)} square twice, on both diagonals (4 quarters each), and each ${exact(d.halfSquare)} square once, on one diagonal (2 halves each). Handle the bias edges gently and do not pull them; starch the squares before cutting if you like.`,
+      `Step 2 — quarter pairs (${c.cornerUnits} Fabric ${dia}/${weave} and ${c.edgeUnits} Fabric ${dia}/${centre} per block; ${c.cornerUnits*n} and ${c.edgeUnits*n} for the quilt): for each corner unit, lay a Fabric ${dia} quarter and a Fabric ${weave} quarter as they sit in the top-left corner unit — Fabric ${dia} on the right, Fabric ${weave} on the bottom, long sides outward. Flip Fabric ${dia} onto Fabric ${weave}, right sides together, and sew the short side where they touch, starting at the square (right-angle) corner. For each edge unit, do the same with a Fabric ${dia} quarter and a Fabric ${centre} quarter as they sit in the top edge unit — Fabric ${dia} on the left, Fabric ${centre} on the bottom. Press these seams open (recommended) or toward Fabric ${dia}. Each pair is now one large triangle with straight grain on both short sides.`,
+      `Step 3 — add the half triangle: sew each Fabric ${dia}/${weave} triangle to a Fabric ${corner} half along the long side, and each Fabric ${dia}/${centre} triangle to a Fabric ${weave} half. Fold both pieces to find the centre of the long edge and match centres; the half triangle is slightly larger, so its points extend evenly as dog ears at both ends. Sew with the pieced triangle on top so you can see the quarter seam, and do not stretch the bias. Press toward the half triangle (Fabric ${corner} in corner units, Fabric ${weave} in edge units).`,
+      `Step 4 — square up every unit to ${exact(d.unitTrim)} UNFINISHED: lay a square ruler with its 45° line on the long seam so that seam runs exactly corner to corner, and with the short quarter seam running exactly into the opposite corner — the two seams cross at the ${exact(d.unitTrim/2)} mark both ways. Trim two sides, rotate the unit, then trim the other two. Check every unit against the layout before moving on: each corner unit reads ${lay("corner", 0)}; each edge unit reads ${lay("edge", 0)}.`,
+      `Step 5 — row 1: ${unitAt("corner", 0)} + ${unitAt("edge", 0)} + ${unitAt("corner", 1)}. Every unit is the top-left corner unit or the top edge unit given quarter turns clockwise. Pin the two halves of the Fabric ${dia} diamond where the top-left corner unit meets the edge unit, at the raw edge and at the inner end. Press both seams toward the corner units. The row measures ${row}.`,
+      `Step 6 — row 2: ${unitAt("edge", 3)} + Fabric ${centre} centre square + ${unitAt("edge", 1)}. Press both seams toward the centre square. The row measures ${row}.`,
+      `Step 7 — row 3: ${unitAt("corner", 3)} + ${unitAt("edge", 2)} + ${unitAt("corner", 2)}. Pin the two halves of the Fabric ${dia} diamond where the edge unit meets the bottom-right corner unit. Press both seams toward the corner units. The row measures ${row}.`,
+      `Step 8 — join the rows: Row 1 to Row 2, then Row 3. The vertical seams nest at both joins (rows 1 and 3 are pressed outward, row 2 inward). Pin the nested seams, the four junctions at the corners of the centre square, and the two halves of the Fabric ${dia} diamonds on the right (Row 1 to Row 2) and on the left (Row 2 to Row 3). Press the two long seams open (recommended — three diagonal seams and a four-way junction meet at each inner corner of the centre square) or toward Row 2. Check each block at ${exact(d.blockTrim)} square UNFINISHED (${s.blockSize}" finished). Make one test block before chain-piecing all ${n}.`,
+      `Points to match and pin: (1) the four inner junctions at the corners of the centre square, where a Fabric ${dia} diamond tip, a Fabric ${centre} quarter tip and the four-way seam all meet; (2) along each seam that crosses a Fabric ${dia} diamond, its two halves, which must line up at the block edge and at the inner junction; (3) the Fabric ${dia} tip at the block edge, which must sit exactly 1/4" in from the raw edge so it is not cut off when blocks are joined.`,
+      `Pressing plan, so seams nest: quarter seams open (or toward Fabric ${dia}); long seams toward the half triangle (Fabric ${corner} in corner units, Fabric ${weave} in edge units); rows 1 and 3 toward the corner units; row 2 toward the centre square; row joins open, or toward Row 2.`,
+    );
+    if (sashWidth > 0) {
+      const sash = fabric("sashing"), vertical = (blocksAcross-1)*blocksDown, horizontal = (blocksDown-1)*blocksAcross;
+      const count = vertical+horizontal, intersections = (blocksAcross-1)*(blocksDown-1);
+      if (count>0) addRails(reqs[sash], "Sashing strips between blocks", count, s.blockSize+SEAM, sashWidth+SEAM, s.fabricWidth);
+      if (intersections>0) addSquares(reqs[sash], "Sashing intersection squares", intersections, sashWidth+SEAM, s.fabricWidth);
+      notes.push(`Step 9 — quilt top with sashing: cut ${count} Fabric ${sash} strips at ${exact(sashWidth+SEAM)} × ${exact(s.blockSize+SEAM)} (${vertical} vertical, ${horizontal} horizontal), plus ${intersections} same-fabric intersection squares at ${exact(sashWidth+SEAM)}. Join block rows with vertical strips, piece full-width horizontal sashing rows with intersections, then add the optional border last. No outer sashing frame. Keep every block the same way up. Sashing keeps each block separate, so the on-point Fabric ${corner} squares of the edge-to-edge setting do not form.`);
+    } else notes.push(`Step 9 — quilt top, straight set edge to edge: keep every block the same way up, join the blocks in rows, then join the rows, and add the optional border last. Tip: where four blocks meet, the four Fabric ${corner} corner triangles form one on-point square. Pin those four-way corner intersections first so the square's points stay sharp, and press the block-joining seams open to spread the bulk.`);
+    notes.push("Block setting — straight set only: Rattan Diamonds looks the same at every quarter turn, so turning blocks would not change the quilt. Never flip or mirror a block — the diamonds spin one way only.");
   } else if (s.pattern === "kisses-and-rings") {
     const d = kissesAndRingsDimensions(s.blockSize), c = KISSES_AND_RINGS_COUNTS, n = blockCount;
     const fabric = (id: string): FabricKey => {

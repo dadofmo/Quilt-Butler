@@ -54,8 +54,8 @@ describe("Pinwheel Garden reference and construction", () => {
     expect(p.layouts).toEqual(["straight"]);
     expect(p.hasMath).toBe(true);
     expect(PATTERNS[0].id).toBe("nine-patch");
-    expect(PATTERNS[2].id).toBe("pinwheel-garden");
-    expect(PATTERNS).toHaveLength(96);
+    expect(PATTERNS[3].id).toBe("pinwheel-garden");
+    expect(PATTERNS).toHaveLength(97);
   });
 
   it("matches the reference image on its 8×8 drawing grid, every cell", () => {

@@ -104,3 +104,5 @@
 - [x] Match picker meta/OG/schema descriptions to the requested wording; rerun tests and publish after verification.
 
 - [x] Flying Dutchman: 4×4 block from reference + spec, straight/alternating turns, cuts, sewing, audit, tests, five-page walkthrough.
+
+- [ ] Rattan Diamonds: block, registration, cutting math, sewing notes and its own tests are in. Still to do: add hand cases to scripts/audit-yardage.ts, src/lib/AGENTS.md entry and memory note, refresh the pattern-renderers snapshot, run the full suite + audit:math + build, and the five-screen browser walkthrough (12" sashed + bordered, 9" edge to edge) with a cell-by-cell visual check against the reference.

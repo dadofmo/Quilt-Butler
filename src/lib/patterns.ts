@@ -81,6 +81,19 @@ const borderSection: PatternSection = {
 
 const BASE_PATTERNS: PatternDefBase[] = [
   {
+    id: "rattan-diamonds", name: "Rattan Diamonds", hasMath: true,
+    layouts: ["straight"],
+    intro: "Four small diamonds spin around a large on-point centre diamond, woven through with a bold band and framed by solid corner triangles. Built the experienced quilter's way as a nine-patch: eight three-triangle units (one half-square triangle sewn to two quarter-square triangles) around a solid centre square, so the centre and corners stay whole and every unit edge is on the straight grain. Three straight-seam rows, no templates or Y-seams. Set edge to edge, the corners join into on-point squares. Looks the same at every quarter turn, so it is straight set only. Four adjustable block fabrics; optional sashing and border.",
+    sections: [
+      { id: "centre", label: "Centre diamond", defaultFabric: "A", hint: "The large on-point diamond in the middle of the block." },
+      { id: "diamonds", label: "Rattan diamonds", defaultFabric: "B", hint: "The four small diamonds that circle the centre like a pinwheel, each tip touching the block edge." },
+      { id: "corners", label: "Corners", defaultFabric: "C", hint: "The large triangle in each block corner. Four blocks meet to form an on-point square." },
+      { id: "weave", label: "Weave band", defaultFabric: "D", hint: "The band that weaves between the diamonds and around the centre." },
+      { id: "sashing", label: "Sashing between blocks", defaultFabric: "E", hint: "Optional; set to zero for edge-to-edge blocks." },
+      { ...borderSection, defaultFabric: "F" },
+    ],
+  },
+  {
     id: "kisses-and-rings", name: "Kisses and Rings", hasMath: true,
     layouts: ["straight"],
     intro: "A bold centre X of 'kisses' framed by diagonal 'rings' in every corner. Built the experienced quilter's way as a nine-patch of units: large half-square triangles with stitch-and-flip corners, edge squares with flipped corners, and a solid centre square, so the ring bands and background stay unbroken. Three straight-seam rows, no templates or Y-seams. Set edge to edge, the corners join into on-point rings. Symmetric every way, so it is straight set only. Three adjustable block fabrics; optional sashing and border.",
@@ -2517,6 +2530,7 @@ const BASE_PATTERNS: PatternDefBase[] = [
  * equal the distinct default fabrics across both blocks, excluding sashing/cornerstone/border.
  */
 export const PATTERN_META: Record<string, PatternMeta> = {
+  "rattan-diamonds": { skill: "intermediate", fabricCount: 4, techniques: ["squares", "hst", "qst"] },
   "kisses-and-rings": { skill: "confident", fabricCount: 3, techniques: ["squares", "hst", "flip"] },
   "pinwheel-garden": { skill: "intermediate", fabricCount: 4, techniques: ["squares", "hst", "geese"] },
   "stepping-cubes": { skill: "intermediate", fabricCount: 4, techniques: ["squares", "hst"] },
@@ -2626,6 +2640,7 @@ export const PATTERN_META: Record<string, PatternMeta> = {
  */
 export const PATTERN_FAMILIES: Record<string, BlockFamily[]> = {
   "nine-patch": ["ninepatch"],
+  "rattan-diamonds": ["diamond"],
   "kisses-and-rings": ["cross"],
   "pinwheel-garden": ["pinwheel"],
   "stepping-cubes": ["geometric"],

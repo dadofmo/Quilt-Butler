@@ -38,10 +38,10 @@ describe("Twinkle Lattice reference and construction", () => {
     expect(PATTERN_META["twinkle-lattice"]).toEqual({ skill: "beginner", fabricCount: 4, techniques: ["squares", "hst"] });
     expect(p.layouts).toEqual(["straight"]);
     expect(PATTERNS[0].id).toBe("nine-patch");
-    expect(PATTERNS[3].id).toBe("stepping-cubes");
-    expect(PATTERNS[4].id).toBe("diamond-weave");
-    expect(PATTERNS[5].id).toBe("twinkle-lattice");
-    expect(PATTERNS).toHaveLength(96);
+    expect(PATTERNS[4].id).toBe("stepping-cubes");
+    expect(PATTERNS[5].id).toBe("diamond-weave");
+    expect(PATTERNS[6].id).toBe("twinkle-lattice");
+    expect(PATTERNS).toHaveLength(97);
   });
 
   it("matches the reference cell by cell (top, right, bottom, left edge samples)", () => {
