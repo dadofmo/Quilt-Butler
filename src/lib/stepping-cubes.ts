@@ -1,5 +1,5 @@
 /** Stepping Cubes reference: a 6×6 grid of equal units — 24 whole-unit cells
- * and 12 two-at-a-time HSTs. Seam notation as Diamond Weave:
+ * and 12 two-at-a-time HSTs. Seam notation as Lantern Weave:
  *  - "\\" (backslash) runs top-left → bottom-right, splitting the unit into
  *    top-right (`tr`) and bottom-left (`bl`) triangles;
  *  - "/" (slash) runs bottom-left → top-right, splitting it into top-left

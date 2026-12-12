@@ -3309,36 +3309,36 @@ console.log("\n=== Stepping Cubes: nine 12-, 9- and 10-inch blocks ===");
   check("Stepping Cubes border bolt inches", inch(finished, "F"), 17.5);
   check("Stepping Cubes sashed quilt keeps nine blocks of rectangles", pieces(finished, "C", "Bottom rectangles"), 9);
 }
-console.log("\n=== Diamond Weave: nine 12-inch and nine 9-inch blocks ===");
+console.log("\n=== Lantern Weave: nine 12-inch and nine 9-inch blocks ===");
 {
   const inch = (r: ReturnType<typeof calculateYardage>, f: string) => r.fabrics.find(x => x.fabric === f)?.totalInches ?? -1;
   const pieces = (r: ReturnType<typeof calculateYardage>, f: string, label: string) => r.fabrics.find(x => x.fabric === f)?.pieces.filter(p => p.label.startsWith(label)).reduce((n, p) => n + p.count, 0) ?? -1;
   // 12" block: unit 2", trim 2.5", starter 3"; 42.5" usable -> 17 squares or 14 starters per strip.
   // Per block: 4 B + 4 C whole squares; starters 12 A, 6 B, 6 C, 4 D (pairs 4 B/A, 4 C/A, 4 D/A, 2 B/C).
   const r = calculateYardage({ ...base(), pattern: "diamond-weave", quiltWidth: 36, quiltHeight: 36 });
-  check("Diamond Weave A starters (12/block)", pieces(r, "A", "HST starter"), 108);
-  check("Diamond Weave B starters (6/block)", pieces(r, "B", "HST starter"), 54);
-  check("Diamond Weave C starters (6/block)", pieces(r, "C", "HST starter"), 54);
-  check("Diamond Weave D starters (4/block)", pieces(r, "D", "HST starter"), 36);
-  check("Diamond Weave B whole squares (4/block)", pieces(r, "B", "Top ribbon squares"), 36);
-  check("Diamond Weave C whole squares (4/block)", pieces(r, "C", "Under ribbon squares"), 36);
-  check("Diamond Weave background inches (108 -> 8 strips x 3)", inch(r, "A"), 24);
-  check("Diamond Weave top ribbon inches (3 x 2.5 + 4 x 3)", inch(r, "B"), 19.5);
-  check("Diamond Weave under ribbon inches (3 x 2.5 + 4 x 3)", inch(r, "C"), 19.5);
-  check("Diamond Weave accent inches (36 -> 3 strips x 3)", inch(r, "D"), 9);
+  check("Lantern Weave A starters (12/block)", pieces(r, "A", "HST starter"), 108);
+  check("Lantern Weave B starters (6/block)", pieces(r, "B", "HST starter"), 54);
+  check("Lantern Weave C starters (6/block)", pieces(r, "C", "HST starter"), 54);
+  check("Lantern Weave D starters (4/block)", pieces(r, "D", "HST starter"), 36);
+  check("Lantern Weave B whole squares (4/block)", pieces(r, "B", "Top ribbon squares"), 36);
+  check("Lantern Weave C whole squares (4/block)", pieces(r, "C", "Under ribbon squares"), 36);
+  check("Lantern Weave background inches (108 -> 8 strips x 3)", inch(r, "A"), 24);
+  check("Lantern Weave top ribbon inches (3 x 2.5 + 4 x 3)", inch(r, "B"), 19.5);
+  check("Lantern Weave under ribbon inches (3 x 2.5 + 4 x 3)", inch(r, "C"), 19.5);
+  check("Lantern Weave accent inches (36 -> 3 strips x 3)", inch(r, "D"), 9);
   const turned = calculateYardage({ ...base(), pattern: "diamond-weave", quiltWidth: 36, quiltHeight: 36, blockLayout: "alternating" });
-  check("Diamond Weave turning leaves background inches unchanged", inch(turned, "A"), 24);
-  check("Diamond Weave turning leaves top ribbon inches unchanged", inch(turned, "B"), 19.5);
+  check("Lantern Weave turning leaves background inches unchanged", inch(turned, "A"), 24);
+  check("Lantern Weave turning leaves top ribbon inches unchanged", inch(turned, "B"), 19.5);
   // 9" block: unit 1.5", trim 2", starter 2.5" -> 21 squares or 17 starters per strip.
   const nine = calculateYardage({ ...base(), pattern: "diamond-weave", quiltWidth: 27, quiltHeight: 27, blockSize: 9 });
-  check("Diamond Weave 9-inch background inches (108 -> 7 x 2.5)", inch(nine, "A"), 17.5);
-  check("Diamond Weave 9-inch top ribbon inches (2 x 2 + 4 x 2.5)", inch(nine, "B"), 14);
-  check("Diamond Weave 9-inch accent inches (36 -> 3 x 2.5)", inch(nine, "D"), 7.5);
+  check("Lantern Weave 9-inch background inches (108 -> 7 x 2.5)", inch(nine, "A"), 17.5);
+  check("Lantern Weave 9-inch top ribbon inches (2 x 2 + 4 x 2.5)", inch(nine, "B"), 14);
+  check("Lantern Weave 9-inch accent inches (36 -> 3 x 2.5)", inch(nine, "D"), 7.5);
   // 12" blocks, 2" sashing, 3" border on 46": 12 rails 2.5 x 12.5 + 4 intersections = 12.5"; border 5 x 3.5".
   const finished = calculateYardage({ ...base(), pattern: "diamond-weave", quiltWidth: 46, quiltHeight: 46, borderWidth: 3, sashingWidth: 2 });
-  check("Diamond Weave sashing bolt inches", inch(finished, "E"), 12.5);
-  check("Diamond Weave border bolt inches", inch(finished, "F"), 17.5);
-  check("Diamond Weave sashed quilt keeps nine blocks of A starters", pieces(finished, "A", "HST starter"), 108);
+  check("Lantern Weave sashing bolt inches", inch(finished, "E"), 12.5);
+  check("Lantern Weave border bolt inches", inch(finished, "F"), 17.5);
+  check("Lantern Weave sashed quilt keeps nine blocks of A starters", pieces(finished, "A", "HST starter"), 108);
 }
 console.log("\n=== Twinkle Lattice: nine 12-, 8-, 10- and 16-inch blocks ===");
 {

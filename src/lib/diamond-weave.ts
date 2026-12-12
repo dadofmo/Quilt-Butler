@@ -1,4 +1,4 @@
-/** Diamond Weave reference: a 6×6 grid of equal units — 8 whole squares and
+/** Lantern Weave reference: a 6×6 grid of equal units — 8 whole squares and
  * 28 two-at-a-time HSTs (64 visible patches). Seam notation as Wyoming Valley:
  *  - "\\" (backslash) runs top-left → bottom-right, splitting the unit into
  *    top-right (`tr`) and bottom-left (`bl`) triangles;
@@ -55,13 +55,13 @@ export function pairFor(cell: DiamondWeaveCell): DiamondWeavePair | null {
   const roles = hstRoles(cell);
   for (const [pair, [x, y]] of Object.entries(DIAMOND_WEAVE_PAIR_ROLES) as [DiamondWeavePair, readonly [DiamondWeaveRole, DiamondWeaveRole]][])
     if ((roles[0] === x && roles[1] === y) || (roles[0] === y && roles[1] === x)) return pair;
-  throw new Error(`Diamond Weave HST pairs unexpected roles ${roles.join("/")}`);
+  throw new Error(`Lantern Weave HST pairs unexpected roles ${roles.join("/")}`);
 }
 
 const upEighth = (value: number) => Math.ceil(value * 8 - 1e-9) / 8;
 
 export function diamondWeaveDimensions(block: number) {
-  if (!Number.isFinite(block) || block <= 0) throw new Error("Diamond Weave requires a positive block size");
+  if (!Number.isFinite(block) || block <= 0) throw new Error("Lantern Weave requires a positive block size");
   const unit = block / 6;
   return {
     unit,

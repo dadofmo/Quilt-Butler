@@ -75,3 +75,6 @@ Subdirectories may have their own `AGENTS.md`; read it before changing files the
 - Broken Wheel 3×3: sq-in-sq corners, bar sides
 
 - Indian Puzzle: follow src/lib/AGENTS.md for consistency.
+
+## Pattern rename compatibility
+- Display this pattern as Lantern Weave everywhere; retain the stable `diamond-weave` identifier and internal renderer/module keys so existing saved quilts and links remain valid. Why: a name-only change must not invalidate customer projects.

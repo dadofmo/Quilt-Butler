@@ -28,10 +28,10 @@ const roleAt = (x: number, y: number) => POLYS.filter(p => {
 const L: Record<string, string> = { background: "A", primaryRibbon: "B", secondaryRibbon: "C", accentPoints: "D" };
 const letterAt = (x: number, y: number) => roleAt(x, y).map(r => L[r]).join("");
 
-describe("Diamond Weave reference and construction", () => {
+describe("Lantern Weave reference and construction", () => {
   it("registers four block fabrics, both settings, and keeps Nine Patch first", () => {
     const p = getPattern("diamond-weave"); if (!p) throw new Error("missing");
-    expect(p.name).toBe("Diamond Weave");
+    expect(p.name).toBe("Lantern Weave");
     expect(p.sections.map(s => [s.id, s.defaultFabric])).toEqual([
       ["background", "A"], ["primaryRibbon", "B"], ["secondaryRibbon", "C"], ["accentPoints", "D"], ["sashing", "E"], ["border", "F"],
     ]);
@@ -126,14 +126,14 @@ describe("Diamond Weave reference and construction", () => {
     expect(inches(r, "C")).toBe(19.5);
     expect(inches(r, "D")).toBe(9);    // 36 starters -> 3 strips × 3
     const notes = r.notes ?? [];
-    expect(notes.filter(n => n.startsWith("Diamond Weave row "))).toHaveLength(6);
+    expect(notes.filter(n => n.startsWith("Lantern Weave row "))).toHaveLength(6);
     expect(notes.some(n => n.includes("exactly 28, no spares"))).toBe(true);
     expect(notes.some(n => n.includes("64 pieces per block: 24 Fabric A, 16 Fabric B, 16 Fabric C, 8 Fabric D"))).toBe(true);
     expect(notes.some(n => n.startsWith("Sew six rows of six") && n.includes("nests"))).toBe(true);
     expect(notes.some(n => n.startsWith("Check each block at 12.5000\"") && n.includes("UNFINISHED"))).toBe(true);
-    expect(notes.find(n => n.startsWith("Diamond Weave row 1"))).toContain("Fabric C top-left / Fabric B bottom-right;");
-    expect(notes.find(n => n.startsWith("Diamond Weave row 1"))).toMatch(/whole Fabric C square\.$/);
-    expect(notes.find(n => n.startsWith("Diamond Weave row 6"))).toContain("Fabric B top-left / Fabric C bottom-right.");
+    expect(notes.find(n => n.startsWith("Lantern Weave row 1"))).toContain("Fabric C top-left / Fabric B bottom-right;");
+    expect(notes.find(n => n.startsWith("Lantern Weave row 1"))).toMatch(/whole Fabric C square\.$/);
+    expect(notes.find(n => n.startsWith("Lantern Weave row 6"))).toContain("Fabric B top-left / Fabric C bottom-right.");
     expect(notes.some(n => n.startsWith("Block setting — straight set"))).toBe(true);
   });
 

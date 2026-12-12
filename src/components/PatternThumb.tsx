@@ -66,7 +66,7 @@ const PATTERN_ALT: Record<PatternId, string> = {
   "kisses-and-rings": "Kisses and Rings: a bold centre X made of a square with eight triangle points, on a background with a diagonal ring band and a tiny background triangle across each corner, in three fabrics",
   "pinwheel-garden": "Pinwheel Garden: a centre pinwheel ringed by four flying geese pointing inward, with a turning triangle in each corner, in four fabrics",
   "stepping-cubes": "Stepping Cubes: a six-by-six block with an accent diamond under a dark chevron on the centre line, dark side columns, accent triangles in all four corners and a two-tone light and field ground, in four fabrics",
-  "diamond-weave": "Diamond Weave: a six-by-six block of two diagonal ribbons crossing at the centre, with an accent chevron at the middle of each edge on a background frame, in four fabrics",
+  "diamond-weave": "Lantern Weave: a six-by-six block of two diagonal ribbons crossing at the centre, with an accent chevron at the middle of each edge on a background frame, in four fabrics",
   "twinkle-lattice": "Twinkle Lattice: a four-by-four block of sixteen half-square triangles forming a lattice frame and ring around an on-point centre diamond, with accent triangles in the outer corners, in four fabrics",
   "wyoming-valley": "Wyoming Valley: a six-by-six star of four chevrons pointing into a framed centre pinwheel, with dark corner accents on a plain background in four fabrics",
   "practical-orchard": "The Practical Orchard: a two-fabric nine-patch of four corner squares and four edge squares around an hourglass centre",

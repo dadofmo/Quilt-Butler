@@ -119,7 +119,7 @@ const BASE_PATTERNS: PatternDefBase[] = [
     ],
   },
   {
-    id: "diamond-weave", name: "Diamond Weave", hasMath: true,
+    id: "diamond-weave", name: "Lantern Weave", hasMath: true,
     layouts: ["straight", "alternating"],
     intro: "A dynamic 6×6 block showcasing two woven diagonal ribbons that interlock across the center, flanked by crisp accent chevrons on all four edges. Composed of 8 whole squares and 28 two-at-a-time half-square triangles, sewn in 6 straight-seam rows with no templates or Y-seams. 180° rotational symmetry gives striking secondary woven networks across straight and alternating quilt layouts. Four adjustable block fabrics; optional sashing and border.",
     sections: [

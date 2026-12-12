@@ -5,7 +5,7 @@ import { DiamondWeaveBlock } from "../DiamondWeaveBlock";
 
 const ROLES = ["background", "primaryRibbon", "secondaryRibbon", "accentPoints"] as const;
 
-describe("Diamond Weave fabric rendering and print", () => {
+describe("Lantern Weave fabric rendering and print", () => {
   it("resolves all four block roles in print and skips inactive finishing", () => {
     const { container } = render(
       <PrintBlockLegend pattern="diamond-weave" assignments={{ background: "D", primaryRibbon: "C", secondaryRibbon: "B", accentPoints: "A" }}
