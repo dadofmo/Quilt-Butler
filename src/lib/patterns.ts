@@ -81,6 +81,18 @@ const borderSection: PatternSection = {
 
 const BASE_PATTERNS: PatternDefBase[] = [
   {
+    id: "georgia", name: "Georgia", hasMath: true,
+    layouts: ["straight"],
+    intro: "A classic five-patch: a bold centre square ringed by background squares, with four triangle squares pointing in from the corners and a strong square at the middle of each side. Each background corner sits in a chevron. Built the experienced quilter's way: 21 squares and four two-at-a-time half-square triangles, sewn in five straight-seam rows with no templates or Y-seams. Set edge to edge, the corners join into larger squares framed by the chevron fabric. Symmetric every way, so it is straight set only. Three adjustable block fabrics; optional sashing and border.",
+    sections: [
+      { id: "background", label: "Background", defaultFabric: "A", hint: "The four corner squares and the four squares that ring the centre." },
+      { id: "chevrons", label: "Chevrons & centre", defaultFabric: "B", hint: "The centre square, the eight squares beside the corners and the outer half of each triangle square. Together they frame each corner in a chevron." },
+      { id: "points", label: "Points", defaultFabric: "C", hint: "The square in the middle of each side and the inner half of each triangle square, which points at the centre." },
+      { id: "sashing", label: "Sashing between blocks", defaultFabric: "D", hint: "Optional; set to zero for edge-to-edge blocks." },
+      { ...borderSection, defaultFabric: "E" },
+    ],
+  },
+  {
     id: "rattan-diamonds", name: "Rattan Diamonds", hasMath: true,
     layouts: ["straight"],
     intro: "Four small diamonds spin around a large on-point centre diamond, woven through with a bold band and framed by solid corner triangles. Built the experienced quilter's way as a nine-patch: eight three-triangle units (one half-square triangle sewn to two quarter-square triangles) around a solid centre square, so the centre and corners stay whole and every unit edge is on the straight grain. Three straight-seam rows, no templates or Y-seams. Set edge to edge, the corners join into on-point squares. Looks the same at every quarter turn, so it is straight set only. Four adjustable block fabrics; optional sashing and border.",
@@ -2530,6 +2542,7 @@ const BASE_PATTERNS: PatternDefBase[] = [
  * equal the distinct default fabrics across both blocks, excluding sashing/cornerstone/border.
  */
 export const PATTERN_META: Record<string, PatternMeta> = {
+  "georgia": { skill: "beginner", fabricCount: 3, techniques: ["squares", "hst"] },
   "rattan-diamonds": { skill: "intermediate", fabricCount: 4, techniques: ["squares", "hst", "qst"] },
   "kisses-and-rings": { skill: "confident", fabricCount: 3, techniques: ["squares", "hst", "flip"] },
   "pinwheel-garden": { skill: "intermediate", fabricCount: 4, techniques: ["squares", "hst", "geese"] },
@@ -2640,6 +2653,7 @@ export const PATTERN_META: Record<string, PatternMeta> = {
  */
 export const PATTERN_FAMILIES: Record<string, BlockFamily[]> = {
   "nine-patch": ["ninepatch"],
+  "georgia": ["geometric"],
   "rattan-diamonds": ["diamond"],
   "kisses-and-rings": ["cross"],
   "pinwheel-garden": ["pinwheel"],

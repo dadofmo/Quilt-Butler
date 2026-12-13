@@ -4,6 +4,8 @@
  */
 import { calculateYardage, calculateMaterials, computePrecutPlan } from "/dev-server/src/lib/yardage";
 import { kissesAndRingsDimensions } from "/dev-server/src/lib/kisses-and-rings";
+import { georgiaDimensions, georgiaRulerFriendly, GEORGIA_COUNTS } from "/dev-server/src/lib/georgia";
+import { rattanDiamondsDimensions } from "/dev-server/src/lib/rattan-diamonds";
 import type { PlannerState, FabricKey } from "/dev-server/src/lib/planner-store";
 import { rotateDesign, type CustomBlockDesign, type CustomCell } from "/dev-server/src/lib/custom-block";
 
@@ -3563,6 +3565,156 @@ console.log("\n=== Kisses and Rings: nine blocks at every table size, shared, re
   check("Kisses and Rings sashed C inches", inch(finished, "C"), 22);
   check("Kisses and Rings sashing bolt inches", inch(finished, "D"), 12.5);
   check("Kisses and Rings border bolt inches", inch(finished, "E"), 17.5);
+}
+console.log("\n=== Rattan Diamonds: dimensions, nine blocks at 12 and 10 inches, shared, reassigned, sashed ===");
+{
+  type Res = ReturnType<typeof calculateYardage>;
+  const inch = (r: Res, f: string) => r.fabrics.find(x => x.fabric === f)?.totalInches ?? -1;
+  const line = (r: Res, f: string, size: number) => r.fabrics.find(x => x.fabric === f)?.strips.find(g => Math.abs(g.stripWidth - size) < 1e-6);
+  const cutsAt = (r: Res, f: string, size: number) => line(r, f, size)?.pieces.reduce((n, p) => n + p.count, 0) ?? -1;
+  const stripsAt = (r: Res, f: string, size: number) => line(r, f, size)?.count ?? -1;
+  // unit = block / 3; unit trim = unit + 1/2; half square = unit + 1 1/4 and quarter square = unit + 1 1/2, both rounded UP to an eighth.
+  // [block, unit, unitTrim, halfSquare, quarterSquare, blockTrim]
+  const dims: number[][] = [[6, 2, 2.5, 3.25, 3.5, 6.5], [9, 3, 3.5, 4.25, 4.5, 9.5], [10, 10 / 3, 10 / 3 + .5, 4.625, 4.875, 10.5], [12, 4, 4.5, 5.25, 5.5, 12.5], [15, 5, 5.5, 6.25, 6.5, 15.5]];
+  for (const [block, unit, unitTrim, half, quarter, blockTrim] of dims) {
+    const d = rattanDiamondsDimensions(block);
+    check(`Rattan Diamonds ${block}-inch unit`, d.unit, unit);
+    check(`Rattan Diamonds ${block}-inch unit trim`, d.unitTrim, unitTrim);
+    check(`Rattan Diamonds ${block}-inch half square`, d.halfSquare, half);
+    check(`Rattan Diamonds ${block}-inch quarter square`, d.quarterSquare, quarter);
+    check(`Rattan Diamonds ${block}-inch block trim`, d.blockTrim, blockTrim);
+    check(`Rattan Diamonds ${block}-inch three units less two seams`, 3 * d.unitTrim - 1, blockTrim);
+    check(`Rattan Diamonds ${block}-inch untrimmed unit is at least the trim size`, d.untrimmed >= d.unitTrim - 1e-9 ? 1 : 0, 1);
+  }
+  // 12" blocks, nine blocks, 42.5" usable: 7 squares at 5.5", 8 at 5.25", 9 at 4.5" per strip.
+  // Per block: A 1 quarter square + 1 centre; B 2 quarter squares; C 2 half squares; D 1 quarter + 2 half squares.
+  const twelve = calculateYardage({ ...base(), pattern: "rattan-diamonds", quiltWidth: 36, quiltHeight: 36 });
+  check("Rattan Diamonds 12-inch A quarter squares", cutsAt(twelve, "A", 5.5), 9);
+  check("Rattan Diamonds 12-inch A quarter strips (9 / 7)", stripsAt(twelve, "A", 5.5), 2);
+  check("Rattan Diamonds 12-inch A centre squares", cutsAt(twelve, "A", 4.5), 9);
+  check("Rattan Diamonds 12-inch A centre strips", stripsAt(twelve, "A", 4.5), 1);
+  check("Rattan Diamonds 12-inch B quarter squares", cutsAt(twelve, "B", 5.5), 18);
+  check("Rattan Diamonds 12-inch B quarter strips (18 / 7)", stripsAt(twelve, "B", 5.5), 3);
+  check("Rattan Diamonds 12-inch C half squares", cutsAt(twelve, "C", 5.25), 18);
+  check("Rattan Diamonds 12-inch C half strips (18 / 8)", stripsAt(twelve, "C", 5.25), 3);
+  check("Rattan Diamonds 12-inch D quarter squares", cutsAt(twelve, "D", 5.5), 9);
+  check("Rattan Diamonds 12-inch D quarter strips", stripsAt(twelve, "D", 5.5), 2);
+  check("Rattan Diamonds 12-inch D half squares", cutsAt(twelve, "D", 5.25), 18);
+  check("Rattan Diamonds 12-inch D half strips", stripsAt(twelve, "D", 5.25), 3);
+  check("Rattan Diamonds 12-inch A inches (11 + 4.5)", inch(twelve, "A"), 15.5);
+  check("Rattan Diamonds 12-inch B inches (3 x 5.5)", inch(twelve, "B"), 16.5);
+  check("Rattan Diamonds 12-inch C inches (3 x 5.25)", inch(twelve, "C"), 15.75);
+  check("Rattan Diamonds 12-inch D inches (11 + 15.75)", inch(twelve, "D"), 26.75);
+  check("Rattan Diamonds 12-inch A yards", twelve.fabrics.find(x => x.fabric === "A")?.yards ?? -1, 0.5);
+  check("Rattan Diamonds 12-inch B yards", twelve.fabrics.find(x => x.fabric === "B")?.yards ?? -1, 0.5);
+  check("Rattan Diamonds 12-inch C yards", twelve.fabrics.find(x => x.fabric === "C")?.yards ?? -1, 0.5);
+  check("Rattan Diamonds 12-inch D yards", twelve.fabrics.find(x => x.fabric === "D")?.yards ?? -1, 0.75);
+  // 10" blocks: 42.5 / 4.875 = 8 per strip; / 4.625 = 9; / 3.8333 = 11.
+  const ten = calculateYardage({ ...base(), pattern: "rattan-diamonds", quiltWidth: 30, quiltHeight: 30, blockSize: 10 });
+  check("Rattan Diamonds 10-inch A inches (2 x 4.875 + 3.8333)", inch(ten, "A"), 2 * 4.875 + 10 / 3 + .5);
+  check("Rattan Diamonds 10-inch B inches (3 x 4.875)", inch(ten, "B"), 14.625);
+  check("Rattan Diamonds 10-inch C inches (2 x 4.625)", inch(ten, "C"), 9.25);
+  check("Rattan Diamonds 10-inch D inches (9.75 + 9.25)", inch(ten, "D"), 19);
+  // Corners + weave on one fabric: 36 half squares at 5.25" -> 5 strips; 9 quarter squares -> 2 strips.
+  const shared = calculateYardage({ ...base(), pattern: "rattan-diamonds", quiltWidth: 36, quiltHeight: 36, assignments: { weave: "C" } });
+  check("Rattan Diamonds shared half squares", cutsAt(shared, "C", 5.25), 36);
+  check("Rattan Diamonds shared half strips (36 / 8)", stripsAt(shared, "C", 5.25), 5);
+  check("Rattan Diamonds shared C inches (26.25 + 11)", inch(shared, "C"), 37.25);
+  const moved = calculateYardage({ ...base(), pattern: "rattan-diamonds", quiltWidth: 36, quiltHeight: 36, assignments: { centre: "H", diamonds: "I", corners: "J", weave: "K" } });
+  check("Rattan Diamonds reassigned centre inches", inch(moved, "H"), 15.5);
+  check("Rattan Diamonds reassigned diamonds inches", inch(moved, "I"), 16.5);
+  check("Rattan Diamonds reassigned corners inches", inch(moved, "J"), 15.75);
+  check("Rattan Diamonds reassigned weave inches", inch(moved, "K"), 26.75);
+  // Nine 12" blocks, 2" sashing, 3" border: 46 x 46. Sashing 12 strips 2.5 x 12.5 (3 per strip -> 4) + 4 squares -> 5 x 2.5; border 5 x 3.5.
+  const finished = calculateYardage({ ...base(), pattern: "rattan-diamonds", quiltWidth: 46, quiltHeight: 46, borderWidth: 3, sashingWidth: 2 });
+  check("Rattan Diamonds sashed A inches", inch(finished, "A"), 15.5);
+  check("Rattan Diamonds sashed D inches", inch(finished, "D"), 26.75);
+  check("Rattan Diamonds sashing bolt inches", inch(finished, "E"), 12.5);
+  check("Rattan Diamonds border bolt inches", inch(finished, "F"), 17.5);
+}
+console.log("\n=== Georgia: dimension table, nine blocks at 10, 12 and 15 inches, shared, reassigned, sashed ===");
+{
+  type Res = ReturnType<typeof calculateYardage>;
+  const inch = (r: Res, f: string) => r.fabrics.find(x => x.fabric === f)?.totalInches ?? -1;
+  const line = (r: Res, f: string, size: number) => r.fabrics.find(x => x.fabric === f)?.strips.find(g => Math.abs(g.stripWidth - size) < 1e-6);
+  const cutsAt = (r: Res, f: string, size: number) => line(r, f, size)?.pieces.reduce((n, p) => n + p.count, 0) ?? -1;
+  const stripsAt = (r: Res, f: string, size: number) => line(r, f, size)?.count ?? -1;
+  // u = block / 5; square cut and HST trim = u + 1/2 (exact); starter = u + 1 rounded UP to an eighth;
+  // untrimmed HST = starter - 3/8, so trim margin = starter - 3/8 - unit trim.
+  // [block, u, unitTrim, hstStarter, blockTrim, trim margin, ruler friendly]
+  const dims: number[][] = [[5, 1, 1.5, 2, 5.5, .125, 1], [7.5, 1.5, 2, 2.5, 8, .125, 1], [10, 2, 2.5, 3, 10.5, .125, 1], [12, 2.4, 2.9, 3.5, 12.5, .225, 0], [12.5, 2.5, 3, 3.5, 13, .125, 1], [15, 3, 3.5, 4, 15.5, .125, 1]];
+  for (const [block, u, unitTrim, starter, blockTrim, margin, friendly] of dims) {
+    const d = georgiaDimensions(block);
+    check(`Georgia ${block}-inch unit`, d.unit, u);
+    check(`Georgia ${block}-inch unit trim`, d.unitTrim, unitTrim);
+    check(`Georgia ${block}-inch HST starter`, d.hstStarter, starter);
+    check(`Georgia ${block}-inch block trim`, d.blockTrim, blockTrim);
+    check(`Georgia ${block}-inch row width`, d.rowTrim.w, blockTrim);
+    check(`Georgia ${block}-inch row height`, d.rowTrim.h, unitTrim);
+    check(`Georgia ${block}-inch trim margin`, d.hstStarter - .375 - d.unitTrim, margin);
+    check(`Georgia ${block}-inch five rows less four seams`, 5 * d.unitTrim - 2, blockTrim);
+    check(`Georgia ${block}-inch ruler friendly`, georgiaRulerFriendly(block) ? 1 : 0, friendly);
+  }
+  check("Georgia area A", GEORGIA_COUNTS.squares.background, 8);
+  check("Georgia area B (9 squares + 4 half triangles)", GEORGIA_COUNTS.squares.chevrons + 4 * .5, 11);
+  check("Georgia area C (4 squares + 4 half triangles)", GEORGIA_COUNTS.squares.points + 4 * .5, 6);
+  // Nine blocks, 44" WOF = 42.5" usable. Quilt: A 72 squares; B 81 squares + 18 starters; C 36 squares + 18 starters.
+  // [block, unitTrim, per strip, starter, per strip, A strips, B strips, C strips, starter strips]
+  // 10": 17 per strip -> 72/17 = 5, 81/17 = 5, 36/17 = 3; starters 3" 14 per strip -> 2.
+  // 12": 2.9" 14 per strip -> 6, 6, 3; starters 3.5" 12 per strip -> 2.
+  // 15": 3.5" 12 per strip -> 6, 7, 3; starters 4" 10 per strip -> 2.
+  const cases: number[][] = [[10, 2.5, 3, 5, 5, 3, 2], [12, 2.9, 3.5, 6, 6, 3, 2], [15, 3.5, 4, 6, 7, 3, 2]];
+  for (const [block, unitTrim, starter, aStrips, bStrips, cStrips, sStrips] of cases) {
+    const q = calculateYardage({ ...base(), pattern: "georgia", quiltWidth: block * 3, quiltHeight: block * 3, blockSize: block });
+    check(`Georgia ${block}-inch A squares`, cutsAt(q, "A", unitTrim), 72);
+    check(`Georgia ${block}-inch A strips`, stripsAt(q, "A", unitTrim), aStrips);
+    check(`Georgia ${block}-inch B squares`, cutsAt(q, "B", unitTrim), 81);
+    check(`Georgia ${block}-inch B strips`, stripsAt(q, "B", unitTrim), bStrips);
+    check(`Georgia ${block}-inch B starters`, cutsAt(q, "B", starter), 18);
+    check(`Georgia ${block}-inch B starter strips`, stripsAt(q, "B", starter), sStrips);
+    check(`Georgia ${block}-inch C squares`, cutsAt(q, "C", unitTrim), 36);
+    check(`Georgia ${block}-inch C strips`, stripsAt(q, "C", unitTrim), cStrips);
+    check(`Georgia ${block}-inch C starters`, cutsAt(q, "C", starter), 18);
+    check(`Georgia ${block}-inch C starter strips`, stripsAt(q, "C", starter), sStrips);
+    check(`Georgia ${block}-inch A inches`, inch(q, "A"), aStrips * unitTrim);
+    check(`Georgia ${block}-inch B inches`, inch(q, "B"), bStrips * unitTrim + sStrips * starter);
+    check(`Georgia ${block}-inch C inches`, inch(q, "C"), cStrips * unitTrim + sStrips * starter);
+  }
+  // The three cases as plain numbers.
+  const ten = calculateYardage({ ...base(), pattern: "georgia", quiltWidth: 30, quiltHeight: 30, blockSize: 10 });
+  check("Georgia 10-inch A inches", inch(ten, "A"), 12.5);
+  check("Georgia 10-inch B inches (12.5 + 6)", inch(ten, "B"), 18.5);
+  check("Georgia 10-inch C inches (7.5 + 6)", inch(ten, "C"), 13.5);
+  check("Georgia 10-inch A yards", ten.fabrics.find(x => x.fabric === "A")?.yards ?? -1, 0.5);
+  check("Georgia 10-inch B yards", ten.fabrics.find(x => x.fabric === "B")?.yards ?? -1, 0.75);
+  check("Georgia 10-inch C yards", ten.fabrics.find(x => x.fabric === "C")?.yards ?? -1, 0.5);
+  const twelve = calculateYardage({ ...base(), pattern: "georgia", quiltWidth: 36, quiltHeight: 36, blockSize: 12 });
+  check("Georgia 12-inch A inches (6 x 2.9)", inch(twelve, "A"), 17.4);
+  check("Georgia 12-inch B inches (17.4 + 7)", inch(twelve, "B"), 24.4);
+  check("Georgia 12-inch C inches (8.7 + 7)", inch(twelve, "C"), 15.7);
+  check("Georgia 12-inch ruler tip shown", (twelve.notes ?? []).filter(n => n.startsWith("Ruler tip")).length, 1);
+  check("Georgia 10-inch ruler tip hidden", (ten.notes ?? []).filter(n => n.startsWith("Ruler tip")).length, 0);
+  const fifteen = calculateYardage({ ...base(), pattern: "georgia", quiltWidth: 45, quiltHeight: 45, blockSize: 15 });
+  check("Georgia 15-inch A inches (6 x 3.5)", inch(fifteen, "A"), 21);
+  check("Georgia 15-inch B inches (24.5 + 8)", inch(fifteen, "B"), 32.5);
+  check("Georgia 15-inch C inches (10.5 + 8)", inch(fifteen, "C"), 18.5);
+  // Background + points on one fabric: 108 squares at 2.5" -> 7 strips (17.5"), one fewer than 5 + 3.
+  const shared = calculateYardage({ ...base(), pattern: "georgia", quiltWidth: 30, quiltHeight: 30, blockSize: 10, assignments: { points: "A" } });
+  check("Georgia shared 2.5-inch squares", cutsAt(shared, "A", 2.5), 108);
+  check("Georgia shared 2.5-inch strips", stripsAt(shared, "A", 2.5), 7);
+  check("Georgia shared A inches (17.5 + 6)", inch(shared, "A"), 23.5);
+  const moved = calculateYardage({ ...base(), pattern: "georgia", quiltWidth: 30, quiltHeight: 30, blockSize: 10, assignments: { background: "H", chevrons: "I", points: "J" } });
+  check("Georgia reassigned background inches", inch(moved, "H"), 12.5);
+  check("Georgia reassigned chevrons inches", inch(moved, "I"), 18.5);
+  check("Georgia reassigned points inches", inch(moved, "J"), 13.5);
+  // Nine 10" blocks, 2" sashing, 3" border: 40 x 40. Sashing 12 strips 2.5 x 10.5 (4 per strip -> 3)
+  // + 4 squares (1 strip) -> 4 x 2.5 = 10; border 148" of 3.5" strip -> 4 strips = 14.
+  const finished = calculateYardage({ ...base(), pattern: "georgia", quiltWidth: 40, quiltHeight: 40, blockSize: 10, borderWidth: 3, sashingWidth: 2 });
+  check("Georgia sashed A inches", inch(finished, "A"), 12.5);
+  check("Georgia sashed B inches", inch(finished, "B"), 18.5);
+  check("Georgia sashed C inches", inch(finished, "C"), 13.5);
+  check("Georgia sashing bolt inches", inch(finished, "D"), 10);
+  check("Georgia border bolt inches", inch(finished, "E"), 14);
 }
 if (failures.length === 0) {
   console.log("✅ ALL MATH CHECKS PASSED");

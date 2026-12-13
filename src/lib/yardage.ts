@@ -6,6 +6,7 @@ import { indianPuzzleDimensions } from "./indian-puzzle";
 import { PINWHEEL_PARLOR_COUNTS, pinwheelParlorDimensions } from "./pinwheel-parlor";
 import { FLYING_DUTCHMAN_CELLS, FLYING_DUTCHMAN_COUNTS, OPPOSITE_CORNER, flyingDutchmanDimensions, seamFor } from "./flying-dutchman";
 import { DOUBLE_NINE_PATCH_COUNTS, doubleNinePatchDimensions, doubleNinePatchRulerFriendly, type DoubleNinePatchRole } from "./double-nine-patch";
+import { GEORGIA_CELLS, GEORGIA_COUNTS, describeGeorgiaCell, georgiaDimensions, georgiaRulerFriendly, type GeorgiaRole } from "./georgia";
 import { RATTAN_DIAMONDS_COUNTS, rattanDiamondsDimensions, rattanDiamondsUnitLayout, type RattanDiamondsRole } from "./rattan-diamonds";
 import { KISSES_AND_RINGS_COUNTS, kissesAndRingsDimensions, type KissesAndRingsRole } from "./kisses-and-rings";
 import { PINWHEEL_GARDEN_COUNTS, describePinwheelGardenHst, pinwheelGardenDimensions, pinwheelGardenHstAt, type PinwheelGardenRole } from "./pinwheel-garden";
@@ -268,7 +269,7 @@ export function calculateYardage(s: PlannerState): CalcResult {
   const isAlbumCross = s.pattern === "album-cross";
   const isButlersTrellis = s.pattern === "butlers-trellis";
   const isContraryWife = s.pattern === "contrary-wife";
-  const isJericho = s.pattern === "rattan-diamonds" || s.pattern === "kisses-and-rings" || s.pattern === "pinwheel-garden" || s.pattern === "stepping-cubes" || s.pattern === "diamond-weave" || s.pattern === "twinkle-lattice" || s.pattern === "wyoming-valley" || s.pattern === "practical-orchard" || s.pattern === "double-nine-patch" || s.pattern === "union-square" || s.pattern === "flying-dutchman" || s.pattern === "grecian-square" || s.pattern === "pinwheel-parlor" || s.pattern === "dakota-gold" || s.pattern === "hovering-hawks" || s.pattern === "indian-puzzle" || s.pattern === "eccentric-star" || s.pattern === "fancy-contrary-wife" || s.pattern === "five-spot" || s.pattern === "eight-hands-around" || s.pattern === "wedding-rings" || s.pattern === "walls-of-jericho" || s.pattern === "country-roads" || s.pattern === "fools-square" || s.pattern === "dumbbell" || s.pattern === "broken-wheel";
+  const isJericho = s.pattern === "georgia" || s.pattern === "rattan-diamonds" || s.pattern === "kisses-and-rings" || s.pattern === "pinwheel-garden" || s.pattern === "stepping-cubes" || s.pattern === "diamond-weave" || s.pattern === "twinkle-lattice" || s.pattern === "wyoming-valley" || s.pattern === "practical-orchard" || s.pattern === "double-nine-patch" || s.pattern === "union-square" || s.pattern === "flying-dutchman" || s.pattern === "grecian-square" || s.pattern === "pinwheel-parlor" || s.pattern === "dakota-gold" || s.pattern === "hovering-hawks" || s.pattern === "indian-puzzle" || s.pattern === "eccentric-star" || s.pattern === "fancy-contrary-wife" || s.pattern === "five-spot" || s.pattern === "eight-hands-around" || s.pattern === "wedding-rings" || s.pattern === "walls-of-jericho" || s.pattern === "country-roads" || s.pattern === "fools-square" || s.pattern === "dumbbell" || s.pattern === "broken-wheel";
   const isDuckAndDuckling = s.pattern === "duck-and-duckling" || s.pattern === "kansas-star";
   const isArkansasCrossroads = s.pattern === "arkansas-crossroads";
   const isAtticWindow = s.pattern === "attic-window";
@@ -1054,6 +1055,74 @@ export function calculateYardage(s: PlannerState): CalcResult {
       if (intersections>0) addSquares(reqs[sash], "Sashing intersection squares", intersections, sashWidth+SEAM, s.fabricWidth);
       notes.push(`Sashing: cut ${count} Fabric ${sash} strips at ${exact(sashWidth+SEAM)} × ${exact(s.blockSize+SEAM)} (${vertical} vertical, ${horizontal} horizontal), plus ${intersections} same-fabric intersection squares at ${exact(sashWidth+SEAM)}. Join block rows with vertical strips; piece horizontal sashing rows with intersections. No outer sashing frame. Add the optional border last.`);
     } else notes.push("Join Union Square blocks edge to edge in straight set, all facing the same way; add the optional border last.");
+  } else if (s.pattern === "georgia") {
+    const d = georgiaDimensions(s.blockSize), c = GEORGIA_COUNTS, n = blockCount;
+    const fabric = (id: string): FabricKey => {
+      const section = pattern.sections.find(section => section.id === id);
+      if (!section) throw new Error(`Missing Georgia section: ${id}`);
+      return s.assignments[id] ?? section.defaultFabric;
+    };
+    const f = (role: GeorgiaRole) => fabric(role);
+    const bg = f("background"), chev = f("chevrons"), pts = f("points");
+    const exact = (v: number) => { const m = rulerMark(v); return `${v.toFixed(4)}" (${m.relation} ${m.label} ruler mark)`; };
+    const plain = (v: number) => `${+v.toFixed(4)}"`;
+    const usable = usableFabricWidth(s.fabricWidth);
+    const plural = (k: number, word: string) => `${k} ${word}${k === 1 ? "" : "s"}`;
+    // Every cut is a square. Same-size squares pool into one cutting line when
+    // roles share a fabric; each line goes through addSquares.
+    type Kind = "square" | "starter";
+    const cutLines: { fab: FabricKey; kind: Kind; size: number; count: number; uses: string[] }[] = [];
+    const addCut = (fab: FabricKey, kind: Kind, cutSize: number, perBlock: number, use: string) => {
+      if (perBlock <= 0) return;
+      let line = cutLines.find(l => l.fab === fab && l.kind === kind);
+      if (!line) { line = { fab, kind, size: cutSize, count: 0, uses: [] }; cutLines.push(line); }
+      line.count += perBlock * n; line.uses.push(`${perBlock} per block ${use}`);
+    };
+    addCut(bg, "square", d.unitTrim, c.squares.background, "for the four corners and the four squares around the centre");
+    addCut(chev, "square", d.unitTrim, c.squares.chevrons, "for the centre and the eight chevron squares");
+    addCut(chev, "starter", d.hstStarter, c.starterSquares.chevrons, `paired with Fabric ${pts}`);
+    addCut(pts, "square", d.unitTrim, c.squares.points, "for the middle of each side");
+    addCut(pts, "starter", d.hstStarter, c.starterSquares.points, `paired with Fabric ${chev}`);
+    const starterHow = `two at a time: draw a diagonal, sew 1/4" each side, cut apart, trim to ${plain(d.unitTrim)}`;
+    for (const l of cutLines) addSquares(reqs[l.fab], l.kind === "square" ? `Squares||${l.uses.join("; ")}` : `HST starter squares||${l.uses.join("; ")}; ${starterHow}`, l.count, l.size, s.fabricWidth);
+    const stripLines = [...new Set(cutLines.map(l => l.fab))].map(fab => `Fabric ${fab} — ` + cutLines.filter(l => l.fab === fab).map(l => {
+      const per = piecesPerStrip(l.size, s.fabricWidth);
+      return `${plural(Math.ceil(l.count / per), "strip")} cut ${exact(l.size)} wide, sub-cut into ${l.count} ${l.kind === "square" ? "squares" : "starter squares"} (up to ${per} per strip)`;
+    }).join("; "));
+    const rowSize = `${exact(d.rowTrim.w)} × ${exact(d.rowTrim.h)}`;
+    const hstCells = GEORGIA_CELLS.flatMap((cells, row) => cells.flatMap((cell, col) => cell.kind === "hst" ? [`Row ${row+1}, square ${col+1}: ${describeGeorgiaCell(cell, f).replace("triangle square, ", "")}`] : []));
+    const rowPress = [
+      `Press toward the centre Fabric ${pts} square: the two outer seams toward Fabric ${chev} (away from the Fabric ${bg} corners), the two inner seams toward Fabric ${pts}.`,
+      `Press the two inner seams toward the triangle squares (away from Fabric ${bg}); press the two outer seams open — they are Fabric ${chev} against Fabric ${chev}.`,
+      `Press away from the Fabric ${bg} squares: the two outer seams toward the Fabric ${pts} squares, the two inner seams toward the Fabric ${chev} centre.`,
+    ];
+    notes.push(
+      `Georgia: a traditional five-patch drafted on a 5 × 5 grid of ${exact(d.unit)} finished cells — ${c.plainSquares} plain squares and ${c.hsts} half-square triangles (triangle squares) made two at a time, sewn the experienced quilter's way in five rows of five patches. Every patch is ${exact(d.unitTrim)} square UNFINISHED and every square and triangle-square edge is on the straight grain. Straight seams only; no templates, Y-seams or partial seams.`,
+      `${c.totalCutPieces} pieces per block: ${c.squares.background} Fabric ${bg} squares, ${c.squares.chevrons} Fabric ${chev} squares, ${c.squares.points} Fabric ${pts} squares and ${c.starterPairs} Fabric ${chev}/${pts} starter pairs for ${c.hsts} triangle squares, with no spares. For the quilt: ${c.plainSquares*n} plain squares and ${c.hsts*n} triangle squares from ${c.starterPairs*n} starter pairs.`,
+      `Cutting per block: Fabric ${bg} — ${c.squares.background} squares at ${exact(d.unitTrim)}. Fabric ${chev} — ${c.squares.chevrons} squares at ${exact(d.unitTrim)} and ${c.starterSquares.chevrons} starter squares at ${exact(d.hstStarter)}. Fabric ${pts} — ${c.squares.points} squares at ${exact(d.unitTrim)} and ${c.starterSquares.points} starter squares at ${exact(d.hstStarter)}. Plain squares are cut at their exact size. Starter squares are oversized (finished cell + 1", rounded UP to an eighth) so every triangle square can be trimmed to exactly ${exact(d.unitTrim)}; starter counts are squares, not finished triangle squares. Never round a cut or trim size down.`,
+      `Strip cutting, as counted in the cutting guide (${exact(usable)} usable fabric width): ${stripLines.join(". ")}. Cut strips across the width of the fabric, then sub-cut squares from each strip.`,
+      ...(georgiaRulerFriendly(s.blockSize) ? [] : [`Ruler tip: a ${s.blockSize}" block gives ${plain(d.unitTrim)} squares, which fall between eighth-inch ruler lines. Block sizes divisible by 5/8", such as 7 1/2", 10", 12 1/2" or 15", cut every piece on an exact eighth-inch line.`]),
+      `Step 1 — mark the starters: on the wrong side of each Fabric ${chev} starter square, draw one diagonal line from corner to corner.`,
+      `Step 2 — sew two at a time: place each marked Fabric ${chev} starter right sides together with a Fabric ${pts} starter. Sew a scant 1/4" on both sides of the line, then cut on the line. Each pair gives 2 triangle squares — ${c.hsts} per block from ${c.starterPairs} pairs, ${c.hsts*n} for the quilt from ${c.starterPairs*n} pairs, with no spares. Two at a time keeps all four outer edges of every triangle square on the straight grain, so the rows do not stretch.`,
+      `Step 3 — press the triangle squares toward Fabric ${pts} (the points fabric, normally the darker of the two) so it does not shadow through Fabric ${chev}. Press, do not iron back and forth, so the diagonal seam stays straight.`,
+      `Step 4 — trim every triangle square to ${exact(d.unitTrim)} UNFINISHED: lay the ruler's 45° line on the seam, trim two sides, rotate the unit and trim the other two. The seam must run exactly corner to corner. Untrimmed, each triangle square measures about ${exact(d.hstStarter - 0.375)}, so there is ${exact(d.hstStarter - 0.375 - d.unitTrim)} to trim away.`,
+      `Step 5 — lay out all 25 patches as the diagram shows before sewing anything. Placing the triangle squares — ${hstCells.join(". ")}. All four are the same unit turned a quarter turn into place.`,
+      `Check: the Fabric ${pts} half of every triangle square points toward the centre square. If a Fabric ${pts} triangle points to the block corner, turn it before sewing — a triangle square turned the wrong way is the most common mistake on this block.`,
+      `Step 6 — sew each row's five patches together with a 1/4" seam. Each row measures ${rowSize} UNFINISHED.`,
+      ...GEORGIA_CELLS.map((cells, row) => `Georgia row ${row+1}, left to right: ` + cells.map(cell => describeGeorgiaCell(cell, f)).join("; ") + `. ${rowPress[row === 0 || row === 4 ? 0 : row === 2 ? 2 : 1]}`),
+      `Step 7 — join the rows: Row 1 to Row 2, then Rows 3, 4 and 5 in order, pinning at every seam intersection. At the two inner seam lines the row seams alternate direction and nest; at the two outer seam lines an open seam meets a pressed seam, which lies flat with a pin. Press all four row-joining seams open, so no dark seam allowance sits under a Fabric ${bg} square and the triangle-square points stay flat.`,
+      `Step 8 — check each block at ${exact(d.blockTrim)} square UNFINISHED (${s.blockSize}" finished): five ${exact(d.unitTrim)} rows less four 1/2" of seam allowance. Make one test block before chain-piecing all ${n}.`,
+      `Points to match and pin: (1) both ends of every triangle-square seam — each diagonal must land exactly in the corner where it meets the neighbouring squares, 1/4" in from the raw edges before joining; (2) the four corners of the centre Fabric ${chev} square; (3) the Fabric ${pts} side squares at the block edge, which pair with the next block's Fabric ${pts} squares to form bars, so their seams must line up across blocks.`,
+      `Pressing plan, so seams nest and dark seam allowances never sit under the Fabric ${bg} background: triangle squares toward Fabric ${pts}; Rows 1 and 5 toward the centre Fabric ${pts} square (outer seams toward Fabric ${chev}, inner seams toward Fabric ${pts}); Row 3 away from Fabric ${bg} (outer seams toward Fabric ${pts}, inner seams toward the Fabric ${chev} centre); Rows 2 and 4 inner seams toward the triangle squares and outer seams open; all row joins open.`,
+    );
+    if (sashWidth > 0) {
+      const sash = fabric("sashing"), vertical = (blocksAcross-1)*blocksDown, horizontal = (blocksDown-1)*blocksAcross;
+      const count = vertical+horizontal, intersections = (blocksAcross-1)*(blocksDown-1);
+      if (count>0) addRails(reqs[sash], "Sashing strips between blocks", count, s.blockSize+SEAM, sashWidth+SEAM, s.fabricWidth);
+      if (intersections>0) addSquares(reqs[sash], "Sashing intersection squares", intersections, sashWidth+SEAM, s.fabricWidth);
+      notes.push(`Step 9 — quilt top with sashing: cut ${count} Fabric ${sash} strips at ${exact(sashWidth+SEAM)} × ${exact(s.blockSize+SEAM)} (${vertical} vertical, ${horizontal} horizontal), plus ${intersections} same-fabric intersection squares at ${exact(sashWidth+SEAM)}. Join block rows with vertical strips, piece full-width horizontal sashing rows with intersections, then add the optional border last. No outer sashing frame. Sashing keeps each block separate, so the large Fabric ${bg} squares and Fabric ${pts} bars of the edge-to-edge setting do not form.`);
+    } else notes.push(`Step 9 — quilt top, straight set edge to edge: join the blocks in rows, then join the rows, and add the optional border last. Tip: where four blocks meet, their Fabric ${bg} corner squares join into one large square framed by Fabric ${chev}, and the Fabric ${pts} side squares of neighbouring blocks pair into bars. Pin those four-way intersections and the bar seams first, and press the block-joining seams open to spread the bulk.`);
+    notes.push("Block setting — straight set only: Georgia looks the same at every quarter turn and in a mirror, so turning blocks would not change the quilt.");
   } else if (s.pattern === "rattan-diamonds") {
     const d = rattanDiamondsDimensions(s.blockSize), c = RATTAN_DIAMONDS_COUNTS, n = blockCount;
     const fabric = (id: string): FabricKey => {
