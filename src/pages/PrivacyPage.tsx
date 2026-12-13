@@ -21,7 +21,7 @@ export default function PrivacyPage() {
         </p>
 
         <h1 className="text-3xl font-bold tracking-tight">Privacy Policy</h1>
-        <p className="mt-1 text-sm text-muted-foreground">Last updated: June 10, 2026</p>
+        <p className="mt-1 text-sm text-muted-foreground">Last updated: December 13, 2026</p>
 
         <section className="mt-8 space-y-3">
           <h2 className="text-xl font-semibold">What we collect</h2>
@@ -71,6 +71,26 @@ export default function PrivacyPage() {
             </li>
             <li>We don't sell, rent, or share your personal data with advertisers</li>
           </ul>
+        </section>
+
+        <section className="mt-8 space-y-3">
+          <h2 className="text-xl font-semibold">Payments and Personal Data</h2>
+          <p>
+            We use Freemius, Inc. as our Merchant of Record. When you make a purchase, personal data
+            such as your name, email address, billing details, and transaction information is
+            collected by or shared with Freemius and stored to process payments, manage
+            subscriptions and licenses, and provide billing support. For more information about
+            Freemius's data practices and your privacy rights, see the{" "}
+            <a
+              href="https://freemius.com/privacy/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="underline"
+            >
+              Freemius Privacy Policy
+            </a>
+            .
+          </p>
         </section>
 
         <section className="mt-8 space-y-3">

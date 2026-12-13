@@ -21,7 +21,7 @@ export default function TermsPage() {
         </p>
 
         <h1 className="text-3xl font-bold tracking-tight">Terms of Service</h1>
-        <p className="mt-1 text-sm text-muted-foreground">Last updated: June 10, 2026</p>
+        <p className="mt-1 text-sm text-muted-foreground">Last updated: December 13, 2026</p>
 
         <section className="mt-8 space-y-3">
           <h2 className="text-xl font-semibold">1. Who we are</h2>
@@ -54,7 +54,17 @@ export default function TermsPage() {
         </section>
 
         <section className="mt-8 space-y-3">
-          <h2 className="text-xl font-semibold">3. No warranty — please double-check your cuts</h2>
+          <h2 className="text-xl font-semibold">3. Payments and Billing</h2>
+          <p>
+            Purchases are handled by Freemius, Inc., our Merchant of Record, which manages payment
+            processing, billing, and applicable sales taxes. Purchases are also subject to the
+            Freemius terms presented at checkout. We remain responsible for providing the product
+            and product support under these Terms.
+          </p>
+        </section>
+
+        <section className="mt-8 space-y-3">
+          <h2 className="text-xl font-semibold">4. No warranty — please double-check your cuts</h2>
           <p>
             QuiltButler is provided <strong>"as is."</strong> Yardage estimates, cutting diagrams,
             shopping lists, and cost estimates are <strong>planning guidance, not guarantees</strong>.
@@ -65,7 +75,7 @@ export default function TermsPage() {
         </section>
 
         <section className="mt-8 space-y-3">
-          <h2 className="text-xl font-semibold">4. Limit of liability</h2>
+          <h2 className="text-xl font-semibold">5. Limit of liability</h2>
           <p>
             To the maximum extent allowed by law, our total liability to you for any claim related
             to QuiltButler is limited to <strong>the amount you paid for your license</strong>{" "}
@@ -74,7 +84,7 @@ export default function TermsPage() {
         </section>
 
         <section className="mt-8 space-y-3">
-          <h2 className="text-xl font-semibold">5. Acceptable use</h2>
+          <h2 className="text-xl font-semibold">6. Acceptable use</h2>
           <p>You agree not to:</p>
           <ul className="list-disc space-y-1 pl-6">
             <li>Resell, sublicense, or redistribute QuiltButler or your license key</li>
@@ -85,7 +95,7 @@ export default function TermsPage() {
         </section>
 
         <section className="mt-8 space-y-3">
-          <h2 className="text-xl font-semibold">6. Service availability</h2>
+          <h2 className="text-xl font-semibold">7. Service availability</h2>
           <p>
             QuiltButler is a small project and may occasionally be unavailable for maintenance or
             updates. If the primary domain (quiltbutler.com) ever goes away, the planner will
@@ -94,7 +104,7 @@ export default function TermsPage() {
         </section>
 
         <section className="mt-8 space-y-3">
-          <h2 className="text-xl font-semibold">7. Changes to these terms</h2>
+          <h2 className="text-xl font-semibold">8. Changes to these terms</h2>
           <p>
             We may update these terms occasionally. The "Last updated" date above will reflect any
             changes. Continued use of QuiltButler after an update means you accept the new terms.
@@ -102,7 +112,7 @@ export default function TermsPage() {
         </section>
 
         <section className="mt-8 space-y-3">
-          <h2 className="text-xl font-semibold">8. Contact</h2>
+          <h2 className="text-xl font-semibold">9. Contact</h2>
           <p>
             Questions? Email{" "}
             <a href="mailto:quiltbutler@gmail.com" className="underline">
