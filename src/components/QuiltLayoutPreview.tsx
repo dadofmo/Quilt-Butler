@@ -432,6 +432,17 @@ export function QuiltCanvas({
             const rotate = rotateDeg !== 0;
             const bx = i * (cellW + sashPxX);
             const by = j * (cellH + sashPxY);
+            // Blocks set edge to edge rarely land on whole pixels, which left a
+            // faint grid line where they meet. Without sashing, snap each
+            // block's edges to whole pixels and let it overlap its neighbours
+            // by a quarter pixel so joins are flush; sashed blocks keep their
+            // exact size and position.
+            const flushX = sashPxX <= 0;
+            const flushY = sashPxY <= 0;
+            const x0 = flushX ? Math.round(bx) - 0.25 : bx;
+            const y0 = flushY ? Math.round(by) - 0.25 : by;
+            const x1 = flushX ? Math.round(bx + cellW) + 0.25 : bx + cellW;
+            const y1 = flushY ? Math.round(by + cellH) + 0.25 : by + cellH;
             // Irish Chain alternates a chain block with a plain background
             // block in a checkerboard — corner cell (0,0) is a chain block.
             const irishPlain = pattern === "irish-chain" && (i + j) % 2 === 1;
@@ -493,10 +504,10 @@ export function QuiltCanvas({
             return (
               <svg
                 key={`${i}-${j}`}
-                x={bx}
-                y={by}
-                width={cellW}
-                height={cellH}
+                x={x0}
+                y={y0}
+                width={x1 - x0}
+                height={y1 - y0}
                 viewBox="0 0 200 200"
                 preserveAspectRatio="none"
               >

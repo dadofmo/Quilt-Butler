@@ -78,3 +78,6 @@ Subdirectories may have their own `AGENTS.md`; read it before changing files the
 
 ## Pattern rename compatibility
 - Display this pattern as Lantern Weave everywhere; retain the stable `diamond-weave` identifier and internal renderer/module keys so existing saved quilts and links remain valid. Why: a name-only change must not invalidate customer projects.
+
+## Full-quilt preview joins
+- In `QuiltLayoutPreview`, blocks set without sashing snap to whole pixels and overlap neighbours by a quarter pixel; sashed blocks keep exact size. Why: fractional block edges otherwise show a faint grid line between flush blocks.

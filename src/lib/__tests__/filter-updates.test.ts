@@ -7,7 +7,7 @@ describe("approved filter updates", () => {
   it("QST/hourglass finds all reviewed quarter-triangle constructions", () => {
     expect(ids({ techniques: ["qst"] }).sort()).toEqual([
       "practical-orchard", "union-square", "pinwheel-parlor", "fancy-contrary-wife", "ohio-star",
-      "card-trick", "twin-star", "checkerboard", "clowns-choice", "blazing-arrows", "alaska",
+      "card-trick", "twin-star", "checkerboard", "clowns-choice", "blazing-arrows", "alaska", "rattan-diamonds",
     ].sort());
     expect(ids({ techniques: ["hst"] })).not.toContain("ohio-star");
     expect(ids({ techniques: ["hst"] })).not.toContain("practical-orchard");
