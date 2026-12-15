@@ -20,7 +20,8 @@ export type TechniqueTag =
   | "flip"
   | "sis"
   | "onpoint"
-  | "strips";
+  | "strips"
+  | "foundation";
 
 /** Classic block family a pattern belongs to — drives the family filter. */
 export type BlockFamily =
@@ -80,6 +81,24 @@ const borderSection: PatternSection = {
 };
 
 const BASE_PATTERNS: PatternDefBase[] = [
+  {
+    id: "string-block", name: "String", hasMath: true,
+    layouts: ["straight", "diamonds", "diamonds-reversed", "chevron-rows", "chevron-columns", "crossroads", "concentric-diamonds"],
+    intro: "A modern string block: seven parallel strips and two corner triangles sewn on the diagonal, with one wide band down the centre. Foundation pieced for exact strip widths and stable bias edges, then turned to make diamonds, chevrons, crossroads or one big barn-raising diamond. Nine adjustable fabrics (give several the same fabric for a colour wash); optional sashing and border.",
+    sections: [
+      { id: "lowCorner", label: "Bottom corner", defaultFabric: "A", hint: "The triangle in the bottom-left corner." },
+      { id: "lowStrip2", label: "Bottom strip 2", defaultFabric: "B", hint: "The narrow strip next to the bottom corner." },
+      { id: "lowStrip1", label: "Bottom strip 1", defaultFabric: "C", hint: "The narrow strip between strip 2 and the wide band." },
+      { id: "wideBand", label: "Wide band", defaultFabric: "D", hint: "The wide band along the centre diagonal, twice as wide as a strip." },
+      { id: "highStrip1", label: "Top strip 1", defaultFabric: "E", hint: "The narrow strip on the other side of the centre diagonal." },
+      { id: "highStrip2", label: "Top strip 2", defaultFabric: "F", hint: "The second narrow strip above the centre diagonal." },
+      { id: "highStrip3", label: "Top strip 3", defaultFabric: "G", hint: "The third narrow strip above the centre diagonal." },
+      { id: "highStrip4", label: "Top strip 4", defaultFabric: "H", hint: "The narrow strip next to the top corner." },
+      { id: "highCorner", label: "Top corner", defaultFabric: "I", hint: "The triangle in the top-right corner." },
+      { id: "sashing", label: "Sashing between blocks", defaultFabric: "J", hint: "Optional; set to zero for edge-to-edge blocks." },
+      { ...borderSection, defaultFabric: "K" },
+    ],
+  },
   {
     id: "georgia", name: "Georgia", hasMath: true,
     layouts: ["straight"],
@@ -2542,6 +2561,7 @@ const BASE_PATTERNS: PatternDefBase[] = [
  * equal the distinct default fabrics across both blocks, excluding sashing/cornerstone/border.
  */
 export const PATTERN_META: Record<string, PatternMeta> = {
+  "string-block": { skill: "intermediate", fabricCount: 9, techniques: ["strips", "foundation"] },
   "georgia": { skill: "beginner", fabricCount: 3, techniques: ["squares", "hst"] },
   "rattan-diamonds": { skill: "intermediate", fabricCount: 4, techniques: ["squares", "hst", "qst"] },
   "kisses-and-rings": { skill: "confident", fabricCount: 3, techniques: ["squares", "hst", "flip"] },
@@ -2653,6 +2673,7 @@ export const PATTERN_META: Record<string, PatternMeta> = {
  */
 export const PATTERN_FAMILIES: Record<string, BlockFamily[]> = {
   "nine-patch": ["ninepatch"],
+  "string-block": ["geometric"],
   "georgia": ["geometric"],
   "rattan-diamonds": ["diamond"],
   "kisses-and-rings": ["cross"],

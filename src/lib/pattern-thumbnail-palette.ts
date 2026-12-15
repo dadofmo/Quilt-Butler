@@ -8,6 +8,8 @@ const NON_BLOCK = new Set(["sashing", "cornerstone", "border"]);
 export function thumbnailAssignments(id: PatternId): SectionAssignments {
   // Pinwheel Parlor has seven roles; keep touching roles distinct within A–E.
   if (id === "pinwheel-parlor") return { dark: "A", background: "C", sky: "B", accent: "E", coral: "D", frame: "D", pale: "D" };
+  // String has nine roles; this picker-only mapping keeps touching strips distinct within A–E.
+  if (id === "string-block") return { lowCorner: "C", lowStrip2: "B", lowStrip1: "A", wideBand: "D", highStrip1: "E", highStrip2: "B", highStrip3: "C", highStrip4: "A", highCorner: "E" };
   const pattern = getPattern(id);
   if (!pattern) return {};
   const remap = new Map<FabricKey, FabricKey>();

@@ -22,7 +22,8 @@ import { fiveSpotDimensions, FIVE_SPOT_COUNTS } from "./five-spot";
 import { churnDimensions } from "./churn-dash";
 import { ALL_FABRIC_KEYS, type FabricKey, type PlannerState } from "./planner-store";
 import { getPattern, getEffectiveBorderDefault } from "./patterns";
-import { layoutAssemblyNote } from "./block-layouts";
+import { layoutAssemblyNote, layoutTurnMap, TURN_CORNER } from "./block-layouts";
+import { STRING_CORNER_ROLES, STRING_ROLES, STRING_STRIP_ROLES, stringBlockDimensions, stringBlockRulerFriendly, stringCornerSquares, type StringRole } from "./string-block";
 import {
   fabricsUsed,
   mergeTallies,
@@ -196,6 +197,8 @@ interface CalcResult {
    *  be explained once. Each entry is { term, explanation }. */
   basics?: { term: string; explanation: string }[];
   materials?: MaterialsRequirement;
+  /** Clockwise turn of every block, [row][col]; set for patterns that show a layout map. */
+  turnMap?: number[][];
 }
 
 export function calculateYardage(s: PlannerState): CalcResult {
@@ -269,7 +272,7 @@ export function calculateYardage(s: PlannerState): CalcResult {
   const isAlbumCross = s.pattern === "album-cross";
   const isButlersTrellis = s.pattern === "butlers-trellis";
   const isContraryWife = s.pattern === "contrary-wife";
-  const isJericho = s.pattern === "georgia" || s.pattern === "rattan-diamonds" || s.pattern === "kisses-and-rings" || s.pattern === "pinwheel-garden" || s.pattern === "stepping-cubes" || s.pattern === "diamond-weave" || s.pattern === "twinkle-lattice" || s.pattern === "wyoming-valley" || s.pattern === "practical-orchard" || s.pattern === "double-nine-patch" || s.pattern === "union-square" || s.pattern === "flying-dutchman" || s.pattern === "grecian-square" || s.pattern === "pinwheel-parlor" || s.pattern === "dakota-gold" || s.pattern === "hovering-hawks" || s.pattern === "indian-puzzle" || s.pattern === "eccentric-star" || s.pattern === "fancy-contrary-wife" || s.pattern === "five-spot" || s.pattern === "eight-hands-around" || s.pattern === "wedding-rings" || s.pattern === "walls-of-jericho" || s.pattern === "country-roads" || s.pattern === "fools-square" || s.pattern === "dumbbell" || s.pattern === "broken-wheel";
+  const isJericho = s.pattern === "string-block" || s.pattern === "georgia" || s.pattern === "rattan-diamonds" || s.pattern === "kisses-and-rings" || s.pattern === "pinwheel-garden" || s.pattern === "stepping-cubes" || s.pattern === "diamond-weave" || s.pattern === "twinkle-lattice" || s.pattern === "wyoming-valley" || s.pattern === "practical-orchard" || s.pattern === "double-nine-patch" || s.pattern === "union-square" || s.pattern === "flying-dutchman" || s.pattern === "grecian-square" || s.pattern === "pinwheel-parlor" || s.pattern === "dakota-gold" || s.pattern === "hovering-hawks" || s.pattern === "indian-puzzle" || s.pattern === "eccentric-star" || s.pattern === "fancy-contrary-wife" || s.pattern === "five-spot" || s.pattern === "eight-hands-around" || s.pattern === "wedding-rings" || s.pattern === "walls-of-jericho" || s.pattern === "country-roads" || s.pattern === "fools-square" || s.pattern === "dumbbell" || s.pattern === "broken-wheel";
   const isDuckAndDuckling = s.pattern === "duck-and-duckling" || s.pattern === "kansas-star";
   const isArkansasCrossroads = s.pattern === "arkansas-crossroads";
   const isAtticWindow = s.pattern === "attic-window";
@@ -292,6 +295,7 @@ export function calculateYardage(s: PlannerState): CalcResult {
   const blocksAcross = Math.max(1, Math.floor((innerW + windowSash) / (s.blockSize + windowSash)));
   const blocksDown = Math.max(1, Math.floor((innerH + windowSash) / (s.blockSize + windowSash)));
   const blockCount = blocksAcross * blocksDown;
+  let turnMap: number[][] | undefined;
   const notes: string[] = [
     `${blocksAcross} × ${blocksDown} = ${blockCount} blocks (${s.blockSize}" finished)`,
     `Cut sizes include a ${SEAM_ALLOWANCE_DESC}.`,
@@ -1055,6 +1059,102 @@ export function calculateYardage(s: PlannerState): CalcResult {
       if (intersections>0) addSquares(reqs[sash], "Sashing intersection squares", intersections, sashWidth+SEAM, s.fabricWidth);
       notes.push(`Sashing: cut ${count} Fabric ${sash} strips at ${exact(sashWidth+SEAM)} × ${exact(s.blockSize+SEAM)} (${vertical} vertical, ${horizontal} horizontal), plus ${intersections} same-fabric intersection squares at ${exact(sashWidth+SEAM)}. Join block rows with vertical strips; piece horizontal sashing rows with intersections. No outer sashing frame. Add the optional border last.`);
     } else notes.push("Join Union Square blocks edge to edge in straight set, all facing the same way; add the optional border last.");
+  } else if (s.pattern === "string-block") {
+    const d = stringBlockDimensions(s.blockSize), n = blockCount, w = d.w;
+    const section = (id: string) => {
+      const found = pattern.sections.find(sec => sec.id === id);
+      if (!found) throw new Error(`Missing String section: ${id}`);
+      return found;
+    };
+    const fabric = (id: string): FabricKey => s.assignments[id] ?? section(id).defaultFabric;
+    const f = (role: StringRole) => fabric(role);
+    const [fA, fB, fC, fD, fE, fF, fG, fH, fI] = STRING_ROLES.map(f);
+    const friendly = stringBlockRulerFriendly(s.blockSize);
+    const exact = (v: number) => { const m = rulerMark(v); return `${v.toFixed(4)}" (${m.relation} ${m.label} ruler mark)`; };
+    const plain = (v: number) => `${+v.toFixed(4)}"`;
+    /** Distances drawn on the foundation: a ruler fraction on whole-inch blocks, the decimal otherwise. */
+    const mark = (v: number) => friendly ? rulerMark(v).label : plain(v);
+    const usable = usableFabricWidth(s.fabricWidth);
+    const plural = (k: number, word: string) => `${k} ${word}${k === 1 ? "" : "s"}`;
+    const blockFabrics = [...new Set(STRING_ROLES.map(f))];
+    const lengthwise: string[] = [];
+    const spare: string[] = [];
+    for (const fab of blockFabrics) {
+      const req = reqs[fab];
+      // Corner triangles: one square cut once diagonally gives two, pooled per fabric.
+      const corners = STRING_CORNER_ROLES.filter(role => f(role) === fab);
+      if (corners.length) {
+        const triangles = corners.length * n, squares = stringCornerSquares(triangles);
+        if (triangles % 2) spare.push(fab);
+        addSquares(req, `Corner squares||cut once diagonally into ${triangles} ${corners.map(role => section(role).label.toLowerCase()).join(" and ")} triangles${triangles % 2 ? " (one spare)" : ""}`, squares, d.cornerSquare, s.fabricWidth);
+      }
+      // Strips: same cut width + same fabric pool; mixed lengths pack into shared strips.
+      for (const width of [d.wideCut, d.narrowCut]) {
+        const roles = STRING_STRIP_ROLES.filter(role => f(role) === fab && d.stripWidth(role) === width);
+        const items: { len: number; count: number; label: string }[] = [];
+        for (const role of roles) {
+          const len = d.stripLength[role], name = `${section(role).label} strips`;
+          const item = items.find(it => Math.abs(it.len - len) < 1e-6);
+          if (item) { item.count += n; item.label += ` + ${name}`; } else items.push({ len, count: n, label: name });
+        }
+        // A strip longer than the usable width is cut along the lengthwise grain instead.
+        const long = items.filter(it => it.len > usable + 1e-9), across = items.filter(it => it.len <= usable + 1e-9);
+        for (const it of long) {
+          lengthwise.push(`Fabric ${fab} ${it.label.toLowerCase()} (${plain(it.len)} long)`);
+          addRails(req, `${it.label}||cut along the lengthwise grain, parallel to the selvage`, it.count, width, it.len, s.fabricWidth);
+        }
+        if (across.length === 1) addRails(req, across[0].label, across[0].count, across[0].len, width, s.fabricWidth);
+        else if (across.length > 1) addSharedStrips(req, across, width, s.fabricWidth);
+      }
+    }
+    const stripLines = blockFabrics.map(fab => `Fabric ${fab} — ` + reqs[fab].strips.map(g => {
+      const parts = g.pieces.map(p => Math.abs(p.w - p.h) < 0.01 ? `${plural(p.count, "square")}` : p.h > usable ? `${plural(p.count, "strip")} ${plain(p.w)} wide` : `${plural(p.count, "piece")} ${plain(p.w)} long`);
+      return `${plural(g.count, "strip")} cut ${exact(g.stripWidth)} wide, sub-cut into ${parts.join(" and ")}`;
+    }).join("; "));
+    const perBlock = STRING_ROLES.map(role => STRING_CORNER_ROLES.includes(role)
+      ? `Fabric ${f(role)} — 1 ${section(role).label.toLowerCase()} triangle (half of a ${exact(d.cornerSquare)} square cut once diagonally)`
+      : `Fabric ${f(role)} — 1 strip ${exact(d.stripWidth(role))} × ${plain(d.stripLength[role])} for ${role === "wideBand" ? "the wide band" : section(role).label.toLowerCase()}`);
+    const cornerSquares = stringCornerSquares(n);
+    const stripList = [fB, fC, `${fD} (the wide band)`, fE, fF, fG, fH];
+    const cornerLine = fA === fI
+      ? `two Fabric ${fA} corner triangles (cut ${stringCornerSquares(2 * n)} squares, once diagonally)`
+      : `one Fabric ${fA} and one Fabric ${fI} corner triangle (cut ${cornerSquares} squares of each, once diagonally)`;
+    notes.push(
+      `String: a foundation-pieced string block. Seven parallel strips and two corner triangles are sewn at 45° across a square foundation, one seam at a time from the centre diagonal outward. The narrow strips finish ${exact(w)} wide (block ÷ 8) and the wide band finishes ${exact(2 * w)}. Every outer edge of this block is on the bias, so it is sewn the experienced quilter's way: on a foundation with drawn lines. The foundation keeps the edges from stretching and the lines keep every strip the same width. One section, all seams parallel; no sub-units, templates or Y-seams. The foundation can be removable paper (assumed below) or a lightweight stay-in muslin or sew-in interfacing.`,
+      `9 pieces per block: one strip each of Fabrics ${stripList.slice(0, -1).join(", ")} and ${stripList[stripList.length - 1]}, plus ${cornerLine}. For the quilt: ${7 * n} strips and ${2 * n} corner triangles for ${n} blocks.`,
+      `Cutting per block, from the bottom-left corner to the top-right corner: ${perBlock.join(". ")}. Strips are cut 3/4" wider than they finish (3/8" beyond each sewing line) and long enough to overhang the trimmed block by 1/2" at each end; after every seam the allowance is trimmed back to 1/4". Corner squares are the finished corner (${plain(d.cornerLeg)}) + 1 1/4", rounded UP to an eighth. Never cut any piece smaller.`,
+      `Strip cutting, as counted in the cutting guide (${plain(usable)} usable fabric width): ${stripLines.join(". ")}. Cut strips across the width of the fabric at the piece's cut width, then sub-cut each strip at the piece's length. Pieces of the same width and fabric share strips.`,
+      ...(lengthwise.length ? [`Long strips: ${lengthwise.join("; ")} ${lengthwise.length === 1 ? "is" : "are"} longer than the ${plain(usable)} usable width, so cut ${lengthwise.length === 1 ? "it" : "them"} along the lengthwise grain (parallel to the selvage); the yardage is counted that way.`] : []),
+      `Corner triangles: cut each ${exact(d.cornerSquare)} corner square once diagonally into two identical triangles. The two short sides are on the straight grain and become the block's corner edges, which helps keep the corners square; the long side is sewn to the last strip.${spare.length ? ` With ${n} blocks there is one spare Fabric ${spare.join(" and one spare Fabric ")} triangle.` : ""}`,
+      `Materials — foundation: ${n} foundation squares at ${exact(d.foundation)} (finished block + 1"), in foundation paper, or lightweight muslin or sew-in interfacing if you prefer a foundation that stays in.${d.foundation > 8.5 ? ` Blocks over 7 1/2" need foundation paper on a roll, taped sheets, or the tiled full-size foundation printout.` : ""} Use the "Download full-size foundation" button below these steps to print the foundation at actual size with every line, fabric letter and sewing order marked.`,
+      ...(friendly ? [] : [`Ruler tip: a ${s.blockSize}" block gives ${plain(w)} strips, which fall between eighth-inch ruler lines. Print the full-size foundation, or pick a whole-inch block size such as 8", 10" or 12" to draw every line with your ruler.`]),
+      `Foundation step 1 — cut each foundation square at ${exact(d.foundation)}. On it, draw the finished square (${plain(s.blockSize)}) centred, and the trim line 1/4" outside it at ${exact(d.blockTrim)}.`,
+      `Foundation step 2 — draw the centre diagonal of the finished square from the top-left corner to the bottom-right corner. This is sewing line 0.`,
+      `Foundation step 3 — draw the parallel sewing lines: four on the top-right side of the diagonal, at ${mark(w)}, ${mark(2 * w)}, ${mark(3 * w)} and ${mark(4 * w)} from it, and three on the bottom-left side, at ${mark(2 * w)}, ${mark(3 * w)} and ${mark(4 * w)} (the first space on that side is the wide band, so there is no line at ${mark(w)}). Lay the ruler's ${mark(w)} line on the previous line to draw each new one, and extend every line to the trim line. Check: each line crosses the finished edges about ${rulerMark(d.edgeStep).label} (${plain(d.edgeStep)}) further from the top-left or bottom-right corner than the one before, and the last line on each side cuts off a corner triangle with ${plain(d.cornerLeg)} legs.`,
+      `Foundation step 4 — label each zone with its fabric letter, from the bottom-left corner to the top-right corner: ${STRING_ROLES.map(f).join(", ")}. The drawn side is the side you sew on; the fabric goes on the blank side.`,
+      `Piecing step 1 — place the Fabric ${fD} wide strip right side up on the blank side, covering the wide-band zone and overlapping line 0 by at least 3/8". Hold the foundation to a light to check, then pin or glue-baste.`,
+      `Piecing step 2 — lay the Fabric ${fE} strip on it, right sides together, raw edges matched along line 0. Turn the foundation over and sew on line 0 from the drawn side with a short stitch (1.5 mm, 18–20 per inch), starting and stopping 1/4" beyond the trim line.`,
+      `Piecing step 3 — fold the paper back on the next line and trim the seam allowance to 1/4" (an Add-a-Quarter ruler is ideal). Unfold and press Fabric ${fE} open with a dry iron; steam curls paper.`,
+      `Piecing step 4 — repeat outward on the top-right side, trimming and pressing after every seam: Fabric ${fF} on the ${mark(w)} line, Fabric ${fG} on the ${mark(2 * w)} line, Fabric ${fH} on the ${mark(3 * w)} line, then the Fabric ${fI} corner triangle on the ${mark(4 * w)} line with its long edge along the line and its right angle pointing into the corner.`,
+      `Piecing step 5 — repeat on the bottom-left side: Fabric ${fC} on the ${mark(2 * w)} line beyond the wide band, Fabric ${fB} on the ${mark(3 * w)} line, then the Fabric ${fA} corner triangle on the ${mark(4 * w)} line.`,
+      `Piecing step 6 — press, then trim on the trim line. Check each block at ${exact(d.blockTrim)} square UNFINISHED (${s.blockSize}" finished). Make one test block before chain-piecing all ${n}.`,
+      `Piecing step 7 — stay-stitch a scant 1/8" from the edge all around. Leave the paper in until the rows are joined; it keeps the bias edges from stretching.`,
+      `Sewing order on the foundation: 1 = Fabric ${fD} and Fabric ${fE} on line 0; 2–5 = Fabrics ${fF}, ${fG}, ${fH} and the Fabric ${fI} corner up the top-right side; 6–8 = Fabrics ${fC}, ${fB} and the Fabric ${fA} corner down the bottom-left side.`,
+      `Mirror check: the block you see from the fabric side is the mirror image of the drawn side. For String a mirror image is the same block turned a quarter turn, so nothing needs reversing; turn the finished block until Fabric ${fI} sits where the layout calls for it.`,
+      `Pressing: press each piece open toward the piece just added (outward), as in standard foundation piecing. Press block-to-block and row seams open: several diagonal seams converge at the block corners, and open seams keep the diamond points flat.`,
+      `Matching points: strip seams meet each block edge at multiples of ${plain(d.edgeStep)} (about ${rulerMark(d.edgeStep).label}) measured from the block corners. Wherever two neighbouring blocks are mirror images, which happens in every turned layout, these seams meet exactly; pin at each one so the rings and chevrons stay continuous. In the straight set the stripes step at the block edges by design, so only the block corners need matching.`,
+      `Paper removal: after the rows are joined, tear the paper away from the corners toward the centre diagonal, holding each seam with a thumbnail as you go.`,
+    );
+    if (sashWidth > 0) {
+      const sash = fabric("sashing"), vertical = (blocksAcross-1)*blocksDown, horizontal = (blocksDown-1)*blocksAcross;
+      const count = vertical+horizontal, intersections = (blocksAcross-1)*(blocksDown-1);
+      if (count>0) addRails(reqs[sash], "Sashing strips between blocks", count, s.blockSize+SEAM, sashWidth+SEAM, s.fabricWidth);
+      if (intersections>0) addSquares(reqs[sash], "Sashing intersection squares", intersections, sashWidth+SEAM, s.fabricWidth);
+      notes.push(`Quilt top with sashing: cut ${count} Fabric ${sash} strips at ${exact(sashWidth+SEAM)} × ${exact(s.blockSize+SEAM)} (${vertical} vertical, ${horizontal} horizontal), plus ${intersections} same-fabric intersection squares at ${exact(sashWidth+SEAM)}. Join block rows with vertical strips, piece full-width horizontal sashing rows with intersections, then add the optional border last. No outer sashing frame. Sashing separates the rings and chevrons of the turned layouts, so each block reads on its own.`);
+    } else notes.push(`Quilt top, edge to edge: lay the blocks out as the layout map shows, join them in rows, then join the rows, pressing these seams open, and add the optional border last.`);
+    const layout = pattern.layouts?.includes(s.blockLayout) ? s.blockLayout : "straight";
+    if (layout === "straight") notes.push(`Block setting — Straight set: piece every block the same way and set them all facing the same way, with the Fabric ${fI} corner top-right. The stripes run diagonally across the quilt and step at the block edges by design.`);
+    turnMap = layoutTurnMap("string-block", layout, blocksAcross, blocksDown);
   } else if (s.pattern === "georgia") {
     const d = georgiaDimensions(s.blockSize), c = GEORGIA_COUNTS, n = blockCount;
     const fabric = (id: string): FabricKey => {
@@ -6490,11 +6590,17 @@ export function calculateYardage(s: PlannerState): CalcResult {
   // they only change how the finished blocks are turned when the top is
   // assembled — so this is purely an assembly instruction.
   if (pattern.layouts?.includes(s.blockLayout)) {
-    const layoutNote = layoutAssemblyNote(s.blockLayout);
+    const corner = s.pattern === "string-block" ? s.assignments["highCorner"] ?? "I" : undefined;
+    const layoutNote = layoutAssemblyNote(s.blockLayout, corner);
     if (layoutNote) notes.push(layoutNote);
   }
+  if (turnMap) {
+    const corner = s.assignments["highCorner"] ?? "I";
+    notes.push(`Layout map (each arrow points to that block's Fabric ${corner} corner; degrees are clockwise turns from the block as drawn) — ` +
+      turnMap.map((row, r) => `Row ${r + 1}: ${row.map(deg => `${TURN_CORNER[deg].arrow} ${deg}°`).join(", ")}`).join("; ") + ".");
+  }
 
-  return { fabrics: out, notes, basics: showBasics ? basics : undefined, materials };
+  return { fabrics: out, notes, basics: showBasics ? basics : undefined, materials, turnMap };
 }
 
 const BATTING_PRESETS: { label: string; w: number; h: number }[] = [

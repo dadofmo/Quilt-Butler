@@ -69,8 +69,8 @@ describe("Kisses and Rings reference and construction", () => {
     expect(p.hasMath).toBe(true);
     expect(PATTERNS.filter(x => x.id === "kisses-and-rings")).toHaveLength(1);
     expect(PATTERNS[0].id).toBe("nine-patch");
-    expect(PATTERNS[3].id).toBe("kisses-and-rings");
-    expect(PATTERNS).toHaveLength(98);
+    expect(PATTERNS[4].id).toBe("kisses-and-rings");
+    expect(PATTERNS).toHaveLength(99);
   });
 
   it("keeps every block straight, even with a stale saved rotation, with identical yardage", () => {

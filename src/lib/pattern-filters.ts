@@ -38,6 +38,7 @@ export const TECHNIQUE_OPTIONS: { value: TechniqueTag; label: string }[] = [
   { value: "sis", label: "Square-in-a-square" },
   { value: "onpoint", label: "Other on-point / diagonal seams" },
   { value: "strips", label: "Strip piecing" },
+  { value: "foundation", label: "Foundation piecing" },
 ];
 export const FEATURE_OPTIONS: { value: FeatureTag; label: string }[] = [
   { value: "precut", label: "Precut friendly" },
@@ -92,6 +93,7 @@ const TECHNIQUE_SEARCH: Record<TechniqueTag, string> = {
   sis: "SIS square in a square square-in-a-square",
   onpoint: "on point diagonal seams setting triangles",
   strips: "strip piecing strip-pieced strips",
+  foundation: "foundation piecing foundation-pieced paper piecing FPP string",
 };
 
 /** AND across groups, OR within groups; selected features must all hold. */

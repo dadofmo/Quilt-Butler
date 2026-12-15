@@ -10,6 +10,8 @@ import { Printer } from "lucide-react";
 import { ArtSquareTemplateDownload } from "@/components/ArtSquareTemplateDownload";
 import { AlbumFivePatchTemplateDownload } from "@/components/AlbumFivePatchTemplateDownload";
 import { VBlockTemplateDownload } from "@/components/VBlockTemplateDownload";
+import { StringFoundationDownload } from "@/components/StringFoundationDownload";
+import { BlockTurnMap } from "@/components/BlockTurnMap";
 
 export default function ResultsStep() {
   return (
@@ -265,6 +267,8 @@ function ResultsStepInner() {
                 <ul className="text-muted-foreground mt-2 list-disc space-y-1 pl-5 text-sm">
                   {result.notes.map((n, i) => <li key={i}>{n}</li>)}
                 </ul>
+                {planner.pattern === "string-block" && <StringFoundationDownload blockSize={planner.blockSize} assignments={planner.assignments} />}
+                {result.turnMap && <BlockTurnMap turns={result.turnMap} cornerFabric={planner.assignments["highCorner"] ?? "I"} />}
                 {planner.pattern === "fifty-four-forty-or-fight" && <VBlockTemplateDownload blockSize={planner.blockSize} />}
                 {planner.pattern === "art-square" && <ArtSquareTemplateDownload blockSize={planner.blockSize} />}
                 {planner.pattern === "album-five-patch" && <AlbumFivePatchTemplateDownload blockSize={planner.blockSize} />}
@@ -834,7 +838,7 @@ function CuttingDiagram({ req, fabricWidth, pattern, photo }: { req: FabricRequi
   const totalSquares = subCutPieces.reduce((sum, p) => sum + p.count, 0);
   const firstSubCut = subCutPieces[0];
   // Mixed squares + rectangles (e.g. Broken Wheel diamonds and bars) read as "pieces".
-  const cutPrecision = pattern === "georgia" || pattern === "rattan-diamonds" || pattern === "kisses-and-rings" || pattern === "pinwheel-garden" || pattern === "stepping-cubes" || pattern === "diamond-weave" || pattern === "twinkle-lattice" || pattern === "wyoming-valley" || pattern === "practical-orchard" || pattern === "sawtooth" || pattern === "double-nine-patch" || pattern === "dakota-gold" || pattern === "pinwheel-parlor" ? 4 : 2;
+  const cutPrecision = pattern === "string-block" || pattern === "georgia" || pattern === "rattan-diamonds" || pattern === "kisses-and-rings" || pattern === "pinwheel-garden" || pattern === "stepping-cubes" || pattern === "diamond-weave" || pattern === "twinkle-lattice" || pattern === "wyoming-valley" || pattern === "practical-orchard" || pattern === "sawtooth" || pattern === "double-nine-patch" || pattern === "dakota-gold" || pattern === "pinwheel-parlor" ? 4 : 2;
   const shape = describePieceSet(subCutPieces, cutPrecision);
   const cut = (value: number) => value.toFixed(cutPrecision);
   const pieceNoun = shape.noun;

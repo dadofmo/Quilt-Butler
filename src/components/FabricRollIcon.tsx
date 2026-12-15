@@ -10,6 +10,7 @@ export const PATTERN_DIFFICULTY: Record<PatternId, 1 | 2 | 3 | 4 | 5> = {
   "flying-dutchman": 2,
   "grecian-square": 1,
   "practical-orchard": 1,
+  "string-block": 3,
   "georgia": 3,
   "rattan-diamonds": 4,
   "kisses-and-rings": 3,

@@ -17,11 +17,18 @@ export type BlockLayout =
   | "straight"
   | "alternating"
   | "barn-raising"
-  | "herringbone";
+  | "herringbone"
+  | "diamonds"
+  | "diamonds-reversed"
+  | "chevron-rows"
+  | "chevron-columns"
+  | "crossroads"
+  | "concentric-diamonds";
 
 
 
 export type PatternId =
+  | "string-block"
   | "georgia"
   | "rattan-diamonds"
   | "kisses-and-rings"
