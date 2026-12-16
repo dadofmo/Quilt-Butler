@@ -81,3 +81,6 @@ Subdirectories may have their own `AGENTS.md`; read it before changing files the
 
 ## Full-quilt preview joins
 - In `QuiltLayoutPreview`, blocks set without sashing snap to whole pixels and overlap neighbours by a quarter pixel; sashed blocks keep exact size. Why: fractional block edges otherwise show a faint grid line between flush blocks.
+
+## Math audit script
+- Keep the pass/fail report as the last statement of `scripts/audit-yardage.ts`; add new sections above it. Why: checks placed after the report are never counted.

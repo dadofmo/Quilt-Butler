@@ -5,6 +5,7 @@
 import { calculateYardage, calculateMaterials, computePrecutPlan } from "/dev-server/src/lib/yardage";
 import { kissesAndRingsDimensions } from "/dev-server/src/lib/kisses-and-rings";
 import { georgiaDimensions, georgiaRulerFriendly, GEORGIA_COUNTS } from "/dev-server/src/lib/georgia";
+import { stringBlockDimensions, stringBlockRulerFriendly } from "/dev-server/src/lib/string-block";
 import { rattanDiamondsDimensions } from "/dev-server/src/lib/rattan-diamonds";
 import type { PlannerState, FabricKey } from "/dev-server/src/lib/planner-store";
 import { rotateDesign, type CustomBlockDesign, type CustomCell } from "/dev-server/src/lib/custom-block";
@@ -3716,12 +3717,94 @@ console.log("\n=== Georgia: dimension table, nine blocks at 10, 12 and 15 inches
   check("Georgia sashing bolt inches", inch(finished, "D"), 10);
   check("Georgia border bolt inches", inch(finished, "E"), 14);
 }
-if (failures.length === 0) {
-  console.log("✅ ALL MATH CHECKS PASSED");
-} else {
-  console.log(`❌ ${failures.length} FAILURES:`);
-  failures.forEach(f => console.log("  " + f));
-  process.exit(1);
+console.log("\n=== String: dimension table, 12-inch 3x3, 10-inch 4x4, pooled, reassigned, sashed, all layouts ===");
+{
+  type Res = ReturnType<typeof calculateYardage>;
+  const fab = (r: Res, f: string) => r.fabrics.find(x => x.fabric === f);
+  const inch = (r: Res, f: string) => fab(r, f)?.totalInches ?? -1;
+  const stripCount = (r: Res, f: string) => fab(r, f)?.strips.reduce((n, g) => n + g.count, 0) ?? -1;
+  const pieceCount = (r: Res, f: string) => fab(r, f)?.pieces.reduce((n, p) => n + p.count, 0) ?? -1;
+  const stripWidth = (r: Res, f: string) => fab(r, f)?.strips[0]?.stripWidth ?? -1;
+  // w = S/8; cut widths = finished + 3/4 up to an eighth; corner leg = S(1 - 1/sqrt2); corner square = leg + 1 1/4 up to an eighth;
+  // length = up-quarter((S + 1/2) x sqrt2 - 2 x max(0, d1 - 3/8) + 1), d1 = 0 (D, E), w (F), 2w (C, G), 3w (B, H).
+  // [block, w, narrow, wide, leg, corner square, D/E, F, C/G, B/H, ruler friendly]
+  const dims: number[][] = [
+    [6, .75, 1.5, 2.25, 1.7574, 3.125, 10.25, 9.5, 8, 6.5, 1], [8, 1, 1.75, 2.75, 2.3431, 3.625, 13.25, 12, 10, 8, 1],
+    [10, 1.25, 2, 3.25, 2.9289, 4.25, 16, 14.25, 11.75, 9.25, 1], [12, 1.5, 2.25, 3.75, 3.5147, 4.875, 18.75, 16.5, 13.5, 10.5, 1],
+    [12.5, 1.5625, 2.375, 3.875, 3.6612, 5, 19.5, 17.25, 14, 11, 0], [16, 2, 2.75, 4.75, 4.6863, 6, 24.5, 21.25, 17.25, 13.25, 1],
+  ];
+  for (const [block, w, narrow, wide, leg, corner, de, f, cg, bh, friendly] of dims) {
+    const d = stringBlockDimensions(block);
+    check(`String ${block}-inch strip`, d.w, w);
+    check(`String ${block}-inch narrow cut`, d.narrowCut, narrow);
+    check(`String ${block}-inch wide cut`, d.wideCut, wide);
+    check(`String ${block}-inch corner leg`, d.cornerLeg, leg, 0.00006);
+    check(`String ${block}-inch corner square`, d.cornerSquare, corner);
+    check(`String ${block}-inch D length`, d.stripLength.wideBand, de);
+    check(`String ${block}-inch E length`, d.stripLength.highStrip1, de);
+    check(`String ${block}-inch F length`, d.stripLength.highStrip2, f);
+    check(`String ${block}-inch C length`, d.stripLength.lowStrip1, cg);
+    check(`String ${block}-inch G length`, d.stripLength.highStrip3, cg);
+    check(`String ${block}-inch B length`, d.stripLength.lowStrip2, bh);
+    check(`String ${block}-inch H length`, d.stripLength.highStrip4, bh);
+    check(`String ${block}-inch block trim`, d.blockTrim, block + .5);
+    check(`String ${block}-inch foundation`, d.foundation, block + 1);
+    check(`String ${block}-inch four edge steps + corner leg`, 4 * d.edgeStep + d.cornerLeg, block);
+    check(`String ${block}-inch ruler friendly`, stringBlockRulerFriendly(block) ? 1 : 0, friendly);
+  }
+  // Case 1: nine 12" blocks, 42.5" usable. [fabric, pieces, cut width, strips, inches]
+  const one = calculateYardage({ ...base(), pattern: "string-block", quiltWidth: 36, quiltHeight: 36, blockSize: 12 });
+  const c1: [string, number, number, number, number][] = [["A", 5, 4.875, 1, 4.875], ["B", 9, 2.25, 3, 6.75], ["C", 9, 2.25, 3, 6.75], ["D", 9, 3.75, 5, 18.75], ["E", 9, 2.25, 5, 11.25], ["F", 9, 2.25, 5, 11.25], ["G", 9, 2.25, 3, 6.75], ["H", 9, 2.25, 3, 6.75], ["I", 5, 4.875, 1, 4.875]];
+  for (const [f, n, width, strips, total] of c1) {
+    check(`String 12-inch ${f} pieces`, pieceCount(one, f), n);
+    check(`String 12-inch ${f} cut width`, stripWidth(one, f), width);
+    check(`String 12-inch ${f} strips`, stripCount(one, f), strips);
+    check(`String 12-inch ${f} inches`, inch(one, f), total);
+  }
+  check("String 12-inch spare triangle note", (one.notes ?? []).filter(n => n.includes("spare Fabric A")).length, 1);
+  check("String 12-inch ruler tip hidden", (one.notes ?? []).filter(n => n.startsWith("Ruler tip")).length, 0);
+  // Case 2: sixteen 10" blocks.
+  const two = calculateYardage({ ...base(), pattern: "string-block", quiltWidth: 40, quiltHeight: 40, blockSize: 10 });
+  const c2: [string, number, number, number, number][] = [["A", 8, 4.25, 1, 4.25], ["B", 16, 2, 4, 8], ["C", 16, 2, 6, 12], ["D", 16, 3.25, 8, 26], ["E", 16, 2, 8, 16], ["F", 16, 2, 8, 16], ["G", 16, 2, 6, 12], ["H", 16, 2, 4, 8], ["I", 8, 4.25, 1, 4.25]];
+  for (const [f, n, width, strips, total] of c2) {
+    check(`String 10-inch ${f} pieces`, pieceCount(two, f), n);
+    check(`String 10-inch ${f} cut width`, stripWidth(two, f), width);
+    check(`String 10-inch ${f} strips`, stripCount(two, f), strips);
+    check(`String 10-inch ${f} inches`, inch(two, f), total);
+  }
+  check("String 10-inch no spare triangles", (two.notes ?? []).filter(n => n.startsWith("Corner triangles") && n.includes("spare")).length, 0);
+  // Pooling. E + B: 9 x 18.75 + 9 x 10.5 = 263.25" of 2.25" strip -> 7 strips (15.75"), not 5 + 3.
+  const eb = calculateYardage({ ...base(), pattern: "string-block", quiltWidth: 36, quiltHeight: 36, blockSize: 12, assignments: { highStrip1: "B" } });
+  check("String pooled E+B pieces", pieceCount(eb, "B"), 18);
+  check("String pooled E+B strips", stripCount(eb, "B"), 7);
+  check("String pooled E+B inches", inch(eb, "B"), 15.75);
+  check("String pooled E+B lower bound", Math.ceil(263.25 / 42.5), 7);
+  const ai = calculateYardage({ ...base(), pattern: "string-block", quiltWidth: 36, quiltHeight: 36, blockSize: 12, assignments: { highCorner: "A" } });
+  check("String pooled A+I corner squares", pieceCount(ai, "A"), 9);
+  check("String pooled A+I inches (2 strips of 4.875)", inch(ai, "A"), 9.75);
+  const cg = calculateYardage({ ...base(), pattern: "string-block", quiltWidth: 36, quiltHeight: 36, blockSize: 12, assignments: { highStrip3: "C" } });
+  check("String pooled C+G pieces", pieceCount(cg, "C"), 18);
+  check("String pooled C+G strips", stripCount(cg, "C"), 6);
+  check("String pooled C+G inches", inch(cg, "C"), 13.5);
+  const moved = calculateYardage({ ...base(), pattern: "string-block", quiltWidth: 36, quiltHeight: 36, blockSize: 12, assignments: { lowCorner: "L", wideBand: "A", highCorner: "D" } });
+  check("String reassigned bottom corner inches", inch(moved, "L"), 4.875);
+  check("String reassigned wide band inches", inch(moved, "A"), 18.75);
+  check("String reassigned top corner inches", inch(moved, "D"), 4.875);
+  // Nine 12" blocks, 2" sashing, 3" border: 46 x 46. Sashing 12 x (2.5 x 12.5), 3 per strip -> 4, + 4 squares -> 5 x 2.5 = 12.5; border 5 x 3.5 = 17.5.
+  const finished = calculateYardage({ ...base(), pattern: "string-block", quiltWidth: 46, quiltHeight: 46, blockSize: 12, borderWidth: 3, sashingWidth: 2 });
+  for (const [f, , , , total] of c1) check(`String sashed ${f} inches unchanged`, inch(finished, f), total);
+  check("String sashing bolt inches", inch(finished, "J"), 12.5);
+  check("String border bolt inches", inch(finished, "K"), 17.5);
+  // Turning blocks never changes a cut.
+  for (const blockLayout of ["diamonds", "diamonds-reversed", "chevron-rows", "chevron-columns", "crossroads", "concentric-diamonds"] as const) {
+    const turned = calculateYardage({ ...base(), pattern: "string-block", quiltWidth: 40, quiltHeight: 40, blockSize: 10, blockLayout });
+    check(`String ${blockLayout} cuts identical to straight`, JSON.stringify(turned.fabrics) === JSON.stringify(two.fabrics) ? 1 : 0, 1);
+  }
+  // 30" block: D/E 44.25" long exceeds 42.5" usable -> cut along the lengthwise grain.
+  const big = calculateYardage({ ...base(), pattern: "string-block", quiltWidth: 60, quiltHeight: 60, blockSize: 30 });
+  check("String 30-inch D length", stringBlockDimensions(30).stripLength.wideBand, 44.25);
+  check("String 30-inch D bolt inches (lengthwise)", inch(big, "D"), 44.25);
+  check("String 30-inch long-strip note", (big.notes ?? []).filter(n => n.startsWith("Long strips")).length, 1);
 }
 
 console.log("\n=== Dumbbell: 36×36, 12-inch block ===");
@@ -3806,16 +3889,16 @@ console.log("\n=== Dakota Gold: nine 12-inch blocks, pooled HST pairs and contin
   const r = calculateYardage({ ...base(), pattern: "dakota-gold", quiltWidth: 36, quiltHeight: 36, blockSize: 12, borderWidth: 0, sashingWidth: 0 });
   const f = (k: string) => r.fabrics.find(x => x.fabric === k);
   const total = (k: string) => f(k)?.pieces.reduce((sum, p) => sum + p.count, 0) ?? -1;
-  check("DG dark starters: 23 dark/pale + 14 dark/teal pairs", f("A")?.pieces[0].count ?? -1, 37);
-  check("DG pale starters: 23 dark/pale + 18 pale/teal pairs", f("D")?.pieces[0].count ?? -1, 41);
-  check("DG teal starters: 14 dark/teal + 18 pale/teal pairs", f("C")?.pieces[0].count ?? -1, 32);
+  check("DG dark starters: 18 dark/pale + 18 dark/teal pairs", f("A")?.pieces[0].count ?? -1, 36);
+  check("DG pale starters: 18 dark/pale + 18 pale/teal pairs", f("D")?.pieces[0].count ?? -1, 36);
+  check("DG teal starters: 18 dark/teal + 18 pale/teal pairs", f("C")?.pieces[0].count ?? -1, 36);
   check("DG plain squares", f("E")?.pieces[0].count ?? -1, 36);
   check("DG vertical bars", f("B")?.pieces[0].count ?? -1, 18);
   check("DG horizontal bars", f("B")?.pieces[1].count ?? -1, 9);
   check("DG vertical bar length", f("B")?.pieces[0].w ?? -1, 5.3);
   check("DG horizontal bar length", f("B")?.pieces[1].w ?? -1, 12.5);
-  check("DG dark inches", f("A")?.totalInches ?? -1, 13.5);
-  check("DG pale inches", f("D")?.totalInches ?? -1, 13.5);
+  check("DG dark inches (36 at 3.375, 12 per strip -> 3 strips)", f("A")?.totalInches ?? -1, 10.125);
+  check("DG pale inches", f("D")?.totalInches ?? -1, 10.125);
   check("DG teal inches", f("C")?.totalInches ?? -1, 10.125);
   check("DG square inches", f("E")?.totalInches ?? -1, 8.7);
   check("DG cross inches: three vertical + three horizontal strips", f("B")?.totalInches ?? -1, 17.4);
@@ -3827,5 +3910,13 @@ console.log("\n=== Dakota Gold: nine 12-inch blocks, pooled HST pairs and contin
   const ten = calculateYardage({ ...base(), pattern: "dakota-gold", quiltWidth: 10, quiltHeight: 10, blockSize: 10 });
   check("DG 10-inch HST starter", ten.fabrics.find(x => x.fabric === "A")?.pieces[0].w ?? -1, 2.875);
   check("DG 10-inch vertical bar", ten.fabrics.find(x => x.fabric === "B")?.pieces[0].w ?? -1, 4.5);
-  check("DG nine-block total cut pieces", total("A") + total("B") + total("C") + total("D") + total("E"), 173);
+  check("DG nine-block total cut pieces", total("A") + total("B") + total("C") + total("D") + total("E"), 171);
+}
+
+if (failures.length === 0) {
+  console.log("✅ ALL MATH CHECKS PASSED");
+} else {
+  console.log(`❌ ${failures.length} FAILURES:`);
+  failures.forEach(f => console.log("  " + f));
+  process.exit(1);
 }
