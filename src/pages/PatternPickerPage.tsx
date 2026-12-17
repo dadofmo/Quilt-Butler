@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { Helmet } from "react-helmet-async";
 import { StepShell } from "@/components/StepShell";
@@ -61,9 +61,25 @@ function PatternPickerInner() {
   // Filter state lives in the URL so a filtered view is shareable and survives
   // navigating back from Step 2.
   const [searchParams, setSearchParams] = useSearchParams();
-  const filters = useMemo(() => decodeFilters(searchParams), [searchParams]);
-  const setFilters = (next: FilterState) =>
-    setSearchParams(encodeFilters(next), { replace: true });
+  // The typed text is held here and copied to the address afterwards. Reading
+  // the search box straight back from the address lags a keystroke behind, which
+  // dropped letters and spaces when typing quickly.
+  const [filters, setLocalFilters] = useState<FilterState>(() => decodeFilters(searchParams));
+  const written = useRef<Set<string>>(new Set([encodeFilters(decodeFilters(searchParams)).toString()]));
+  const setFilters = (next: FilterState) => {
+    setLocalFilters(next);
+    const encoded = encodeFilters(next);
+    written.current.add(encoded.toString());
+    setSearchParams(encoded, { replace: true });
+  };
+  // Only an address change we did not make ourselves (back button, pasted
+  // link) replaces what is on screen.
+  useEffect(() => {
+    const current = encodeFilters(decodeFilters(searchParams)).toString();
+    if (written.current.has(current)) return;
+    written.current = new Set([current]);
+    setLocalFilters(decodeFilters(searchParams));
+  }, [searchParams]);
   const visible = useMemo(() => filterPatterns(PATTERNS, filters), [filters]);
 
 

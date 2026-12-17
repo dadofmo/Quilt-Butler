@@ -129,7 +129,9 @@ const PARAM_KEYS = { query: "q", skills: "level", fabrics: "fabrics", techniques
 
 export function encodeFilters(state: FilterState): URLSearchParams {
   const params = new URLSearchParams();
-  if (state.query.trim()) params.set(PARAM_KEYS.query, state.query.trim());
+  // Keep a trailing space: the search box reads its text back from the address,
+  // so trimming here would swallow the space typed between two words.
+  if (state.query.trim()) params.set(PARAM_KEYS.query, state.query.replace(/^\s+/, ""));
   for (const group of ["skills", "fabrics", "techniques", "features", "families"] as const) {
     if (state[group]?.length) params.set(PARAM_KEYS[group], state[group].join(","));
   }

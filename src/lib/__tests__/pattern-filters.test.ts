@@ -199,6 +199,17 @@ describe("url encoding", () => {
     expect(encodeFilters(EMPTY_FILTERS).toString()).toBe("");
   });
 
+  it("keeps the space typed after a word so a two-word search can be entered", () => {
+    const typed = { ...EMPTY_FILTERS, query: "log " };
+    expect(decodeFilters(encodeFilters(typed)).query).toBe("log ");
+    const full = { ...EMPTY_FILTERS, query: "nine patch" };
+    expect(decodeFilters(encodeFilters(full)).query).toBe("nine patch");
+    expect(filterPatterns(PATTERNS, typed).map((p) => p.id)).toEqual(
+      filterPatterns(PATTERNS, { ...EMPTY_FILTERS, query: "log" }).map((p) => p.id),
+    );
+    expect(encodeFilters({ ...EMPTY_FILTERS, query: "   " }).toString()).toBe("");
+  });
+
   it("drops unknown values", () => {
     const params = new URLSearchParams("level=beginner,wizard&tech=nope&fabrics=3");
     expect(decodeFilters(params)).toEqual({
