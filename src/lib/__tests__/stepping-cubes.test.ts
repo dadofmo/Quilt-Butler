@@ -39,9 +39,9 @@ describe("Stepping Cubes reference and construction", () => {
     expect(PATTERN_META["stepping-cubes"]).toEqual({ skill: "intermediate", fabricCount: 4, techniques: ["squares", "hst"] });
     expect(p.layouts).toEqual(["straight", "alternating"]);
     expect(PATTERNS[0].id).toBe("nine-patch");
-    expect(PATTERNS[6].id).toBe("stepping-cubes");
-    expect(PATTERNS[7].id).toBe("diamond-weave");
-    expect(PATTERNS).toHaveLength(99);
+    expect(PATTERNS[7].id).toBe("stepping-cubes");
+    expect(PATTERNS[8].id).toBe("diamond-weave");
+    expect(PATTERNS).toHaveLength(100);
   });
 
   it("matches the reference image cell by cell (top, right, bottom, left edge samples)", () => {

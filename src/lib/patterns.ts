@@ -82,6 +82,18 @@ const borderSection: PatternSection = {
 
 const BASE_PATTERNS: PatternDefBase[] = [
   {
+    id: "farmers-daughter", name: "Farmer's Daughter", hasMath: true,
+    layouts: ["straight"],
+    intro: "A traditional five-patch star: four star points made from one rectangle with flip corners, a strip-pieced nine-patch centre and four corner squares, sewn in three straight-seam rows with no templates or Y-seams. Nearly every piece is cut from one strip width. Set edge to edge, the corner squares join into larger squares and neighbouring star points join into long hexagons that link the blocks into a lattice. Symmetric every way, so it is straight set only. Three adjustable block fabrics; optional sashing and border.",
+    sections: [
+      { id: "background", label: "Background", defaultFabric: "D", hint: "The centre square, the four squares beside the cross and the two small triangles on the inner corners of each star point." },
+      { id: "points", label: "Star points", defaultFabric: "E", hint: "The four side bars in the middle of each block edge: wide on the outside, narrowing toward the centre." },
+      { id: "accent", label: "Corners & cross", defaultFabric: "B", hint: "The four outer corner squares and the four squares that make a cross around the centre." },
+      { id: "sashing", label: "Sashing between blocks", defaultFabric: "A", hint: "Optional; set to zero for edge-to-edge blocks." },
+      { ...borderSection, defaultFabric: "C" },
+    ],
+  },
+  {
     id: "string-block", name: "String", hasMath: true,
     layouts: ["straight", "diamonds", "diamonds-reversed", "chevron-rows", "chevron-columns", "crossroads", "concentric-diamonds"],
     intro: "A modern string block: seven parallel strips and two corner triangles sewn on the diagonal, with one wide band down the centre. Foundation pieced for exact strip widths and stable bias edges, then turned to make diamonds, chevrons, crossroads or one big barn-raising diamond. Nine adjustable fabrics (give several the same fabric for a colour wash); optional sashing and border.",
@@ -2561,6 +2573,7 @@ const BASE_PATTERNS: PatternDefBase[] = [
  * equal the distinct default fabrics across both blocks, excluding sashing/cornerstone/border.
  */
 export const PATTERN_META: Record<string, PatternMeta> = {
+  "farmers-daughter": { skill: "confident", fabricCount: 3, techniques: ["squares", "flip", "strips"] },
   "string-block": { skill: "intermediate", fabricCount: 9, techniques: ["strips", "foundation"] },
   "georgia": { skill: "beginner", fabricCount: 3, techniques: ["squares", "hst"] },
   "rattan-diamonds": { skill: "intermediate", fabricCount: 4, techniques: ["squares", "hst", "qst"] },
@@ -2673,6 +2686,7 @@ export const PATTERN_META: Record<string, PatternMeta> = {
  */
 export const PATTERN_FAMILIES: Record<string, BlockFamily[]> = {
   "nine-patch": ["ninepatch"],
+  "farmers-daughter": ["star", "ninepatch"],
   "string-block": ["geometric"],
   "georgia": ["geometric"],
   "rattan-diamonds": ["diamond"],

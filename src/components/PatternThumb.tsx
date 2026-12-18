@@ -15,6 +15,7 @@ import { PinwheelGardenBlock } from "./PinwheelGardenBlock";
 import { KissesAndRingsBlock } from "./KissesAndRingsBlock";
 import { RattanDiamondsBlock } from "./RattanDiamondsBlock";
 import { GeorgiaBlock } from "./GeorgiaBlock";
+import { FarmersDaughterBlock } from "./FarmersDaughterBlock";
 import { StringBlock } from "./StringBlock";
 import { FlyingDutchmanBlock } from "./FlyingDutchmanBlock";
 import { PinwheelParlorBlock } from "./PinwheelParlorBlock";
@@ -67,6 +68,7 @@ const PATTERN_ALT: Record<PatternId, string> = {
   "union-square": "Union Square: four corner four-patches and four hourglass side units surrounding a whole centre square in four fabrics",
   "flying-dutchman": "Flying Dutchman: a four-by-four block with four background squares, eight outward-flying wing triangles and a four-triangle spinning centre star in three fabrics",
   "string-block": "String: a square block of parallel diagonal strips running from top-left to bottom-right, with one wide band below the centre diagonal, two narrow strips below it, four narrow strips above it and a triangle in the bottom-left and top-right corners",
+  "farmers-daughter": "Farmer's Daughter: a five-by-five block with gold corner squares, a coral star point in the middle of each side with pale triangles on its inner corners, and a pale and gold nine-patch in the centre",
   "georgia": "Georgia: a five-by-five block with a centre square ringed by four background squares, four triangle squares pointing in at the centre, a strong square in the middle of each side and a chevron framing each background corner, in three fabrics",
   "rattan-diamonds": "Rattan Diamonds: a large on-point centre diamond circled by four small diamonds spinning like a pinwheel, woven through with a band and framed by a large triangle in each corner, in four fabrics",
   "kisses-and-rings": "Kisses and Rings: a bold centre X made of a square with eight triangle points, on a background with a diagonal ring band and a tiny background triangle across each corner, in three fabrics",
@@ -251,6 +253,8 @@ export function PatternThumb({ pattern, size = 96 }: Props) {
       return <svg {...common}><FlyingDutchmanBlock size={90} assignments={thumbnailAssignments(pattern)} /></svg>;
     case "string-block":
       return <svg {...common}><StringBlock size={90} assignments={thumbnailAssignments(pattern)} /></svg>;
+    case "farmers-daughter":
+      return <svg {...common}><FarmersDaughterBlock size={90} assignments={thumbnailAssignments(pattern)} /></svg>;
     case "georgia":
       return <svg {...common}><GeorgiaBlock size={90} assignments={thumbnailAssignments(pattern)} /></svg>;
     case "rattan-diamonds":

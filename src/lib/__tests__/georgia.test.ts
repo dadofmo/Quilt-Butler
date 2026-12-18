@@ -73,8 +73,8 @@ describe("Georgia reference and construction", () => {
     expect(p.hasMath).toBe(true);
     expect(PATTERNS.filter(x => x.id === "georgia")).toHaveLength(1);
     expect(PATTERNS[0].id).toBe("nine-patch");
-    expect(PATTERNS[2].id).toBe("georgia");
-    expect(PATTERNS).toHaveLength(99);
+    expect(PATTERNS[3].id).toBe("georgia");
+    expect(PATTERNS).toHaveLength(100);
   });
 
   it("keeps every block straight, even with a stale saved rotation, with identical yardage", () => {

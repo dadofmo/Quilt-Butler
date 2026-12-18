@@ -10,6 +10,8 @@ export function thumbnailAssignments(id: PatternId): SectionAssignments {
   if (id === "pinwheel-parlor") return { dark: "A", background: "C", sky: "B", accent: "E", coral: "D", frame: "D", pale: "D" };
   // String has nine roles; this picker-only mapping keeps touching strips distinct within A–E.
   if (id === "string-block") return { lowCorner: "C", lowStrip2: "B", lowStrip1: "A", wideBand: "D", highStrip1: "E", highStrip2: "B", highStrip3: "C", highStrip4: "A", highCorner: "E" };
+  // Farmer's Daughter keeps its own pink, coral and yellow, already within A–E.
+  if (id === "farmers-daughter") return { background: "D", points: "E", accent: "B" };
   const pattern = getPattern(id);
   if (!pattern) return {};
   const remap = new Map<FabricKey, FabricKey>();

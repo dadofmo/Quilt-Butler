@@ -28,6 +28,7 @@ export type BlockLayout =
 
 
 export type PatternId =
+  | "farmers-daughter"
   | "string-block"
   | "georgia"
   | "rattan-diamonds"

@@ -53,8 +53,8 @@ describe("String registration", () => {
     expect(p.hasMath).toBe(true);
     expect(PATTERNS.filter(x => x.id === "string-block")).toHaveLength(1);
     expect(PATTERNS[0].id).toBe("nine-patch");
-    expect(PATTERNS[1].id).toBe("string-block");
-    expect(PATTERNS).toHaveLength(99);
+    expect(PATTERNS[2].id).toBe("string-block");
+    expect(PATTERNS).toHaveLength(100);
   });
 
   it("uses only Fabrics A–E on the picker, with no touching strips alike, without changing planning defaults", () => {

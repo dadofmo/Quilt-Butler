@@ -69,8 +69,8 @@ describe("Rattan Diamonds reference and construction", () => {
     expect(p.hasMath).toBe(true);
     expect(PATTERNS.filter(x => x.id === "rattan-diamonds")).toHaveLength(1);
     expect(PATTERNS[0].id).toBe("nine-patch");
-    expect(PATTERNS[3].id).toBe("rattan-diamonds");
-    expect(PATTERNS).toHaveLength(99);
+    expect(PATTERNS[4].id).toBe("rattan-diamonds");
+    expect(PATTERNS).toHaveLength(100);
   });
 
   it("keeps every block straight, even with a stale saved rotation, with identical yardage", () => {

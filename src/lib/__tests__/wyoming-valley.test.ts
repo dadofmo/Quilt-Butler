@@ -37,12 +37,12 @@ describe("Wyoming Valley reference and construction", () => {
     expect(PATTERN_META["wyoming-valley"]).toEqual({ skill: "intermediate", fabricCount: 4, techniques: ["squares", "hst"] });
     expect(p.layouts).toEqual(["straight", "alternating"]);
     expect(PATTERNS[0].id).toBe("nine-patch");
-    expect(PATTERNS[6].id).toBe("stepping-cubes");
-    expect(PATTERNS[7].id).toBe("diamond-weave");
-    expect(PATTERNS[8].id).toBe("twinkle-lattice");
-    expect(PATTERNS[9].id).toBe("wyoming-valley");
+    expect(PATTERNS[7].id).toBe("stepping-cubes");
+    expect(PATTERNS[8].id).toBe("diamond-weave");
+    expect(PATTERNS[9].id).toBe("twinkle-lattice");
+    expect(PATTERNS[10].id).toBe("wyoming-valley");
 
-    expect(PATTERNS).toHaveLength(99);
+    expect(PATTERNS).toHaveLength(100);
   });
 
   it("matches the exploded reference cell by cell", () => {

@@ -14,6 +14,7 @@ import { PinwheelGardenBlock } from "./PinwheelGardenBlock";
 import { KissesAndRingsBlock } from "./KissesAndRingsBlock";
 import { RattanDiamondsBlock } from "./RattanDiamondsBlock";
 import { GeorgiaBlock } from "./GeorgiaBlock";
+import { FarmersDaughterBlock } from "./FarmersDaughterBlock";
 import { StringBlock } from "./StringBlock";
 import { DoubleNinePatchBlock } from "./DoubleNinePatchBlock";
 import { FlyingDutchmanBlock } from "./FlyingDutchmanBlock";
@@ -1535,6 +1536,8 @@ function MiniBlock({
       return <FlyingDutchmanBlock size={200} assignments={assignments} photos={photos} />;
     case "string-block":
       return <StringBlock size={200} assignments={assignments} photos={photos} />;
+    case "farmers-daughter":
+      return <FarmersDaughterBlock size={200} assignments={assignments} photos={photos} />;
     case "georgia":
       return <GeorgiaBlock size={200} assignments={assignments} photos={photos} />;
     case "rattan-diamonds":
