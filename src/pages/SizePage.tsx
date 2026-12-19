@@ -4,6 +4,7 @@ import { StepShell } from "@/components/StepShell";
 import { SIZE_PRESETS, setPlanner, usePlanner } from "@/lib/planner-store";
 import { getPattern, patternHasSashingSection } from "@/lib/patterns";
 import { useState, useMemo, useEffect } from "react";
+import { farmersDaughterRulerTip } from "@/lib/farmers-daughter";
 import { AlertTriangle } from "lucide-react";
 
 
@@ -679,8 +680,11 @@ function SizeStepInner() {
               className="bg-card border-input focus:ring-ring w-full rounded-xl border-2 px-4 py-3 text-base focus:outline-none focus:ring-2"
             />
             <p className="text-muted-foreground mt-2 text-xs leading-snug">
-              Enter any size — common sizes include 4&quot;, 6&quot;, 8&quot;, 10&quot;, 12&quot; but any size works.
+              {planner.pattern === "farmers-daughter"
+                ? 'Prefer 10", 12 1/2" or 15" for exact eighth-inch ruler cuts; any positive size works.'
+                : <>Enter any size — common sizes include 4&quot;, 6&quot;, 8&quot;, 10&quot;, 12&quot; but any size works.</>}
             </p>
+            {planner.pattern === "farmers-daughter" && blockSizeValid && farmersDaughterRulerTip(blockSizeNum) && <p className="mt-2 text-xs text-muted-foreground">{farmersDaughterRulerTip(blockSizeNum)}</p>}
             {blockSizeText.trim() !== "" && !blockSizeValid && (
               <p className="text-destructive mt-2 text-sm font-medium">
                 Please enter a positive number (e.g. 3.75, 4, 6, 8.5).

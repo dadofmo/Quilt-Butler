@@ -11,6 +11,7 @@ import { ArtSquareTemplateDownload } from "@/components/ArtSquareTemplateDownloa
 import { AlbumFivePatchTemplateDownload } from "@/components/AlbumFivePatchTemplateDownload";
 import { VBlockTemplateDownload } from "@/components/VBlockTemplateDownload";
 import { StringFoundationDownload } from "@/components/StringFoundationDownload";
+import { FarmersDaughterGuide } from "@/components/FarmersDaughterGuide";
 import { BlockTurnMap } from "@/components/BlockTurnMap";
 
 export default function ResultsStep() {
@@ -267,6 +268,7 @@ function ResultsStepInner() {
                 <ul className="text-muted-foreground mt-2 list-disc space-y-1 pl-5 text-sm">
                   {result.notes.map((n, i) => <li key={i}>{n}</li>)}
                 </ul>
+                {planner.pattern === "farmers-daughter" && <FarmersDaughterGuide blockSize={planner.blockSize} assignments={planner.assignments} plans={result.pressPlanMap ?? []} sashed={planner.sashingWidth > 0} />}
                 {planner.pattern === "string-block" && <StringFoundationDownload blockSize={planner.blockSize} assignments={planner.assignments} />}
                 {result.turnMap && <BlockTurnMap turns={result.turnMap} cornerFabric={planner.assignments["highCorner"] ?? "I"} />}
                 {planner.pattern === "fifty-four-forty-or-fight" && <VBlockTemplateDownload blockSize={planner.blockSize} />}

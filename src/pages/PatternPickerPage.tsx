@@ -95,7 +95,7 @@ function PatternPickerInner() {
       if (s.id === "border") return;
       assignments[s.id] = s.defaultFabric;
     });
-    setPlanner({ pattern: id, assignments, blockLayout: "straight", ...(id === "kansas-star" ? { sashingWidth: 0, borderWidth: 0, alternateBlocks: false } : {}) });
+    setPlanner({ pattern: id, assignments, blockLayout: "straight", ...(id === "kansas-star" || id === "farmers-daughter" ? { sashingWidth: 0, borderWidth: 0, alternateBlocks: false } : {}) });
     // The custom block is drawn first, then sized — everything else starts
     // with the quilt size.
     navigate(id === CUSTOM_BLOCK_ID ? "/design" : "/size");
