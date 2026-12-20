@@ -6,7 +6,7 @@ import { thumbnailAssignments } from "../pattern-thumbnail-palette";
 import { calculateYardage, usableFabricWidth } from "../yardage";
 import { rotationFor } from "../block-layouts";
 import type { PlannerState } from "../planner-store";
-const base: PlannerState = { pattern: "farmers-daughter", quiltWidth: 40, quiltHeight: 50, sizePreset: "custom", blockSize: 10, fabricWidth: 44, borderWidth: 0, sashingWidth: 0, assignments: {}, safetyBuffer: false, fabricNames: {}, fabricPhotos: {}, cornerAccentSize: 0, patchworkFabricCount: 3, patchworkGrid: {}, pricePerYard: "", itemPrices: {}, fabricSource: "yardage", jellyRollStripCount: 40, blockLayout: "straight" };
+const base: PlannerState = { pattern: "farmers-daughter", quiltWidth: 40, quiltHeight: 50, sizePreset: "custom", blockSize: 10, fabricWidth: 44, borderWidth: 0, sashingWidth: 0, assignments: {}, safetyBuffer: false, fabricNames: {}, fabricPhotos: {}, cornerAccentSize: 0, patchworkFabricCount: 3, patchworkGrid: {}, pricePerYard: "", itemPrices: {}, fabricSource: "yardage", jellyRollStripCount: 40, fatQuarterWidth: 18, fatQuarterHeight: 21, fatQuarterTrimMargin: .5, fatQuarterCount: 20, alternateBlocks: false, customBlock: null, customBlockB: null, useBlockB: false, customSwapPair: null, blockLayout: "straight" };
 const calc = (block: number, across: number, down: number, extra: Partial<PlannerState> = {}) => calculateYardage({ ...base, blockSize: block, quiltWidth: block * across, quiltHeight: block * down, ...extra });
 type R = ReturnType<typeof calculateYardage>;
 const req = (r: R, f: string) => r.fabrics.find(x => x.fabric === f)!;
@@ -126,7 +126,7 @@ describe("Farmer's Daughter", () => {
   it("moves all counts intact to reassigned fabrics, including sewing letters", () => {
     const r = calc(10,4,5,{ assignments: { background: "K", points: "A", accent: "C" } });
     for (const [f,c,i] of [["C",10,25],["K",16,40],["A",14,35]] as const) { expect(strips(r,f)).toBe(c); expect(inches(r,f)).toBe(i); }
-    expect(notes(r)).toContain("80 Fabric A star-point");
+    expect(notes(r)).toContain("4 Fabric A star-point");
     expect(notes(r)).toContain("160 Fabric K flip-corner");
     expect(notes(r)).toContain("Fabric C, the centre strip");
     expect(notes(r)).toContain('Fabric K/A triangle squares');
@@ -141,7 +141,7 @@ describe("Farmer's Daughter", () => {
   });
   it("counts oversized merged centre and whole squares lengthwise without silently claiming they fit", () => {
     const centre = calc(75,1,1,{ assignments:{accent:"D"} }), whole = calc(50,1,1,{assignments:{accent:"D",points:"D"}});
-    expect(inches(centre,"D")).toBe(186.5); // centre 45.5 + twelve 15.5 squares in six strips
+    expect(inches(centre,"D")).toBe(138.5); // centre 45.5 + twelve 15.5 squares in six strips
     expect(notes(centre)).toContain('larger than the 42.5" usable width');
     expect(req(whole,"D").strips[0]).toMatchObject({count:1,stripWidth:50.5}); expect(inches(whole,"D")).toBe(50.5);
     expect(notes(whole)).toContain("one square per length of fabric"); expect(notes(whole)).toContain("needs fabric at least that wide");

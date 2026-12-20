@@ -3,6 +3,7 @@
  * Tests calculator output against independent hand-calcs.
  */
 import { calculateYardage, calculateMaterials, computePrecutPlan } from "/dev-server/src/lib/yardage";
+import { farmersDaughterDimensions, farmersDaughterRulerFriendly, farmersDaughterStripSets, farmersDaughterPieceCount, farmersDaughterCutPieces } from "/dev-server/src/lib/farmers-daughter";
 import { kissesAndRingsDimensions } from "/dev-server/src/lib/kisses-and-rings";
 import { georgiaDimensions, georgiaRulerFriendly, GEORGIA_COUNTS } from "/dev-server/src/lib/georgia";
 import { stringBlockDimensions, stringBlockRulerFriendly } from "/dev-server/src/lib/string-block";
@@ -3911,6 +3912,60 @@ console.log("\n=== Dakota Gold: nine 12-inch blocks, pooled HST pairs and contin
   check("DG 10-inch HST starter", ten.fabrics.find(x => x.fabric === "A")?.pieces[0].w ?? -1, 2.875);
   check("DG 10-inch vertical bar", ten.fabrics.find(x => x.fabric === "B")?.pieces[0].w ?? -1, 4.5);
   check("DG nine-block total cut pieces", total("A") + total("B") + total("C") + total("D") + total("E"), 171);
+}
+
+// Farmer's Daughter — independent hand-calculated dimensions, strip sets and pooled cuts.
+console.log("\n=== Farmer's Daughter: dimensions, three quilts, merges, pressing and lengthwise guard ===");
+{
+  const inch = (r: ReturnType<typeof calculateYardage>, f: string) => r.fabrics.find(x => x.fabric === f)?.totalInches ?? -1;
+  const strips = (r: ReturnType<typeof calculateYardage>, f: string) => r.fabrics.find(x => x.fabric === f)?.strips.reduce((n, g) => n + g.count, 0) ?? -1;
+  for (const [block, u, cut, bar, trim, k, bonus, friendly] of [
+    [7.5,1.5,2,5,8,21,1.25,1], [10,2,2.5,6.5,10.5,16,1.75,1],
+    [12,2.4,2.9,7.7,12.5,14,2.125,0], [12.5,2.5,3,8,13,14,2.25,1], [15,3,3.5,9.5,15.5,12,2.75,1],
+  ]) {
+    const d = farmersDaughterDimensions(block);
+    check(`FD ${block} unit`,d.unit,u); check(`FD ${block} cut`,d.cut,cut); check(`FD ${block} bar`,d.barLength,bar);
+    check(`FD ${block} block trim`,d.blockTrim,trim); check(`FD ${block} set segments`,d.setSegments,k); check(`FD ${block} bonus HST trim`,d.bonusHstTrim,bonus);
+    check(`FD ${block} ruler friendly`,farmersDaughterRulerFriendly(block)?1:0,friendly);
+  }
+  const make = (size: number, across: number, down: number, extra: Partial<PlannerState> = {}) => calculateYardage({...base(),pattern:"farmers-daughter",quiltWidth:size*across,quiltHeight:size*down,blockSize:size,blockLayout:"straight",...extra});
+  for (const [size,cols,rows,b,d,e,bi,di,ei,n1,n2,last1,last2] of [
+    [10,4,5,10,16,14,25,40,35,3,2,20.5,10.5],
+    [12.5,3,3,6,9,8,18,27,24,2,1,12.5,27.5],
+    [12,3,4,7,12,10,20.3,34.8,29,2,1,29.5,35.3],
+  ]) {
+    const q=make(size,cols,rows), sets=farmersDaughterStripSets(cols*rows,size);
+    check(`FD ${size} B strips`,strips(q,"B"),b); check(`FD ${size} D strips`,strips(q,"D"),d); check(`FD ${size} E strips`,strips(q,"E"),e);
+    check(`FD ${size} B inches`,inch(q,"B"),bi); check(`FD ${size} D inches`,inch(q,"D"),di); check(`FD ${size} E inches`,inch(q,"E"),ei);
+    check(`FD ${size} set1 sets`,sets.set1.sets,n1); check(`FD ${size} set2 sets`,sets.set2.sets,n2);
+    check(`FD ${size} set1 last length`,sets.set1.lastLength,last1); check(`FD ${size} set2 last length`,sets.set2.lastLength,last2);
+    check(`FD ${size} set1 segments`,sets.set1.segments,2*cols*rows); check(`FD ${size} set2 segments`,sets.set2.segments,cols*rows);
+    check(`FD ${size} Plan 1`,q.pressPlanMap?.flat().filter(p=>p===1).length??-1,Math.ceil(cols*rows/2));
+    check(`FD ${size} Plan 2`,q.pressPlanMap?.flat().filter(p=>p===2).length??-1,Math.floor(cols*rows/2));
+    check(`FD ${size} corners`,q.fabrics.find(f=>f.fabric==="B")?.pieces.filter(p=>p.label==="Corner squares").reduce((n,p)=>n+p.count,0)??-1,4*cols*rows);
+    check(`FD ${size} flips`,q.fabrics.find(f=>f.fabric==="D")?.pieces.filter(p=>p.label==="Flip-corner squares").reduce((n,p)=>n+p.count,0)??-1,8*cols*rows);
+    check(`FD ${size} rectangles`,q.fabrics.find(f=>f.fabric==="E")?.pieces[0].count??-1,4*cols*rows);
+  }
+  for(const [assignment,expected,model,count] of [
+    [{accent:"D"},[["D",10,40],["E",8,24]],"centre",17],
+    [{points:"D"},[["B",6,18],["D",11,33]],"sideUnit",17],
+    [{points:"B"},[["B",13,39],["D",9,27]],"none",25],
+    [{points:"D",accent:"D"},[["D",3,39]],"whole",1],
+  ] as const) {
+    const q=make(12.5,3,3,{assignments:assignment});
+    for(const [f,n,i] of expected) { check(`FD ${model} ${f} strips`,strips(q,f),n); check(`FD ${model} ${f} inches`,inch(q,f),i); }
+    check(`FD ${model} pieces`,farmersDaughterPieceCount(model),count);
+    check(`FD ${model} area`,farmersDaughterCutPieces(model).reduce((n,p)=>n+p.area*p.perBlock,0),25);
+    if(model==="centre"||model==="whole") check(`FD ${model} no strip sets`,q.fabrics.flatMap(f=>f.pieces).filter(p=>p.label.startsWith("Strip set")).length,0);
+  }
+  const moved=make(10,4,5,{assignments:{background:"K",points:"A",accent:"C"}});
+  check("FD moved accent",inch(moved,"C"),25); check("FD moved background",inch(moved,"K"),40); check("FD moved points",inch(moved,"A"),35);
+  const sash=make(12,3,4,{quiltWidth:46,quiltHeight:60,sashingWidth:2,borderWidth:3});
+  check("FD sashed B block inches",inch(sash,"B"),20.3); check("FD sashed D block inches",inch(sash,"D"),34.8); check("FD sashed E block inches",inch(sash,"E"),29);
+  check("FD sashed Plan1",sash.pressPlanMap?.flat().filter(p=>p===1).length??-1,12); check("FD sashed Plan2",sash.pressPlanMap?.flat().filter(p=>p===2).length??-1,0);
+  check("FD sashing inches",inch(sash,"A"),17.5); check("FD border inches",inch(sash,"C"),17.5);
+  const whole=make(50,1,1,{assignments:{points:"D",accent:"D"}}),centre=make(75,1,1,{assignments:{accent:"D"}});
+  check("FD oversize whole lengthwise",inch(whole,"D"),50.5); check("FD oversize centre lengthwise plus singles",inch(centre,"D"),138.5);
 }
 
 if (failures.length === 0) {
