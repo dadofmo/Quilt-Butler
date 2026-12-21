@@ -477,8 +477,14 @@ function FabricsStepInner() {
                 ? customFabrics
                 : blockOnlyFabrics;
             const nextAccent = ALL_FABRIC_KEYS.find((f) => !blockFabrics.includes(f));
+            const finishingFabrics = nextAccent ? [...blockFabrics, nextAccent] : blockFabrics;
+            // Farmer's Daughter explicitly reserves A for sashing and C for border,
+            // even when the other finishing section is inactive.
+            const finishingChoices = pattern.id === "farmers-daughter"
+              ? [...new Set([...finishingFabrics, sectionDefault])]
+              : finishingFabrics;
             const choices = (isBorder || isSashingSection)
-              ? (nextAccent ? [...blockFabrics, nextAccent] : blockFabrics)
+              ? finishingChoices
               : isCustomPattern
                 ? customFabrics
                 : blockOnlyFabrics;

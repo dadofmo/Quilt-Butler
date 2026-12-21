@@ -84,3 +84,6 @@ Subdirectories may have their own `AGENTS.md`; read it before changing files the
 
 ## Math audit script
 - Keep the pass/fail report as the last statement of `scripts/audit-yardage.ts`; add new sections above it. Why: checks placed after the report are never counted.
+
+## Farmer's Daughter construction
+- Keep Farmer's Daughter geometry, dimensions, cuts, strip sets, merges and sewing descriptors in `src/lib/farmers-daughter.ts`; the renderer and construction guide consume it. Why: all planner and print views must agree without independent geometry.
