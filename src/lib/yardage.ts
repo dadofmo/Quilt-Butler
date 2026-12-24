@@ -70,6 +70,20 @@ export interface FabricRequirement {
   }[];
   totalInches: number; // length down the bolt
   yards: number; // rounded up to 0.25
+  /** Set only when the quilt was opened from the stash check: how this
+   *  fabric's requirement compares with the piece the quilter owns. */
+  stash?: {
+    /** The piece as entered (usable inches, no selvage). */
+    width: number;
+    length: number;
+    /** Chosen cutting direction: strips run across `across`, used length runs down `along`. */
+    across: number;
+    along: number;
+    /** Inches short (0 when the piece is big enough). */
+    short: number;
+    /** Longest piece that does not fit across the fabric either way, if any. */
+    tooNarrowFor?: number;
+  };
 }
 
 /**
@@ -189,8 +203,10 @@ export interface MaterialsRequirement {
   };
 }
 
-interface CalcResult {
+export interface CalcResult {
   fabrics: FabricRequirement[];
+  /** Whole-block grid the cuts were counted for, with the sashing width used. */
+  grid?: { blocksAcross: number; blocksDown: number; sashWidth: number };
   unsupported?: boolean;
   notes?: string[];
   /** Beginner-friendly glossary of techniques the sewing notes lean on.
@@ -6608,7 +6624,7 @@ export function calculateYardage(s: PlannerState): CalcResult {
       turnMap.map((row, r) => `Row ${r + 1}: ${row.map(deg => `${TURN_CORNER[deg].arrow} ${deg}°`).join(", ")}`).join("; ") + ".");
   }
 
-  return { fabrics: out, notes, basics: showBasics ? basics : undefined, materials, turnMap, pressPlanMap };
+  return { fabrics: out, notes, basics: showBasics ? basics : undefined, materials, turnMap, pressPlanMap, grid: { blocksAcross, blocksDown, sashWidth } };
 }
 
 const BATTING_PRESETS: { label: string; w: number; h: number }[] = [

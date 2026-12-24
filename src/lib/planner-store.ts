@@ -220,6 +220,11 @@ export interface PlannerState {
   /** Fabric pair swapped on every other block when `alternateBlocks` is on
    *  for a custom block. Null = fall back to the first two fabrics used. */
   customSwapPair: [FabricKey, FabricKey] | null;
+  /** Set when the quilt was opened from the "What can I make?" stash check:
+   *  the usable size (inches, no selvage) of the piece the quilter owns for
+   *  each fabric. Results then cut each fabric from its own piece. Null for
+   *  every ordinary bolt-yardage quilt. */
+  stash?: Partial<Record<FabricKey, { width: number; length: number }>> | null;
 }
 
 
@@ -257,7 +262,11 @@ const initial: PlannerState = {
   customBlockB: null,
   useBlockB: false,
   customSwapPair: null,
+  stash: null,
 };
+
+/** A blank planner, for code that builds a quilt without touching the saved one. */
+export const DEFAULT_PLANNER_STATE: PlannerState = initial;
 
 
 function loadPlannerState(): PlannerState {
