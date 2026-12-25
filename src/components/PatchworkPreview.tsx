@@ -44,12 +44,15 @@ export function computeGridShape(
   quiltHeight: number,
   blockSize: number,
   borderWidth: number,
+  sashingWidth = 0,
 ) {
   const innerW = Math.max(0, quiltWidth - 2 * borderWidth);
   const innerH = Math.max(0, quiltHeight - 2 * borderWidth);
   const safeBlock = Math.max(0.0001, blockSize);
-  const cols = Math.max(1, Math.floor(innerW / safeBlock));
-  const rows = Math.max(1, Math.floor(innerH / safeBlock));
+  // Sashing fits inside the chosen size, as in calculateYardage.
+  const sash = Math.max(0, sashingWidth || 0);
+  const cols = Math.max(1, Math.floor((innerW + sash) / (safeBlock + sash)));
+  const rows = Math.max(1, Math.floor((innerH + sash) / (safeBlock + sash)));
   return { rows, cols };
 }
 
@@ -76,8 +79,8 @@ export function PatchworkPreview({
 }: Props) {
   const textures = useFabricTextures(photos);
   const { rows, cols } = useMemo(
-    () => computeGridShape(quiltWidth, quiltHeight, blockSize, borderWidth),
-    [quiltWidth, quiltHeight, blockSize, borderWidth],
+    () => computeGridShape(quiltWidth, quiltHeight, blockSize, borderWidth, sashingWidth),
+    [quiltWidth, quiltHeight, blockSize, borderWidth, sashingWidth],
   );
 
   // Measure the rendered preview width so we can size the fabric photo
@@ -216,18 +219,21 @@ export function PatchworkPreviewHint({
   quiltHeight,
   blockSize,
   borderWidth,
+  sashingWidth = 0,
 }: {
   fabricCount: number;
   quiltWidth: number;
   quiltHeight: number;
   blockSize: number;
   borderWidth: number;
+  sashingWidth?: number;
 }) {
   const { rows, cols } = computeGridShape(
     quiltWidth,
     quiltHeight,
     blockSize,
     borderWidth,
+    sashingWidth,
   );
   const count = Math.max(2, Math.min(12, fabricCount));
   return (
@@ -251,12 +257,14 @@ export function gridFabricMix(
   quiltHeight: number,
   blockSize: number,
   borderWidth: number,
+  sashingWidth = 0,
 ): Record<FabricKey, number> {
   const { rows, cols } = computeGridShape(
     quiltWidth,
     quiltHeight,
     blockSize,
     borderWidth,
+    sashingWidth,
   );
   const palette: FabricKey[] = ALL_FABRIC_KEYS.slice(
     0,

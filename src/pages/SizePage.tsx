@@ -176,10 +176,8 @@ function SizeStepInner() {
     const innerW = quiltW - 2 * border;
     const innerH = quiltH - 2 * border;
     if (innerW <= 0 || innerH <= 0) return null;
-    // Keep the block grid driven by the chosen block size + border, then add
-    // optional sashing BETWEEN blocks. That means changing sashing from 0 → 2
-    // keeps the same block count and makes the quilt larger, which matches the
-    // quilting workflow and the field label.
+    // Sashing sits BETWEEN blocks and fits inside the chosen size: adding
+    // sashing never makes the quilt larger, it reduces how many blocks fit.
     const denom = blockSizeNum + sashing;
     const blocksAcross = Math.max(1, Math.floor((innerW + sashing) / denom));
     const blocksDown = Math.max(1, Math.floor((innerH + sashing) / denom));

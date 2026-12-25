@@ -192,11 +192,17 @@ describe("X Marks the Chain yardage", () => {
   });
 
   it("cuts sashing only between blocks when sashing is set", () => {
-    const r = calculateYardage({ ...base(), sashingWidth: 2 });
+    // Sashing fits inside the chosen size: 4 × 12" blocks + 3 × 2" sashing = 54".
+    const r = calculateYardage({ ...base(), quiltWidth: 54, quiltHeight: 54, sashingWidth: 2 });
+    expect(r.grid).toEqual({ blocksAcross: 4, blocksDown: 4, sashWidth: 2 });
     const g = r.fabrics.find((f) => f.fabric === "G");
     // 4×4 blocks: 3×4 vertical + 3×4 horizontal = 24 strips.
     expect(g?.pieces[0].count).toBe(24);
     expect(g?.pieces[0].w).toBe(12.5);
+    // The same 48" top with 2" sashing holds 3 × 3 blocks, not 4 × 4.
+    const inside = calculateYardage({ ...base(), sashingWidth: 2 });
+    expect(inside.grid).toEqual({ blocksAcross: 3, blocksDown: 3, sashWidth: 2 });
+    expect(inside.fabrics.find((f) => f.fabric === "G")?.pieces[0].count).toBe(12);
   });
 
   it("flexes the block layout to the quilt size instead of fixing it", () => {

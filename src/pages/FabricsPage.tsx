@@ -208,6 +208,7 @@ function FabricsStepInner() {
                 quiltHeight={planner.quiltHeight}
                 blockSize={planner.blockSize}
                 borderWidth={planner.borderWidth}
+                sashingWidth={hasSashing ? planner.sashingWidth : 0}
               />
             </div>
           </div>
@@ -245,7 +246,8 @@ function FabricsStepInner() {
             const sashing = isSashed ? Math.max(0, planner.sashingWidth || 0) : 0;
             const innerW = planner.quiltWidth - 2 * planner.borderWidth;
             const innerH = planner.quiltHeight - 2 * planner.borderWidth;
-            const windowSash = (pattern.id === "farmers-daughter" || pattern.id === "string-block" || pattern.id === "georgia" || pattern.id === "rattan-diamonds" || pattern.id === "kisses-and-rings" || pattern.id === "pinwheel-garden" || pattern.id === "stepping-cubes" || pattern.id === "diamond-weave" || pattern.id === "twinkle-lattice" || pattern.id === "wyoming-valley" || pattern.id === "practical-orchard" || pattern.id === "double-nine-patch" || pattern.id === "union-square" || pattern.id === "flying-dutchman" || pattern.id === "grecian-square" || pattern.id === "pinwheel-parlor" || pattern.id === "dakota-gold" || pattern.id === "sawtooth" || pattern.id === "hovering-hawks" || pattern.id === "indian-puzzle" || pattern.id === "eccentric-star" || pattern.id === "fancy-contrary-wife" || pattern.id === "five-spot" || pattern.id === "eight-hands-around" || pattern.id === "wedding-rings" || pattern.id === "churn-dash" || pattern.id === "kansas-star" || pattern.id === "bird-nest" || pattern.id === "duck-and-duckling" || pattern.id === "contrary-wife" || pattern.id === "walls-of-jericho" || pattern.id === "country-roads" || pattern.id === "fools-square" || pattern.id === "dumbbell" || pattern.id === "broken-wheel" || pattern.id === "art-square" || pattern.id === "brick-work" || pattern.id === "album-five-patch" || pattern.id === "alaska" || pattern.id === "attic-window" || pattern.id === "fifty-four-forty-or-fight" || pattern.id === "chocolate-cake") ? sashing : 0;
+            // Sashing fits inside the chosen size for every pattern, as on the Size and Results pages.
+            const windowSash = sashing;
             const blocksAcross = Math.max(1, Math.floor((innerW + windowSash) / (planner.blockSize + windowSash)));
             const blocksDown = Math.max(1, Math.floor((innerH + windowSash) / (planner.blockSize + windowSash)));
             const hasCornerstones = isBearPaw && sashing > 0;

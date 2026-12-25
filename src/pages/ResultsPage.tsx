@@ -89,8 +89,8 @@ function ResultsStepInner() {
   const useSashedMath = sashing > 0;
   const innerW = planner.quiltWidth - 2 * planner.borderWidth;
   const innerH = planner.quiltHeight - 2 * planner.borderWidth;
-  // Optional sashing sits BETWEEN blocks, so it adds size without changing the
-  // block grid selected by the block size + border inputs.
+  // Optional sashing sits BETWEEN blocks and fits inside the chosen size,
+  // exactly as calculateYardage counts it.
   const sashAdd = useSashedMath ? sashing : 0;
   const blocksAcross = Math.max(
     1,

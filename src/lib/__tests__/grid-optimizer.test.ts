@@ -324,7 +324,13 @@ describe("Butler's Trellis cuts real-world construction pieces", () => {
   });
 
   it("adds sashing strips and sewing steps without set-in seams", () => {
-    const r = run({}, 2);
+    // Sashing fits inside the chosen size: 2 × 16" blocks + one 2" sashing = 34".
+    const r = calculateYardage({
+      pattern: "butlers-trellis", quiltWidth: 34, quiltHeight: 34, sizePreset: "custom",
+      fabricWidth: 44, blockSize: 16, borderWidth: 0, sashingWidth: 2,
+      assignments: {}, safetyBuffer: false,
+    } as never);
+    expect(r.grid).toEqual({ blocksAcross: 2, blocksDown: 2, sashWidth: 2 });
     expect(find(r, "H").pieces[0]).toEqual(expect.objectContaining({ count: 4, w: 16.5, h: 2.5 }));
     expect((r.notes ?? []).some((n) => n.includes("Corner units"))).toBe(true);
     expect((r.notes ?? []).some((n) => n.includes("Edge units"))).toBe(true);

@@ -302,15 +302,18 @@ export function calculateYardage(s: PlannerState): CalcResult {
   const isXChain = !!studioPair(s.pattern);
   // Sashing is optional across all patterns that support it — a user-entered 0
   // means "no sashing" and the math collapses to plain blocks.
-  const sashWidth = (isSawtooth || isJericho || isContraryWife || isDuckAndDuckling || isArtSquare || isXChain || isAlbumFivePatch || isAlaska || isChocolateCake || isFiftyFourForty || isAtticWindow || isCustomBlock || isButlersTrellis || isArkansasCrossroads || isDominoChickenFoot || isAlbumCross || isApplePie || isAlaskaHomestead || isBlazingArrows || isWishingRing || isBearPaw || isNinePatch || isHst || isSimpleSquares || isRailFence || isLogCabin || isOhioStar || isFlyingGeese || isD9P || isSquaresOnPoint || isPinwheel || isDoublePinwheel || isPlusBlock || isChurnDash || isSawtoothStar || isFriendshipStar || isSnowball || isFourPatch || isStreak || isBowTie || isShoofly || isJacobsLadder || isAutumnTints || isCardTrick || isOhSusannah || isTwinStar || isStarAndCross || isIdahoBeauty || isCheckerboard || isCabinInTheCotton || isFancyStripe || isMapleStar || isLoveInAMist || isFourXStar || isAntiqueTile || isEconomyBlock || isCaliforniaQuilt || isClownsChoice || isCornerBeam || isFourQueens || isFourXs || isBrokenDishes || isRollingStone || isSwingInTheCenter || isTippecanoe || isTulipLadyFingers || isWeathervane)
+  const sashWidth = (isSawtooth || isJericho || isContraryWife || isDuckAndDuckling || isArtSquare || isXChain || isAlbumFivePatch || isAlaska || isChocolateCake || isFiftyFourForty || isAtticWindow || isCustomBlock || isButlersTrellis || isArkansasCrossroads || isDominoChickenFoot || isAlbumCross || isApplePie || isAlaskaHomestead || isBlazingArrows || isWishingRing || isBearPaw || isNinePatch || isHst || isSimpleSquares || isRailFence || isLogCabin || isOhioStar || isFlyingGeese || isD9P || isSquaresOnPoint || isPinwheel || isDoublePinwheel || isPlusBlock || isChurnDash || isSawtoothStar || isFriendshipStar || isSnowball || isFourPatch || isStreak || isBowTie || isShoofly || isJacobsLadder || isAutumnTints || isCardTrick || isOhSusannah || isTwinStar || isStarAndCross || isIdahoBeauty || isCheckerboard || isCabinInTheCotton || isFancyStripe || isMapleStar || isLoveInAMist || isFourXStar || isAntiqueTile || isEconomyBlock || isCaliforniaQuilt || isClownsChoice || isCornerBeam || isFourQueens || isFourXs || isBrokenDishes || isRollingStone || isSwingInTheCenter || isTippecanoe || isTulipLadyFingers || isWeathervane || s.pattern === "summer-winds")
     ? Math.max(0, s.sashingWidth || 0)
     : 0;
   const isSashed = sashWidth > 0;
   const innerW = s.quiltWidth - 2 * s.borderWidth;
   const innerH = s.quiltHeight - 2 * s.borderWidth;
-  // Attic Window fits optional between-block sashing inside the requested top,
-  // matching the shared Size, Fabrics, and Results page grid calculation.
-  const windowSash = (isSawtooth || s.pattern === "hovering-hawks" || isChurnDash || isJericho || isContraryWife || isDuckAndDuckling || isArtSquare || isAlbumFivePatch || isAlaska || isAtticWindow || isFiftyFourForty || isChocolateCake) ? Math.max(0, s.sashingWidth || 0) : 0;
+  // Sashing always fits INSIDE the size the quilter chose: the grid is the
+  // number of blocks-plus-sashing that fit the inner top, exactly as the Size
+  // page, the Fabrics preview and the Results heading count it. Every pattern
+  // shares this one rule, so the yardage, cut counts and sewing steps are for
+  // the same quilt the quilter sees.
+  const windowSash = sashWidth;
   const blocksAcross = Math.max(1, Math.floor((innerW + windowSash) / (s.blockSize + windowSash)));
   const blocksDown = Math.max(1, Math.floor((innerH + windowSash) / (s.blockSize + windowSash)));
   const blockCount = blocksAcross * blocksDown;
@@ -6697,8 +6700,10 @@ function computePatchworkMix(s: PlannerState): Record<FabricKey, number> | null 
   const innerW = Math.max(0, s.quiltWidth - 2 * s.borderWidth);
   const innerH = Math.max(0, s.quiltHeight - 2 * s.borderWidth);
   const safeBlock = Math.max(0.0001, s.blockSize);
-  const cols = Math.max(1, Math.floor(innerW / safeBlock));
-  const rows = Math.max(1, Math.floor(innerH / safeBlock));
+  // Sashing fits inside the chosen size, exactly as the main grid counts it.
+  const sash = Math.max(0, s.sashingWidth || 0);
+  const cols = Math.max(1, Math.floor((innerW + sash) / (safeBlock + sash)));
+  const rows = Math.max(1, Math.floor((innerH + sash) / (safeBlock + sash)));
 
   const counts: Partial<Record<FabricKey, number>> = {};
   let total = 0;

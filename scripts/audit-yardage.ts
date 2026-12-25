@@ -57,9 +57,9 @@ console.log("\n=== Simple Squares: 50×65, 12.5\" block, 4-fabric checkerboard =
 // =========================================================================
 // NINE PATCH
 // =========================================================================
-console.log("\n=== Nine Patch: 50×65, 12\" block, no border, 2\" sashing ===");
+console.log("\n=== Nine Patch: 54×68 (4 × 5 blocks with sashing inside), 12\" block, no border, 2\" sashing ===");
 {
-  const s = { ...base(), pattern: "nine-patch" as const, blockSize: 12, sashingWidth: 2 };
+  const s = { ...base(), pattern: "nine-patch" as const, blockSize: 12, sashingWidth: 2, quiltWidth: 54, quiltHeight: 68 };
   // Between-blocks sashing math: block count is driven by quilt size / block size
   // (sashing is added BETWEEN blocks and grows the finished quilt).
   // across=floor(50/12)=4, down=floor(65/12)=5 → 20 blocks.
@@ -124,9 +124,9 @@ console.log("\n=== HST: ODD blocks (15) — must round up squaresEach ===");
   check("HST odd count", a.pieces[0].count, 8); // ceil(15/2)
 }
 
-console.log("\n=== HST: 50×65, 12\" block, no border, 2\" sashing ===");
+console.log("\n=== HST: 54×68 (4 × 5 blocks with sashing inside), 12\" block, no border, 2\" sashing ===");
 {
-  const s = { ...base(), pattern: "hst" as const, blockSize: 12, sashingWidth: 2 };
+  const s = { ...base(), pattern: "hst" as const, blockSize: 12, sashingWidth: 2, quiltWidth: 54, quiltHeight: 68 };
   // across=floor(50/12)=4, down=floor(65/12)=5 → 20 blocks. Cut=12.875.
   // squaresEach=10. Per strip floor(42.5/12.875)=3. Strips=ceil(10/3)=4. Inches=4*12.875=51.5.
   // Sashing C: vSash=(4-1)*5=15, hSash=(5-1)*4=16, total=31 strips at 2.5"×12.5".
@@ -230,9 +230,9 @@ console.log("\n=== Log Cabin: light & dark share fabric A — buckets must merge
   check("LC merged A total logs", total, 240);
 }
 
-console.log("\n=== Log Cabin: 50×65, 12\" block, no border, 2\" sashing ===");
+console.log("\n=== Log Cabin: 54×68 (4 × 5 blocks with sashing inside), 12\" block, no border, 2\" sashing ===");
 {
-  const s = { ...base(), pattern: "log-cabin" as const, blockSize: 12, sashingWidth: 2 };
+  const s = { ...base(), pattern: "log-cabin" as const, blockSize: 12, sashingWidth: 2, quiltWidth: 54, quiltHeight: 68 };
   // 4×5 = 20 blocks. Sashing D (default): between blocks only.
   // vSash=(4-1)*5=15, hSash=(5-1)*4=16, total=31 strips at 2.5"×12.5".
   const r = calculateYardage(s);
@@ -331,9 +331,9 @@ console.log("\n=== Ohio Star: odd block size 4.25\" — non-integer unit must st
   check("OS odd-unit A count", a.pieces[0].count, 32);
 }
 
-console.log("\n=== Ohio Star: 50×65, 12\" block, no border, 2\" sashing ===");
+console.log("\n=== Ohio Star: 54×68 (4 × 5 blocks with sashing inside), 12\" block, no border, 2\" sashing ===");
 {
-  const s = { ...base(), pattern: "ohio-star" as const, blockSize: 12, borderWidth: 0, sashingWidth: 2 };
+  const s = { ...base(), pattern: "ohio-star" as const, blockSize: 12, borderWidth: 0, sashingWidth: 2, quiltWidth: 54, quiltHeight: 68 };
   // 4×5 = 20 blocks. Sashing C (default): between blocks only.
   // vSash=15, hSash=16, total=31 strips at 2.5"×12.5".
   const r = calculateYardage(s);
@@ -412,9 +412,9 @@ console.log("\n=== Flying Geese: non-integer block size 9\" ===");
   check("FG odd-unit A cut size", a.pieces[0].w, 10.25);
 }
 
-console.log("\n=== Flying Geese: 50×65, 12\" block, no border, 2\" sashing ===");
+console.log("\n=== Flying Geese: 54×68 (4 × 5 blocks with sashing inside), 12\" block, no border, 2\" sashing ===");
 {
-  const s = { ...base(), pattern: "flying-geese" as const, blockSize: 12, borderWidth: 0, sashingWidth: 2 };
+  const s = { ...base(), pattern: "flying-geese" as const, blockSize: 12, borderWidth: 0, sashingWidth: 2, quiltWidth: 54, quiltHeight: 68 };
   // 4×5 = 20 blocks. Sashing C (default): vSash=15, hSash=16, total=31 strips at 2.5"×12.5".
   const r = calculateYardage(s);
   const c = r.fabrics.find(f => f.fabric === "C")!;
@@ -444,9 +444,9 @@ console.log("\n=== Pinwheel: 50×65, 12\" block, no border ===");
   check("PW basics glossary attached", r.basics?.length ?? 0, 5);
 }
 
-console.log("\n=== Pinwheel: 50×65, 12\" block, no border, 2\" sashing ===");
+console.log("\n=== Pinwheel: 54×68 (4 × 5 blocks with sashing inside), 12\" block, no border, 2\" sashing ===");
 {
-  const s = { ...base(), pattern: "pinwheel" as const, blockSize: 12, borderWidth: 0, sashingWidth: 2 };
+  const s = { ...base(), pattern: "pinwheel" as const, blockSize: 12, borderWidth: 0, sashingWidth: 2, quiltWidth: 54, quiltHeight: 68 };
   // 4×5 = 20 blocks. Sashing C (default): vSash=15, hSash=16, total=31 strips at 2.5"×12.5".
   const r = calculateYardage(s);
   const a = r.fabrics.find(f => f.fabric === "A")!;
@@ -525,7 +525,7 @@ console.log("\n=== Kansas Star: 9 × 12-inch blocks, each a 3×3 grid of 4-inch 
   check("KS sashing intersections", sash.fabrics.find(f => f.fabric === "D")?.pieces[1].count ?? 0, 4);
 }
 {
-  const s = { ...base(), pattern: "contrary-wife" as const, quiltWidth: 48, quiltHeight: 48 };
+  const s = { ...base(), pattern: "contrary-wife" as const, quiltWidth: 54, quiltHeight: 54 };
   const result = calculateYardage(s);
   for (const [key, count, size, inches] of [["A",32,4.5,18],["B",48,4.5,27],["C",32,4.875,19.5],["D",32,4.875,19.5]] as const) {
     const f = result.fabrics.find(f => f.fabric === key);
@@ -662,9 +662,9 @@ console.log("\n=== Double Pinwheel: 48×60, 12\" block, no sashing ===");
   check("DoublePW basics glossary attached", r.basics?.length ?? 0, 5);
 }
 
-console.log("\n=== Double Pinwheel: 27×9, 9\" block, 2\" sashing ===");
+console.log("\n=== Double Pinwheel: 31×9 (3 × 1 blocks with sashing inside), 9\" block, 2\" sashing ===");
 {
-  const s = { ...base(), pattern: "double-pinwheel" as const, quiltWidth: 27, quiltHeight: 9, blockSize: 9, borderWidth: 0, sashingWidth: 2 };
+  const s = { ...base(), pattern: "double-pinwheel" as const, quiltWidth: 31, quiltHeight: 9, blockSize: 9, borderWidth: 0, sashingWidth: 2 };
   // 3×1 = 3 blocks. 24 starting squares per fabric at 3.125".
   // Two vertical sashes at 2.5" × 9.5".
   const r = calculateYardage(s);
@@ -732,9 +732,9 @@ console.log("\n=== Disappearing Nine Patch: shared fabric on both sections ===")
   check("D9P shared A total strips", totalStrips, 23);
 }
 
-console.log("\n=== Disappearing Nine Patch: 50×65, 12\" block, no border, 2\" sashing ===");
+console.log("\n=== Disappearing Nine Patch: 54×68 (4 × 5 blocks with sashing inside), 12\" block, no border, 2\" sashing ===");
 {
-  const s = { ...base(), pattern: "disappearing-nine-patch" as const, blockSize: 12, borderWidth: 0, sashingWidth: 2 };
+  const s = { ...base(), pattern: "disappearing-nine-patch" as const, blockSize: 12, borderWidth: 0, sashingWidth: 2, quiltWidth: 54, quiltHeight: 68 };
   // 4×5 = 20 blocks. Sashing C: vSash=15, hSash=16, total=31 at 2.5"×12.5".
   const r = calculateYardage(s);
   const c = r.fabrics.find(f => f.fabric === "C")!;
@@ -801,9 +801,9 @@ console.log("\n=== Squares on Point: 8\" block ===");
   check("SoP 8\" B inches", b.totalInches, 19.5);
 }
 
-console.log("\n=== Squares on Point: 50×65, 12\" block, no border, 2\" sashing ===");
+console.log("\n=== Squares on Point: 54×68 (4 × 5 blocks with sashing inside), 12\" block, no border, 2\" sashing ===");
 {
-  const s = { ...base(), pattern: "squares-on-point" as const, blockSize: 12, borderWidth: 0, sashingWidth: 2 };
+  const s = { ...base(), pattern: "squares-on-point" as const, blockSize: 12, borderWidth: 0, sashingWidth: 2, quiltWidth: 54, quiltHeight: 68 };
   // 4×5 = 20 blocks. Sashing C: vSash=15, hSash=16, total=31 at 2.5"×12.5".
   const r = calculateYardage(s);
   const c = r.fabrics.find(f => f.fabric === "C")!;
@@ -897,9 +897,9 @@ console.log("\n=== Plus Block: 9\" block ===");
   check("PB 9\" B inches", b.totalInches, 14);
 }
 
-console.log("\n=== Plus Block: 50×65, 12\" block, no border, 2\" sashing ===");
+console.log("\n=== Plus Block: 54×68 (4 × 5 blocks with sashing inside), 12\" block, no border, 2\" sashing ===");
 {
-  const s = { ...base(), pattern: "plus-block" as const, blockSize: 12, borderWidth: 0, sashingWidth: 2 };
+  const s = { ...base(), pattern: "plus-block" as const, blockSize: 12, borderWidth: 0, sashingWidth: 2, quiltWidth: 54, quiltHeight: 68 };
   // 4×5 = 20 blocks. Sashing C (default): vSash=15, hSash=16, total=31 strips at 2.5"×12.5".
   const r = calculateYardage(s);
   const a = r.fabrics.find(f => f.fabric === "A")!;
@@ -914,14 +914,14 @@ console.log("\n=== Plus Block: 50×65, 12\" block, no border, 2\" sashing ===");
 // =========================================================================
 // BEAR PAW
 // =========================================================================
-console.log("\n=== Bear Paw: 50×65, 12\" block, 2\" sashing, no border ===");
+console.log("\n=== Bear Paw: 54×68 (4 × 5 blocks with sashing inside), 12\" block, 2\" sashing, no border ===");
 {
   const s = {
     ...base(),
     pattern: "bear-paw" as const,
     blockSize: 12,
     borderWidth: 0,
-    sashingWidth: 2,
+    sashingWidth: 2, quiltWidth: 54, quiltHeight: 68,
     assignments: { pad: "A" as FabricKey, claws: "B" as FabricKey, bg: "C" as FabricKey, sashing: "F" as FabricKey, cornerstone: "G" as FabricKey },
   };
   // Between-blocks sashing: block count driven by quilt/block, sashing grows the quilt.
@@ -948,7 +948,7 @@ console.log("\n=== Bear Paw: sashing & background share fabric C — totals must
     pattern: "bear-paw" as const,
     blockSize: 12,
     borderWidth: 0,
-    sashingWidth: 2,
+    sashingWidth: 2, quiltWidth: 54, quiltHeight: 68,
     // Default assignments: bg=C, sashing=C, cornerstone=C — all merge into Fabric C
     assignments: { pad: "A" as FabricKey, claws: "B" as FabricKey, bg: "C" as FabricKey, sashing: "C" as FabricKey, cornerstone: "C" as FabricKey },
   };
@@ -995,16 +995,16 @@ console.log("\n=== Bear Paw: 50×65, 12\" block, NO sashing (0\"), no border ===
   if (hasCornerBucket) failures.push("BP-noSash should not produce cornerstone pieces");
 }
 // =========================================================================
-console.log("\n=== Border: 68×88, 4\" border, 9P pattern, 2\" sashing ===");
+console.log("\n=== Border: 78×102 (6 × 8 blocks with sashing inside), 4\" border, 9P pattern, 2\" sashing ===");
 {
   const s = {
     ...base(), pattern: "nine-patch" as const,
-    quiltWidth: 68, quiltHeight: 88, borderWidth: 4, blockSize: 10,
+    quiltWidth: 78, quiltHeight: 102, borderWidth: 4, blockSize: 10,
     sashingWidth: 2,
     assignments: { center: "A" as FabricKey, outer: "B" as FabricKey, sashing: "F" as FabricKey, cornerstone: "G" as FabricKey, border: "C" as FabricKey },
   };
-  // Inner before border = 60×80. Between-blocks sashing math:
-  // across=floor(60/10)=6, down=floor(80/10)=8 → 48 blocks.
+  // Inner before border = 70×94. Sashing fits inside the chosen size:
+  // across=floor((70+2)/12)=6, down=floor((94+2)/12)=8 → 48 blocks.
   // Sashed inner finished = 6*10+(6-1)*2 = 70 wide, 8*10+(8-1)*2 = 94 tall.
   // Border: sides=2*94=188, topBot=2*(70+8)=156, total=344.
   // Strips=ceil(344/42.5)=9. Cut=4.5. Inches=9*4.5=40.5.
@@ -1037,7 +1037,7 @@ console.log("\n=== Materials: 60×80 ===");
 // =========================================================================
 console.log("\n=== Safety buffer: +10% ===");
 {
-  const s = { ...base(), pattern: "nine-patch" as const, blockSize: 12, sashingWidth: 2, safetyBuffer: true };
+  const s = { ...base(), pattern: "nine-patch" as const, blockSize: 12, sashingWidth: 2, quiltWidth: 54, quiltHeight: 68, safetyBuffer: true };
   const r = calculateYardage(s);
   const a = r.fabrics.find(f => f.fabric === "A")!;
   // Sashed nine-patch (4×5=20 blocks): A inches=54. With buffer: 54*1.1=59.4, /36≈1.65, ceilQuarter=1.75
@@ -1174,9 +1174,9 @@ console.log("\n=== Sawtooth Star: 50×65, 12\" block, no border ===");
   check("SS-star B inches", b.totalInches, 86.5);
 }
 
-console.log("\n=== Sawtooth Star: 50×65, 12\" block, no border, 2\" sashing ===");
+console.log("\n=== Sawtooth Star: 54×68 (4 × 5 blocks with sashing inside), 12\" block, no border, 2\" sashing ===");
 {
-  const s = { ...base(), pattern: "sawtooth-star" as const, blockSize: 12, sashingWidth: 2 };
+  const s = { ...base(), pattern: "sawtooth-star" as const, blockSize: 12, sashingWidth: 2, quiltWidth: 54, quiltHeight: 68 };
   // 4×5=20 blocks. Sashing C: vSash=15, hSash=16, total=31 strips at 2.5"×12.5".
   const r = calculateYardage(s);
   const c = r.fabrics.find(f => f.fabric === "C")!;
@@ -1285,14 +1285,14 @@ console.log("\n=== Friendship Star: 50×65, 12\" block, no border, no sashing, d
   check("FS no D (no border, no sashing)", r.fabrics.find(f => f.fabric === "D") ? 1 : 0, 0);
 }
 
-console.log("\n=== Friendship Star: 50×65, 12\" block, no border, 2\" sashing ===");
+console.log("\n=== Friendship Star: 54×68 (4 × 5 blocks with sashing inside), 12\" block, no border, 2\" sashing ===");
 {
   const s = {
     ...base(),
     pattern: "friendship-star" as const,
     blockSize: 12,
     borderWidth: 0,
-    sashingWidth: 2,
+    sashingWidth: 2, quiltWidth: 54, quiltHeight: 68,
     assignments: { center: "A", points: "B", bg: "C", sashing: "D" } as Record<string, FabricKey>,
   };
   // Sashing D: vSash=(4-1)*5=15, hSash=(5-1)*4=16, total=31 strips at 2.5"×12.5".
@@ -1382,13 +1382,13 @@ console.log("\n=== Snowball Block: 50×65, 12\" block, 4\" corner, no border, no
   check("SB no sashing C", r.fabrics.find(f => f.fabric === "C") ? 1 : 0, 0);
 }
 
-console.log("\n=== Snowball Block: 50×65, 12\" block, 4\" corner, 2\" sashing ===");
+console.log("\n=== Snowball Block: 54×68 (4 × 5 blocks with sashing inside), 12\" block, 4\" corner, 2\" sashing ===");
 {
   const s = {
     ...base(),
     pattern: "snowball-block" as const,
     blockSize: 12, cornerAccentSize: 4,
-    sashingWidth: 2,
+    sashingWidth: 2, quiltWidth: 54, quiltHeight: 68,
     assignments: { mainA: "A", mainB: "B", sashing: "C" } as Record<string, FabricKey>,
   };
   // Sashing C: vSash=(4-1)*5=15, hSash=(5-1)*4=16, total=31 strips at 2.5"×12.5".
@@ -1498,14 +1498,14 @@ console.log("\n=== Four Patch: shared fabric — A in two positions pools to 2×
   check("4P shared no D", r.fabrics.find(f => f.fabric === "D") ? 1 : 0, 0);
 }
 
-console.log("\n=== Four Patch: 50×65, 12\" block, no border, 2\" sashing ===");
+console.log("\n=== Four Patch: 54×68 (4 × 5 blocks with sashing inside), 12\" block, no border, 2\" sashing ===");
 {
   const s = {
     ...base(),
     pattern: "four-patch" as const,
     blockSize: 12,
     borderWidth: 0,
-    sashingWidth: 2,
+    sashingWidth: 2, quiltWidth: 54, quiltHeight: 68,
     assignments: { topLeft: "A", topRight: "B", bottomLeft: "D", bottomRight: "C", sashing: "E" } as Record<string, FabricKey>,
   };
   // vSash=(4-1)*5=15, hSash=(5-1)*4=16, total=31 strips at 2.5"×12.5".
@@ -1552,14 +1552,14 @@ console.log("\n=== Autumn Tints: 50×65, 12\" block, no border, no sashing ===")
   }
 }
 
-console.log("\n=== Autumn Tints: 50×65, 12\" block, no border, 2\" sashing ===");
+console.log("\n=== Autumn Tints: 54×68 (4 × 5 blocks with sashing inside), 12\" block, no border, 2\" sashing ===");
 {
   const s = {
     ...base(),
     pattern: "autumn-tints" as const,
     blockSize: 12,
     borderWidth: 0,
-    sashingWidth: 2,
+    sashingWidth: 2, quiltWidth: 54, quiltHeight: 68,
     assignments: {
       dominant: "A",
       background: "B",
@@ -1621,14 +1621,14 @@ console.log("\n=== Streak of Lightning: shared fabric — stripe and bg both A p
   check("SoL shared no B", r.fabrics.find(f => f.fabric === "B") ? 1 : 0, 0);
 }
 
-console.log("\n=== Streak of Lightning: 50×65, 12\" block, no border, 2\" sashing ===");
+console.log("\n=== Streak of Lightning: 54×68 (4 × 5 blocks with sashing inside), 12\" block, no border, 2\" sashing ===");
 {
   const s = {
     ...base(),
     pattern: "streak-of-lightning" as const,
     blockSize: 12,
     borderWidth: 0,
-    sashingWidth: 2,
+    sashingWidth: 2, quiltWidth: 54, quiltHeight: 68,
     assignments: { stripe: "A", bg: "B", sashing: "D" } as Record<string, FabricKey>,
   };
   // vSash=(4-1)*5=15, hSash=(5-1)*4=16, total=31 strips at 2.5"×12.5".
@@ -1693,14 +1693,14 @@ console.log("\n=== Bow Tie: shared fabric — mainA and mainB both A pools to 80
   check("BT shared no B", r.fabrics.find(f => f.fabric === "B") ? 1 : 0, 0);
 }
 
-console.log("\n=== Bow Tie: 50×65, 12\" block, no border, 2\" sashing ===");
+console.log("\n=== Bow Tie: 54×68 (4 × 5 blocks with sashing inside), 12\" block, no border, 2\" sashing ===");
 {
   const s = {
     ...base(),
     pattern: "bow-tie" as const,
     blockSize: 12,
     borderWidth: 0,
-    sashingWidth: 2,
+    sashingWidth: 2, quiltWidth: 54, quiltHeight: 68,
     assignments: { mainA: "A", mainB: "B", knot: "D", sashing: "C" } as Record<string, FabricKey>,
   };
   // vSash=15, hSash=16, total=31 strips at 2.5"×12.5".
@@ -1782,8 +1782,8 @@ console.log("\n=== Shoofly with sashing: 4×5 grid, 2\" sashing ===");
   const s = {
     ...base(),
     pattern: "shoofly" as const,
-    quiltWidth: 60,
-    quiltHeight: 72,
+    quiltWidth: 68,
+    quiltHeight: 82,
     blockSize: 12,
     borderWidth: 0,
     sashingWidth: 2,
@@ -1902,8 +1902,8 @@ console.log("\n=== Jacob's Ladder with sashing: 4×5 grid, 2\" sashing ===");
   const s = {
     ...base(),
     pattern: "jacobs-ladder" as const,
-    quiltWidth: 60,
-    quiltHeight: 72,
+    quiltWidth: 68,
+    quiltHeight: 82,
     blockSize: 12,
     borderWidth: 0,
     sashingWidth: 2,
@@ -1956,14 +1956,14 @@ console.log("\n=== Card Trick: 50×65, 12\" block, no border, no sashing ===");
   }
 }
 
-console.log("\n=== Card Trick: 50×65, 12\" block, 2\" sashing ===");
+console.log("\n=== Card Trick: 54×68 (4 × 5 blocks with sashing inside), 12\" block, 2\" sashing ===");
 {
   const s = {
     ...base(),
     pattern: "card-trick" as const,
     blockSize: 12,
     borderWidth: 0,
-    sashingWidth: 2,
+    sashingWidth: 2, quiltWidth: 54, quiltHeight: 68,
     assignments: { cardA: "A", cardB: "B", cardC: "C", cardD: "D", bg: "E", sashing: "F" } as Record<string, FabricKey>,
   };
   // vSash=(4-1)*5=15, hSash=(5-1)*4=16, total=31 strips at 2.5"×12.5".
@@ -2008,14 +2008,14 @@ console.log("\n=== Oh Susannah: 50×65, 12\" block, no border, no sashing ===");
   check("OS C HST cut", C.pieces[1].w, 3.875);
 }
 
-console.log("\n=== Oh Susannah: 50×65, 12\" block, 2\" sashing ===");
+console.log("\n=== Oh Susannah: 54×68 (4 × 5 blocks with sashing inside), 12\" block, 2\" sashing ===");
 {
   const s = {
     ...base(),
     pattern: "oh-susannah" as const,
     blockSize: 12,
     borderWidth: 0,
-    sashingWidth: 2,
+    sashingWidth: 2, quiltWidth: 54, quiltHeight: 68,
     assignments: { dominant: "A", secondary: "B", bg: "C", sashing: "D" } as Record<string, FabricKey>,
   };
   // 31 sashing strips at 2.5"×12.5".
@@ -2062,14 +2062,14 @@ console.log("\n=== Twin Star: 50×65, 12\" block, no border, no sashing ===");
   check("TS C plain cut", C.pieces[0].w, 4.5);
 }
 
-console.log("\n=== Twin Star: 50×65, 12\" block, 2\" sashing ===");
+console.log("\n=== Twin Star: 54×68 (4 × 5 blocks with sashing inside), 12\" block, 2\" sashing ===");
 {
   const s = {
     ...base(),
     pattern: "twin-star" as const,
     blockSize: 12,
     borderWidth: 0,
-    sashingWidth: 2,
+    sashingWidth: 2, quiltWidth: 54, quiltHeight: 68,
     assignments: { star: "A", point: "B", point2: "D", bg: "C", sashing: "E" } as Record<string, FabricKey>,
   };
   // 31 sashing strips at 2.5"×12.5".
@@ -2144,14 +2144,14 @@ console.log("\n=== Star & Cross: one 10\" block, all roles share Fabric A ===");
   check("S&C shared A rectangle short", A.pieces[1].h, 2.5);
 }
 
-console.log("\n=== Star & Cross: 50×65, 10\" block, 2\" sashing ===");
+console.log("\n=== Star & Cross: 58×70 (5 × 6 blocks with sashing inside), 10\" block, 2\" sashing ===");
 {
   const s = {
     ...base(),
     pattern: "star-and-cross" as const,
     blockSize: 10,
     borderWidth: 0,
-    sashingWidth: 2,
+    sashingWidth: 2, quiltWidth: 58, quiltHeight: 70,
     assignments: { bg: "A", accent: "B", cross: "C", center: "D", sashing: "E" } as Record<string, FabricKey>,
   };
   // 5 across × 6 down = 30 blocks. Sashing strips = 4×6 + 5×5 = 24 + 25 = 49
@@ -2197,14 +2197,14 @@ console.log("\n=== Idaho Beauty: 50×65, 10\" block, no sashing ===");
   check("IB C core cut", C.pieces[0].w, 3);
 }
 
-console.log("\n=== Idaho Beauty: 50×65, 10\" block, 2\" sashing ===");
+console.log("\n=== Idaho Beauty: 58×70 (5 × 6 blocks with sashing inside), 10\" block, 2\" sashing ===");
 {
   const s = {
     ...base(),
     pattern: "idaho-beauty" as const,
     blockSize: 10,
     borderWidth: 0,
-    sashingWidth: 2,
+    sashingWidth: 2, quiltWidth: 58, quiltHeight: 70,
     assignments: { bg: "A", accent: "B", solid: "C", sashing: "D" } as Record<string, FabricKey>,
   };
   // 5×6 = 30 blocks. Sashing = 4×6 + 5×5 = 49 strips at 2.5" × 10.5".
@@ -2243,14 +2243,14 @@ console.log("\n=== Checkerboard: 50×65, 12\" block, no sashing ===");
   check("CB D cut", D.pieces[0].w, innerCut);
 }
 
-console.log("\n=== Checkerboard: 50×65, 12\" block, 2\" sashing ===");
+console.log("\n=== Checkerboard: 54×68 (4 × 5 blocks with sashing inside), 12\" block, 2\" sashing ===");
 {
   const s = {
     ...base(),
     pattern: "checkerboard" as const,
     blockSize: 12,
     borderWidth: 0,
-    sashingWidth: 2,
+    sashingWidth: 2, quiltWidth: 54, quiltHeight: 68,
     assignments: { outerA: "A", outerB: "B", innerC: "C", innerD: "D", sashing: "E" } as Record<string, FabricKey>,
   };
   // 4×5=20 blocks. vSash=(4-1)*5=15, hSash=(5-1)*4=16, total=31 strips at 2.5"×12.5".
@@ -2360,14 +2360,14 @@ console.log("\n=== Alaska Homestead: 48×60, 12\" block, no sashing/border ===")
   check("Alaska C centre cut", cCentre.w, 4.5);
 }
 
-console.log("\n=== Alaska Homestead: 50×65, 10\" block, 2\" sashing ===");
+console.log("\n=== Alaska Homestead: 58×70 (5 × 6 blocks with sashing inside), 10\" block, 2\" sashing ===");
 {
   const s = {
     ...base(),
     pattern: "alaska-homestead" as const,
     blockSize: 10,
     borderWidth: 0,
-    sashingWidth: 2,
+    sashingWidth: 2, quiltWidth: 58, quiltHeight: 70,
     assignments: { bg: "A", points: "B", accent: "C", sashing: "D" } as Record<string, FabricKey>,
   };
   // across=floor(50/10)=5, down=floor(65/10)=6 → 30 blocks.
@@ -2448,7 +2448,7 @@ console.log("\n=== Blazing Arrows: 50×65, 10\" block, 2\" sashing, 5 blocks (od
   check("Blazing(3) A goose large cut", A.pieces.find(p => /top\/bottom arrows/.test(p.label))!.w, 6.25);
   check("Blazing(3) A QST cut", A.pieces.find(p => /Hourglass/.test(p.label))!.w, 6.25);
 
-  const s2 = { ...s, sashingWidth: 2, assignments: { arrow: "A", bg: "B", sashing: "C" } as Record<string, FabricKey> };
+  const s2 = { ...s, quiltWidth: 34, sashingWidth: 2, assignments: { arrow: "A", bg: "B", sashing: "C" } as Record<string, FabricKey> };
   const r2 = calculateYardage(s2);
   const C = r2.fabrics.find(f => f.fabric === "C")!;
   // vertical = (3-1)*1 = 2, horizontal = (1-1)*3 = 0 → 2 strips at 2.5" × 10.5".
@@ -2502,7 +2502,7 @@ console.log("\n=== Apple Pie: 9\" block, odd block count, with sashing ===");
   const s = {
     ...base(),
     pattern: "apple-pie" as const,
-    quiltWidth: 27,
+    quiltWidth: 31,
     quiltHeight: 9,
     blockSize: 9,
     borderWidth: 0,
@@ -2567,7 +2567,7 @@ console.log("\n=== Album Cross: 9\" block, odd block count, with sashing ===");
   const s = {
     ...base(),
     pattern: "album-cross" as const,
-    quiltWidth: 27,
+    quiltWidth: 31,
     quiltHeight: 9,
     blockSize: 9,
     borderWidth: 0,
@@ -3966,6 +3966,29 @@ console.log("\n=== Farmer's Daughter: dimensions, three quilts, merges, pressing
   check("FD sashing inches",inch(sash,"A"),17.5); check("FD border inches",inch(sash,"C"),17.5);
   const whole=make(50,1,1,{assignments:{points:"D",accent:"D"}}),centre=make(75,1,1,{assignments:{accent:"D"}});
   check("FD oversize whole lengthwise",inch(whole,"D"),50.5); check("FD oversize centre lengthwise plus singles",inch(centre,"D"),138.5);
+}
+
+console.log("\n=== Sashing fits inside the chosen size: Queen Nine Patch, 12\" blocks, 2\" sashing ===");
+{
+  // Queen 80×95. across=floor((80+2)/14)=5, down=floor((95+2)/14)=6 → 30 blocks
+  // (the Size page and Results heading), not floor(80/12)×floor(95/12)=6×7=42.
+  const r = calculateYardage({ ...base(), pattern: "nine-patch", quiltWidth: 80, quiltHeight: 95, sizePreset: "queen", blockSize: 12, sashingWidth: 2 });
+  const f = (k: FabricKey) => r.fabrics.find(x => x.fabric === k)!;
+  check("Queen 9P blocks across", r.grid?.blocksAcross ?? 0, 5);
+  check("Queen 9P blocks down", r.grid?.blocksDown ?? 0, 6);
+  // A: 5 squares × 30 = 150 at 4.5"; 9 per 42.5" strip → 17 strips × 4.5 = 76.5".
+  check("Queen 9P A count", f("A").pieces[0].count, 150);
+  check("Queen 9P A inches", f("A").totalInches, 76.5);
+  // B: 4 × 30 = 120 → 14 strips × 4.5 = 63".
+  check("Queen 9P B count", f("B").pieces[0].count, 120);
+  check("Queen 9P B inches", f("B").totalInches, 63);
+  // Sashing: 4×6 vertical + 5×5 horizontal = 49 at 2.5 × 12.5; 3 per strip → 17 strips × 2.5 = 42.5".
+  check("Queen 9P sashing strips", f("C").pieces[0].count, 49);
+  check("Queen 9P sashing inches", f("C").totalInches, 42.5);
+  // Summer Winds used to ignore its sashing setting altogether.
+  const sw = calculateYardage({ ...base(), pattern: "summer-winds", quiltWidth: 40, quiltHeight: 40, blockSize: 12, sashingWidth: 2 });
+  check("Summer Winds sashed blocks", (sw.grid?.blocksAcross ?? 0) * (sw.grid?.blocksDown ?? 0), 9);
+  check("Summer Winds sashing strips", sw.fabrics.find(x => x.fabric === "E")?.pieces.find(p => /Sashing/.test(p.label))?.count ?? 0, 12);
 }
 
 if (failures.length === 0) {
