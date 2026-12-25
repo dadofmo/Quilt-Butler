@@ -129,7 +129,7 @@ export function UnlockModal({ open, onOpenChange, onUnlocked }: Props) {
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-md max-h-[90vh] overflow-y-auto">
         <DialogHeader>
-          <DialogTitle className="text-2xl">Unlock all quilt patterns</DialogTitle>
+          <DialogTitle className="text-2xl">Unlock everything in QuiltButler</DialogTitle>
           <DialogDescription>
             One-time payment. Lifetime access — use your license key on up to 3 devices.
           </DialogDescription>
@@ -150,13 +150,13 @@ export function UnlockModal({ open, onOpenChange, onUnlocked }: Props) {
             </div>
 
             <ul className="space-y-2 text-sm text-foreground">
-              <li className="flex gap-2"><span aria-hidden>✓</span> Every quilt pattern, now and forever</li>
-              <li className="flex gap-2"><span aria-hidden>✓</span> Exact yardage, cutting diagrams, cost estimates</li>
+              <li className="flex gap-2"><span aria-hidden>✓</span> All 100+ quilt patterns, now and forever</li>
+              <li className="flex gap-2"><span aria-hidden>✓</span> Design Your Own Block — draw your own blocks and get exact yardage, cutting list and sewing steps</li>
               <li className="flex gap-2"><span aria-hidden>✓</span> All future patterns added at no extra cost</li>
             </ul>
 
             <Button onClick={handleUnlock} disabled={loading || keyLoading} size="lg" className="mt-2 w-full">
-              {loading ? "Opening checkout…" : "Unlock all patterns"}
+              {loading ? "Opening checkout…" : "Unlock everything"}
             </Button>
 
             <div className="mt-2 border-t pt-3">
