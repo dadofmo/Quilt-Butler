@@ -6,6 +6,7 @@ const DesignBlockPage = lazy(() => import("./pages/DesignBlockPage"));
 const SizePage = lazy(() => import("./pages/SizePage"));
 const FabricsPage = lazy(() => import("./pages/FabricsPage"));
 const ResultsPage = lazy(() => import("./pages/ResultsPage"));
+const StashPage = lazy(() => import("./pages/StashPage"));
 const TermsPage = lazy(() => import("./pages/TermsPage"));
 const PrivacyPage = lazy(() => import("./pages/PrivacyPage"));
 const BlogIndexPage = lazy(() => import("./pages/BlogIndexPage"));
@@ -70,6 +71,7 @@ export default function App() {
             <Route path="/size" element={<SizePage />} />
             <Route path="/fabrics" element={<FabricsPage />} />
             <Route path="/results" element={<ResultsPage />} />
+            <Route path="/stash" element={<StashPage />} />
             <Route path="/terms" element={<TermsPage />} />
             <Route path="/privacy" element={<PrivacyPage />} />
             <Route path="/blog" element={<BlogIndexPage />} />

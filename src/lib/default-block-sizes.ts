@@ -23,6 +23,7 @@ const BLOCK_SIZE_OVERRIDES: Partial<Record<PatternId, number>> = {
   "four-x-star": 10,
   "wishing-ring": 10,
   "domino-chicken-foot": 10,
+  "bird-nest": 10,
   // Seven-by-seven grids: 2" units.
   "country-roads": 14,
   "walls-of-jericho": 14,

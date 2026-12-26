@@ -10,6 +10,7 @@ import { stringBlockDimensions, stringBlockRulerFriendly } from "/dev-server/src
 import { rattanDiamondsDimensions } from "/dev-server/src/lib/rattan-diamonds";
 import type { PlannerState, FabricKey } from "/dev-server/src/lib/planner-store";
 import { rotateDesign, type CustomBlockDesign, type CustomCell } from "/dev-server/src/lib/custom-block";
+import { checkPattern } from "/dev-server/src/lib/stash-fit";
 
 function base(): PlannerState {
   return {
@@ -3989,6 +3990,29 @@ console.log("\n=== Sashing fits inside the chosen size: Queen Nine Patch, 12\" b
   const sw = calculateYardage({ ...base(), pattern: "summer-winds", quiltWidth: 40, quiltHeight: 40, blockSize: 12, sashingWidth: 2 });
   check("Summer Winds sashed blocks", (sw.grid?.blocksAcross ?? 0) * (sw.grid?.blocksDown ?? 0), 9);
   check("Summer Winds sashing strips", sw.fabrics.find(x => x.fabric === "E")?.pieces.find(p => /Sashing/.test(p.label))?.count ?? 0, 12);
+}
+
+// =========================================================================
+console.log("\n=== Stash check: Nine Patch from owned fabric (usable inches, no selvage taken off) ===");
+{
+  // 12" blocks, 4 1/2" squares, 42 1/2" usable -> 9 squares a strip.
+  // Queen 6 x 7 = 42 blocks: A 210 squares = 24 strips = 108"; B 168 = 19 strips = 85 1/2".
+  const fits = checkPattern("nine-patch", [{ key: "A", width: 42.5, length: 108 }, { key: "B", width: 42.5, length: 85.5 }])!;
+  check("Stash 9P fits Queen", fits.fit?.sizeKey === "queen" ? 1 : 0, 1);
+  check("Stash 9P Queen A need", fits.fit!.fabrics[0].need, 108);
+  check("Stash 9P Queen B need", fits.fit!.fabrics[1].need, 85.5);
+  // A quarter inch less of B: Twin (5 x 6 = 30 blocks; A 150 = 17 strips = 76 1/2", B 120 = 14 strips = 63").
+  const short = checkPattern("nine-patch", [{ key: "A", width: 42.5, length: 108 }, { key: "B", width: 42.5, length: 85.25 }])!;
+  check("Stash 9P quarter inch short fits Twin", short.fit?.sizeKey === "twin" ? 1 : 0, 1);
+  check("Stash 9P Twin A need", short.fit!.fabrics[0].need, 76.5);
+  check("Stash 9P Twin B need", short.fit!.fabrics[1].need, 63);
+  check("Stash 9P Queen shortfall of B", short.almost!.fabrics[1].short, 0.25);
+  // An 18" wide piece: 4 squares a strip, Twin's 120 B squares = 30 strips = 135".
+  const narrow = checkPattern("nine-patch", [{ key: "A", width: 42.5, length: 76.5 }, { key: "B", width: 18, length: 135 }], undefined, { A: "A", B: "B" })!;
+  check("Stash 9P 18in-wide B need", narrow.fit!.fabrics[1].need, 135);
+  // A 4" wide piece cannot give a 4 1/2" square either way round.
+  const tooNarrow = checkPattern("nine-patch", [{ key: "A", width: 4, length: 400 }, { key: "B", width: 42.5, length: 400 }])!;
+  check("Stash 9P too narrow piece", tooNarrow.almost!.fabrics.find(f => f.fabric === "A")!.tooNarrowFor ?? 0, 4.5);
 }
 
 if (failures.length === 0) {

@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { useNavigate, useSearchParams } from "react-router-dom";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { Helmet } from "react-helmet-async";
 import { StepShell } from "@/components/StepShell";
 import { PatternThumb } from "@/components/PatternThumb";
@@ -7,7 +7,7 @@ import { PATTERNS, CUSTOM_BLOCK_ID, getPattern } from "@/lib/patterns";
 import { setPlanner } from "@/lib/planner-store";
 import { UnlockModal } from "@/components/UnlockModal";
 import { isUnlocked } from "@/lib/license";
-import { Lock } from "lucide-react";
+import { Lock, Scissors } from "lucide-react";
 import { PatternFilterBar } from "@/components/PatternFilterBar";
 import {
   EMPTY_FILTERS,
@@ -157,6 +157,27 @@ function PatternPickerInner() {
           </span>
         )}
       </button>
+
+      {/* Reverse check — start from the fabric already owned. Also outside
+          the grid, so Nine Patch stays the first tile. */}
+      <Link
+        to="/stash"
+        className="border-primary/60 bg-primary/5 hover:border-primary relative mt-3 flex w-full items-center gap-4 rounded-xl border-2 border-dashed p-4 text-left transition-colors"
+      >
+        <span className="bg-background flex h-14 w-14 shrink-0 items-center justify-center rounded-lg border-2 border-border" aria-hidden>
+          <Scissors className="h-6 w-6 text-foreground" />
+        </span>
+        <span>
+          <span className="text-foreground block text-base font-semibold">
+            What can I make with my fabric?
+          </span>
+          <span className="text-muted-foreground block text-sm leading-snug">
+            Already have fabric? Enter the pieces you own and see which quilts
+            you can finish, the largest size that fits, and what you are short
+            for the next size up.
+          </span>
+        </span>
+      </Link>
 
       <PatternFilterBar
         state={filters}

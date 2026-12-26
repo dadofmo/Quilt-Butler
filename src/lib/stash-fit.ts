@@ -247,6 +247,12 @@ function place(
       const p = at(f, o, o.across);
       if (!best || score(p) < score(best) - EPS) best = p;
     }
+    // Short only because the piece's own short side is smaller than a cut the
+    // colour needs: more length would not help, so call it too narrow.
+    if (best && best.short > 0 && !best.tooNarrowFor && best.req) {
+      const smallest = Math.max(0, ...best.req.pieces.filter((p) => p.label !== "Border strips").map((p) => Math.min(p.w, p.h)));
+      if (Math.min(f.width, f.length) + EPS < smallest) best = { ...best, tooNarrowFor: smallest };
+    }
     out.set(f.key, best!);
   }
   return used.map((f) => out.get(f.key)!);
