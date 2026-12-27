@@ -1,13 +1,25 @@
 import { useDeferredValue, useMemo, useRef, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { Helmet } from "react-helmet-async";
-import { ArrowLeft, ArrowLeftRight, Camera, Lock, Plus, X } from "lucide-react";
+import { ArrowLeft, ArrowLeftRight, ArrowRight, Camera, Lock, Plus, X } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
+import { UnlockModal } from "@/components/UnlockModal";
+import { getPattern } from "@/lib/patterns";
 import { PatternThumb } from "@/components/PatternThumb";
 import { prepareFabricPhoto } from "@/lib/fabric-photo";
 import { isUnlocked } from "@/lib/license";
-import { FABRIC_COLORS, type FabricKey } from "@/lib/planner-store";
+import { FABRIC_COLORS, setPlanner, usePlanner, type FabricKey } from "@/lib/planner-store";
 import {
   MAX_STASH_FABRICS,
   STASH_BORDER_WIDTH,
@@ -15,6 +27,7 @@ import {
   almostText,
   checkAllPatterns,
   inchesText,
+  stashPlannerPatch,
   usableStash,
   type Pairing,
   type PatternCheck,
@@ -171,8 +184,8 @@ function sizeLine(c: SizeCheck) {
 }
 
 function ResultCard({
-  check, photos, stashKeys, sashingOn,
-}: { check: PatternCheck; photos: Photos; stashKeys: FabricKey[]; sashingOn: boolean }) {
+  check, photos, stashKeys, sashingOn, onOpen,
+}: { check: PatternCheck; photos: Photos; stashKeys: FabricKey[]; sashingOn: boolean; onOpen: (check: PatternCheck) => void }) {
   const [editing, setEditing] = useState(false);
   const shown = check.fit ?? check.almost!;
   const pairing = shown.pairing;
@@ -289,6 +302,16 @@ function ResultCard({
           </button>
         )}
       </div>
+      {check.fit && (
+        <button
+          type="button"
+          onClick={() => onOpen(check)}
+          aria-label={`Plan ${check.name} in ${check.fit.label} size`}
+          className="bg-primary text-primary-foreground hover:bg-primary/90 mt-3 inline-flex w-full items-center justify-center gap-2 rounded-xl px-4 py-3 text-base font-semibold shadow-sm transition-colors sm:w-auto"
+        >
+          {locked && <Lock className="h-4 w-4" aria-hidden />} Plan this {check.fit.label} quilt <ArrowRight className="h-4 w-4" aria-hidden />
+        </button>
+      )}
     </li>
   );
 }
@@ -316,6 +339,28 @@ export default function StashPage() {
           ),
     [fabrics, deferred.sashingOn, deferred.borderOn, sashingFabric, borderFabric, deferred.overrides],
   );
+
+  const planner = usePlanner();
+  const navigate = useNavigate();
+  const [unlockFor, setUnlockFor] = useState<PatternCheck | null>(null);
+  const [replaceWith, setReplaceWith] = useState<PatternCheck | null>(null);
+
+  // Opening a result: the pattern, size, block size, sashing, border, fabric
+  // choices, piece sizes and pictures all go to the planner together.
+  const openInPlanner = (check: PatternCheck) => {
+    if (!check.fit) return;
+    setPlanner(stashPlannerPatch(check.fit, check.pattern, stashFabrics(stash.entries), photos, planner.fabricWidth));
+    navigate("/size");
+  };
+  const afterUnlock = (check: PatternCheck) => {
+    if (planner.pattern) setReplaceWith(check);
+    else openInPlanner(check);
+  };
+  const onOpen = (check: PatternCheck) => {
+    if (!isUnlocked(check.pattern)) setUnlockFor(check);
+    else afterUnlock(check);
+  };
+  const inProgressName = planner.pattern ? getPattern(planner.pattern)?.name ?? "quilt" : "";
 
   const fits = checks.filter((c) => c.status === "fits");
   const close = checks.filter((c) => c.status === "almost");
@@ -352,7 +397,8 @@ export default function StashPage() {
           <h2 id="stash-fabrics" className="text-foreground text-lg font-semibold">Your fabric</h2>
           <p className="text-muted-foreground mt-1 text-sm">
             Measure the usable fabric, without the selvage edges. Any size works — a fat quarter is 18 × 21.
-            Sizes are remembered on this device. Pictures last only for this visit and are never uploaded.
+            Sizes are remembered on this device. Pictures are never uploaded and last only for this visit, unless you
+            open a quilt in the planner, which keeps its pictures on this device.
           </p>
           <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
             {stash.entries.map((e, i) => (
@@ -436,13 +482,46 @@ export default function StashPage() {
               )}
               <ul className="mt-4 space-y-3">
                 {[...fits, ...close].map((c) => (
-                  <ResultCard key={c.pattern} check={c} photos={photos} stashKeys={stashKeys} sashingOn={deferred.sashingOn} />
+                  <ResultCard key={c.pattern} check={c} photos={photos} stashKeys={stashKeys} sashingOn={deferred.sashingOn} onOpen={onOpen} />
                 ))}
               </ul>
             </>
           )}
         </section>
       </main>
+
+      <UnlockModal
+        open={unlockFor !== null}
+        onOpenChange={(o) => { if (!o) setUnlockFor(null); }}
+        onUnlocked={() => {
+          const check = unlockFor;
+          setUnlockFor(null);
+          if (check) afterUnlock(check);
+        }}
+      />
+      <AlertDialog open={replaceWith !== null} onOpenChange={(o) => { if (!o) setReplaceWith(null); }}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Replace the quilt you have open?</AlertDialogTitle>
+            <AlertDialogDescription>
+              You have a {inProgressName} quilt open in the planner. Opening this one replaces its pattern, size and
+              fabric choices{replaceWith?.fit ? ` with ${replaceWith.name} in ${replaceWith.fit.label} size` : ""}.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Keep my quilt</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={() => {
+                const check = replaceWith;
+                setReplaceWith(null);
+                if (check) openInPlanner(check);
+              }}
+            >
+              Replace it
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }

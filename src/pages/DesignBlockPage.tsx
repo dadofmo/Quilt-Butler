@@ -86,7 +86,7 @@ function DesignBlockInner() {
       if (sec.id === "border") return;
       assignments[sec.id] = sec.defaultFabric;
     });
-    setPlanner({ pattern: CUSTOM_BLOCK_ID, assignments });
+    setPlanner({ pattern: CUSTOM_BLOCK_ID, assignments, stash: null });
   }, [planner.pattern]);
 
   const [which, setWhich] = useState<"A" | "B">("A");

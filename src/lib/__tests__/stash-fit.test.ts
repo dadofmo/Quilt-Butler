@@ -5,7 +5,7 @@ import { DEFAULT_PLANNER_STATE, type FabricKey, type PatternId } from "@/lib/pla
 import { defaultBlockSize } from "@/lib/default-block-sizes";
 import {
   STASH_BORDER_WIDTH, STASH_SASHING_WIDTH, almostText, checkAllPatterns, checkPattern, clearStashCache,
-  shortfallPhrases, stashQuiltSettings, type StashFabric,
+  planYardage, shortfallPhrases, stashPlannerPatch, stashQuiltSettings, yardsToBuy, type StashFabric,
 } from "@/lib/stash-fit";
 
 const fab = (key: FabricKey, width: number, length: number): StashFabric => ({ key, width, length });
@@ -183,5 +183,95 @@ describe("default block sizes", () => {
     const all = cuts(id);
     expect(all.length).toBeGreaterThan(0);
     for (const v of all) expect(Math.abs(v * 8 - Math.round(v * 8)), `${id} ${v}`).toBeLessThan(1e-6);
+  });
+});
+
+describe("opening a stash result in the planner", () => {
+  const TWIN = [fab("A", 42.5, 108), fab("B", 42.5, 85.25)];
+  const open = (stash = TWIN, options = { sashingFabric: null as FabricKey | null, borderFabric: null as FabricKey | null }) => {
+    const check = checkPattern("nine-patch", stash, options)!;
+    return { check, patch: stashPlannerPatch(check.fit!, "nine-patch", stash, { A: "data:image/jpeg;base64,AAAA" }, 0) };
+  };
+
+  it("leaves an ordinary quilt exactly as the calculator gives it", () => {
+    for (const id of ["nine-patch", "farmers-daughter"] as PatternId[]) {
+      const assignments: Record<string, FabricKey> = {};
+      getPattern(id)!.sections.forEach((sec) => { assignments[sec.id] = sec.defaultFabric; });
+      const s = { ...DEFAULT_PLANNER_STATE, pattern: id, quiltWidth: 60, quiltHeight: 80, blockSize: 10, fabricWidth: 44, borderWidth: 3, assignments };
+      expect(planYardage(s)).toEqual(calculateYardage(s));
+      expect(planYardage({ ...s, stash: {} })).toEqual(calculateYardage(s));
+    }
+  });
+
+  it("fills in the pattern, size, block size, fabric choices, piece sizes and pictures", () => {
+    const { check, patch } = open();
+    expect(check.fit!.sizeKey).toBe("twin");
+    expect(patch).toMatchObject({
+      pattern: "nine-patch", sizePreset: "twin", quiltWidth: 60, quiltHeight: 80, blockSize: 12,
+      sashingWidth: 0, borderWidth: 0, safetyBuffer: false, fabricSource: "yardage", fabricWidth: 44,
+      assignments: check.fit!.assignments,
+      fabricPhotos: { A: "data:image/jpeg;base64,AAAA" },
+      stash: { A: { width: 42.5, length: 108 }, B: { width: 42.5, length: 85.25 } },
+    });
+  });
+
+  it("carries sashing and border with their fabrics", () => {
+    const big = [fab("A", 42.5, 400), fab("B", 42.5, 400)];
+    const { patch } = open(big, { sashingFabric: "A", borderFabric: "B" });
+    expect(patch.sashingWidth).toBe(STASH_SASHING_WIDTH);
+    expect(patch.borderWidth).toBe(STASH_BORDER_WIDTH);
+    expect(patch.assignments).toMatchObject({ sashing: "A", border: "B" });
+  });
+
+  it("cuts each fabric from its own piece, with nothing to buy when it fits", () => {
+    const { patch } = open();
+    const plan = planYardage({ ...DEFAULT_PLANNER_STATE, ...patch });
+    const a = plan.fabrics.find((f) => f.fabric === "A")!;
+    const b = plan.fabrics.find((f) => f.fabric === "B")!;
+    // Twin: A 17 strips of 4 1/2" = 76 1/2"; B 14 strips = 63" — at the piece's 42 1/2", not the 44" bolt.
+    expect(a.totalInches).toBe(76.5);
+    expect(b.totalInches).toBe(63);
+    expect(a.stash).toMatchObject({ width: 42.5, length: 108, across: 42.5, along: 108, short: 0 });
+    expect(yardsToBuy(a)).toBe(0);
+    expect(yardsToBuy(b)).toBe(0);
+  });
+
+  it("cuts every piece in the direction the stash check chose", () => {
+    const stash = [fab("A", 42.5, 85.5), fab("B", 108, 42.5)];
+    const { check, patch } = open(stash);
+    const plan = planYardage({ ...DEFAULT_PLANNER_STATE, ...patch });
+    for (const f of check.fit!.fabrics) {
+      const req = plan.fabrics.find((r) => r.fabric === f.fabric)!;
+      expect(req.stash).toMatchObject({ across: f.across, along: f.along, short: 0 });
+      expect(req.totalInches).toBe(f.need);
+    }
+    expect(plan.fabrics.find((r) => r.fabric === "B")!.stash!.across).toBe(108);
+  });
+
+  it("charges only for the shortfall when the quilter makes the quilt bigger", () => {
+    const { patch } = open();
+    const plan = planYardage({ ...DEFAULT_PLANNER_STATE, ...patch, sizePreset: "queen", quiltWidth: 80, quiltHeight: 95 });
+    const a = plan.fabrics.find((f) => f.fabric === "A")!;
+    const b = plan.fabrics.find((f) => f.fabric === "B")!;
+    expect(a.stash!.short).toBe(0);
+    expect(b.stash!.short).toBeCloseTo(0.25, 6); // Queen needs 85 1/2", the piece is 85 1/4"
+    expect(yardsToBuy(a)).toBe(0);
+    expect(yardsToBuy(b)).toBe(0.25);
+  });
+
+  it("buys the whole amount off the bolt when a piece is too narrow", () => {
+    const { patch } = open();
+    const s = { ...DEFAULT_PLANNER_STATE, ...patch, stash: { A: { width: 42.5, length: 108 }, B: { width: 4, length: 400 } } };
+    const b = planYardage(s).fabrics.find((f) => f.fabric === "B")!;
+    expect(b.stash!.tooNarrowFor).toBe(4.5);
+    expect(yardsToBuy(b)).toBe(calculateYardage({ ...s, stash: null }).fabrics.find((f) => f.fabric === "B")!.yards);
+  });
+
+  it("uses bolt yardage for a fabric the quilter did not enter", () => {
+    const { patch } = open();
+    const s = { ...DEFAULT_PLANNER_STATE, ...patch, assignments: { ...patch.assignments!, border: "C" as FabricKey }, borderWidth: 3 };
+    const c = planYardage(s).fabrics.find((f) => f.fabric === "C")!;
+    expect(c.stash).toBeUndefined();
+    expect(yardsToBuy(c)).toBe(c.yards);
   });
 });

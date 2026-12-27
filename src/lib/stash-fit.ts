@@ -601,7 +601,7 @@ export function planYardage(s: PlannerState): CalcResult {
       ...p.req,
       stash: {
         width: p.fabric.width, length: p.fabric.length, across: p.runWidth, along: p.along,
-        short: p.short, tooNarrowFor: p.tooNarrowFor,
+        short: p.short, tooNarrowFor: p.tooNarrowFor, boltYards: f.yards,
       },
     };
   });
@@ -624,6 +624,24 @@ export function planYardage(s: PlannerState): CalcResult {
         return [STASH_STRIP_NOTE];
       });
   return { ...base, ...(linkedRun ? { pressPlanMap: linkedRun.pressPlanMap } : {}), fabrics, notes };
+}
+
+/** "18" × 21"" — a stash piece as the quilter entered it. */
+export function stashPieceText(piece: { width: number; length: number }): string {
+  return `${inchesText(piece.width)} × ${inchesText(piece.length)}`;
+}
+
+/**
+ * Yards still to buy for one fabric in the planner. A fabric the quilter owns
+ * enough of costs nothing; a short one needs its shortfall (to the next
+ * quarter yard); one that is too narrow has to be bought whole.
+ */
+export function yardsToBuy(req: FabricRequirement): number {
+  const st = req.stash;
+  if (!st) return req.yards;
+  if (st.tooNarrowFor) return st.boltYards;
+  if (st.short <= 0) return 0;
+  return Math.max(1, Math.ceil(st.short / 9 - 1e-6)) / 4;
 }
 
 /** Planner settings that open a stash result in the planner. */
@@ -656,6 +674,8 @@ export function stashPlannerPatch(
     fabricSource: "yardage",
     alternateBlocks: false,
     blockLayout: "straight",
+    // The stash check compares exact inches, so the planner opens the same way.
+    safetyBuffer: false,
     // Backing, batting and binding still come off a bolt.
     fabricWidth: currentFabricWidth > 0 ? currentFabricWidth : 44,
     assignments: check.assignments,

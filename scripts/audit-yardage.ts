@@ -10,7 +10,8 @@ import { stringBlockDimensions, stringBlockRulerFriendly } from "/dev-server/src
 import { rattanDiamondsDimensions } from "/dev-server/src/lib/rattan-diamonds";
 import type { PlannerState, FabricKey } from "/dev-server/src/lib/planner-store";
 import { rotateDesign, type CustomBlockDesign, type CustomCell } from "/dev-server/src/lib/custom-block";
-import { checkPattern } from "/dev-server/src/lib/stash-fit";
+import { checkPattern, planYardage, stashPlannerPatch, yardsToBuy } from "/dev-server/src/lib/stash-fit";
+import { DEFAULT_PLANNER_STATE } from "/dev-server/src/lib/planner-store";
 
 function base(): PlannerState {
   return {
@@ -4013,6 +4014,21 @@ console.log("\n=== Stash check: Nine Patch from owned fabric (usable inches, no 
   // A 4" wide piece cannot give a 4 1/2" square either way round.
   const tooNarrow = checkPattern("nine-patch", [{ key: "A", width: 4, length: 400 }, { key: "B", width: 42.5, length: 400 }])!;
   check("Stash 9P too narrow piece", tooNarrow.almost!.fabrics.find(f => f.fabric === "A")!.tooNarrowFor ?? 0, 4.5);
+
+  // Opened in the planner: the same Twin cuts, from each piece at its own 42 1/2" (not the 44" bolt).
+  const twinStash = [{ key: "A" as FabricKey, width: 42.5, length: 108 }, { key: "B" as FabricKey, width: 42.5, length: 85.25 }];
+  const opened = { ...DEFAULT_PLANNER_STATE, ...stashPlannerPatch(short.fit!, "nine-patch", twinStash, {}, 0) };
+  const plan = planYardage(opened);
+  check("Stash planner Twin A inches", plan.fabrics.find(f => f.fabric === "A")!.totalInches, 76.5);
+  check("Stash planner Twin B inches", plan.fabrics.find(f => f.fabric === "B")!.totalInches, 63);
+  check("Stash planner Twin nothing to buy", yardsToBuy(plan.fabrics[0]) + yardsToBuy(plan.fabrics[1]), 0);
+  // Enlarged to Queen in the planner: B needs 85 1/2" of an 85 1/4" piece -> 1/4 yd to buy, A none.
+  const bigger = planYardage({ ...opened, sizePreset: "queen", quiltWidth: 80, quiltHeight: 95 });
+  check("Stash planner Queen B to buy (yd)", yardsToBuy(bigger.fabrics.find(f => f.fabric === "B")!), 0.25);
+  check("Stash planner Queen A to buy (yd)", yardsToBuy(bigger.fabrics.find(f => f.fabric === "A")!), 0);
+  // Without stash sizes the planner is the plain calculator.
+  const plain = { ...opened, stash: null };
+  check("Planner without stash equals calculator", JSON.stringify(planYardage(plain)) === JSON.stringify(calculateYardage(plain)) ? 1 : 0, 1);
 }
 
 if (failures.length === 0) {

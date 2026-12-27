@@ -529,6 +529,12 @@ function SizeStepInner() {
               selvage. Common quilting widths: <strong>42&quot; or 44&quot;</strong>. For
               backing fabric on large quilts: <strong>108&quot;</strong>. All cutting math will use this value.
             </p>
+            {planner.stash && (
+              <p className="text-foreground mt-2 rounded-md border border-border bg-muted/40 px-3 py-2 text-xs leading-snug" data-testid="stash-width-note">
+                This quilt top is cut from the fabric you entered under &ldquo;What can I make?&rdquo;, each piece at its own size.
+                The width here is only used for backing and binding.
+              </p>
+            )}
             {fabricWidthText.trim() !== "" && !fabricWidthValid && (
               <p className="text-destructive mt-2 text-sm font-medium">
                 Please enter a positive number of inches (e.g. 44, 54, 60).

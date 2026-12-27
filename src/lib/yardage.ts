@@ -83,6 +83,8 @@ export interface FabricRequirement {
     short: number;
     /** Longest piece that does not fit across the fabric either way, if any. */
     tooNarrowFor?: number;
+    /** What the same cuts would take off the planner's bolt, in yards. */
+    boltYards: number;
   };
 }
 

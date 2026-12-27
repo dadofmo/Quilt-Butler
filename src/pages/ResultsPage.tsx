@@ -4,8 +4,9 @@ import { StepShell } from "@/components/StepShell";
 import { PrintBlockLegend } from "@/components/PrintBlockLegend";
 import { FABRIC_COLORS, FABRIC_LABELS, setPlanner, usePlanner, type FabricKey } from "@/lib/planner-store";
 import { fabricBackgroundStyle } from "@/lib/fabric-fill";
+import { inchesText, planYardage, stashPieceText, yardsToBuy } from "@/lib/stash-fit";
 import { getPattern, getEffectiveBorderDefault, patternHasSashingSection } from "@/lib/patterns";
-import { calculateYardage, computePrecutPlan, computeFatQuarterPlan, describePieceShape, describePieceSet, piecesPerStrip, usableFabricWidth, JELLY_ROLL_USABLE_LENGTH, type FabricRequirement, type MaterialsRequirement, type PrecutPlan, type FatQuarterPlan } from "@/lib/yardage";
+import { SELVAGE_TRIM, computePrecutPlan, computeFatQuarterPlan, describePieceShape, describePieceSet, piecesPerStrip, usableFabricWidth, JELLY_ROLL_USABLE_LENGTH, type FabricRequirement, type MaterialsRequirement, type PrecutPlan, type FatQuarterPlan } from "@/lib/yardage";
 import { Printer } from "lucide-react";
 import { ArtSquareTemplateDownload } from "@/components/ArtSquareTemplateDownload";
 import { AlbumFivePatchTemplateDownload } from "@/components/AlbumFivePatchTemplateDownload";
@@ -54,7 +55,10 @@ function ResultsStepInner() {
     );
   }
 
-  const result = calculateYardage(planner);
+  // An ordinary quilt comes back exactly as calculateYardage gives it; a
+  // quilt opened from the stash check has each fabric cut from its own piece.
+  const result = planYardage(planner);
+  const fromStash = !result.unsupported && result.fabrics.some((f) => f.stash);
 
   const precut = computePrecutPlan(planner);
   const fqPlan = computeFatQuarterPlan(planner);
@@ -171,13 +175,20 @@ function ResultsStepInner() {
           )}
 
           <Section title="Fabric summary">
+            {fromStash && (
+              <p className="text-foreground mb-3 rounded-xl border-2 border-primary/30 bg-accent/40 px-4 py-3 text-sm leading-relaxed" data-testid="stash-plan-note">
+                <strong>Cut from your own fabric.</strong> This plan uses the pieces you entered under &ldquo;What can I make?&rdquo;,
+                each one cut at its own size with no selvage trim taken off. Backing, batting and binding are not part of your
+                fabric check and are listed separately below.
+              </p>
+            )}
             <div className="bg-card overflow-hidden rounded-xl border-2 border-border">
               <table className="w-full text-base">
                 <thead className="bg-muted/60">
                   <tr className="text-left">
                     <th className="px-4 py-3 font-semibold">Fabric</th>
                     <th className="px-4 py-3 font-semibold">Used for</th>
-                    <th className="px-4 py-3 text-right font-semibold">Yardage</th>
+                    <th className="px-4 py-3 text-right font-semibold">{fromStash ? "Fabric needed" : "Yardage"}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -195,7 +206,19 @@ function ResultsStepInner() {
                       <td className="text-muted-foreground px-4 py-3 text-sm">
                         {f.pieces.map((p) => p.label.replace("||", " — ")).join(", ")}
                       </td>
-                      <td className="px-4 py-3 text-right font-semibold">{f.yards} yd</td>
+                      {f.stash ? (
+                        <td className="px-4 py-3 text-right text-sm" data-testid={`stash-summary-${f.fabric}`}>
+                          <span className="font-semibold">{inchesText(f.totalInches, true)}</span>
+                          <span className="text-muted-foreground block">from your {stashPieceText(f.stash)} piece</span>
+                          {f.stash.tooNarrowFor ? (
+                            <span className="text-destructive block font-medium">Too narrow for the {inchesText(f.stash.tooNarrowFor)} pieces</span>
+                          ) : f.stash.short > 0 ? (
+                            <span className="text-destructive block font-medium">{inchesText(f.stash.short, true)} short</span>
+                          ) : null}
+                        </td>
+                      ) : (
+                        <td className="px-4 py-3 text-right font-semibold">{f.yards} yd</td>
+                      )}
                     </tr>
                   ))}
                 </tbody>
@@ -540,7 +563,12 @@ function ShoppingList({
     // One jelly roll covers all fabrics — single shopping line.
     lines.push({ id: "jelly-roll", qty: 1, unit: "roll" });
   }
-  for (const f of fabrics) lines.push({ id: `fabric-${f.fabric}`, qty: f.yards, unit: "yd" });
+  // One set of quantities for both the rows and the total: fabric the
+  // quilter already owns is never charged for.
+  const buy = new Map(fabrics.map((f) => [f.fabric, yardsToBuy(f)] as const));
+  for (const f of fabrics) {
+    if (buy.get(f.fabric)! > 0) lines.push({ id: `fabric-${f.fabric}`, qty: buy.get(f.fabric)!, unit: "yd" });
+  }
   if (materials) {
     lines.push({ id: "backing", qty: materials.backing.yards, unit: "yd" });
     const battingIsPkg = !materials.batting.presetLabel.startsWith("Larger");
@@ -602,21 +630,45 @@ function ShoppingList({
         {fabrics.map((f) => {
           const name = fabricNames[f.fabric] ?? "";
           const id = `fabric-${f.fabric}`;
+          const swatchEl = (
+            <span
+              className="border-border inline-block h-10 w-10 shrink-0 rounded border"
+              style={fabricBackgroundStyle(f.fabric, fabricPhotos)}
+            />
+          );
+          if (f.stash && buy.get(f.fabric) === 0) {
+            return (
+              <li key={f.fabric} className="py-4" data-testid={`shopping-owned-${f.fabric}`}>
+                <div className="flex items-start justify-between gap-3">
+                  <div className="flex min-w-0 items-start gap-3">
+                    {swatchEl}
+                    <div className="min-w-0">
+                      <span className="text-foreground font-medium">Fabric {f.fabric}</span>
+                      <div className="text-muted-foreground mt-1 text-sm">
+                        From your {stashPieceText(f.stash)} piece — uses {inchesText(f.totalInches, true)} of it.
+                      </div>
+                    </div>
+                  </div>
+                  <span className="text-foreground text-sm font-semibold whitespace-nowrap">Nothing to buy</span>
+                </div>
+              </li>
+            );
+          }
           return (
             <ShoppingLineRow
               key={f.fabric}
               id={id}
-              label={fabricPhotos[f.fabric] ? `Fabric ${f.fabric}` : FABRIC_LABELS[f.fabric]}
-              qty={f.yards}
+              label={f.stash ? `More Fabric ${f.fabric}` : fabricPhotos[f.fabric] ? `Fabric ${f.fabric}` : FABRIC_LABELS[f.fabric]}
+              detail={f.stash
+                ? f.stash.tooNarrowFor
+                  ? `Your ${stashPieceText(f.stash)} piece is too narrow for the ${inchesText(f.stash.tooNarrowFor)} pieces, so this is the full amount off the bolt.`
+                  : `Your ${stashPieceText(f.stash)} piece is ${inchesText(f.stash.short, true)} short.`
+                : undefined}
+              qty={buy.get(f.fabric)!}
               unit="yd"
               price={itemPrices[id] ?? ""}
               onPrice={(v) => onPrice(id, v)}
-              swatch={
-                <span
-                  className="border-border inline-block h-10 w-10 shrink-0 rounded border"
-                  style={fabricBackgroundStyle(f.fabric, fabricPhotos)}
-                />
-              }
+              swatch={swatchEl}
             >
               <div className="mt-2 flex items-baseline gap-2 pl-9">
                 <label
@@ -757,10 +809,19 @@ function CuttingDiagram({ req, fabricWidth, pattern, photo }: { req: FabricRequi
   const PAD_RIGHT = 16;
   const PAD_BOTTOM = 18;
 
+  // A fabric from the quilter's stash is drawn at the piece's own cutting
+  // width: its size is already usable inches, so no selvage is trimmed again.
+  const st = req.stash;
+  /** The width the engine was run at (border strips are this wide). */
+  const layoutW = st ? st.across + SELVAGE_TRIM : fabricWidth;
+  const usableAcross = st ? st.across : usableFabricWidth(fabricWidth);
+  const drawnW = st ? st.across : fabricWidth;
+  const ownSide = st && (Math.abs(st.across - st.width) < 1e-6 || Math.abs(st.across - st.length) < 1e-6);
+
   const totalLen = req.strips.reduce((acc, s) => acc + s.stripWidth * s.count, 0);
-  const boltW = fabricWidth * SCALE;
+  const boltW = drawnW * SCALE;
   const boltH = totalLen * SCALE;
-  const svgW = PAD_LEFT + boltW + PAD_RIGHT;
+  const svgW = Math.max(PAD_LEFT + boltW + PAD_RIGHT, st ? PAD_LEFT + 330 : 0);
   const svgH = PAD_TOP + boltH + PAD_BOTTOM;
 
   const fabricColor = FABRIC_COLORS[req.fabric as FabricKey];
@@ -789,7 +850,7 @@ function CuttingDiagram({ req, fabricWidth, pattern, photo }: { req: FabricRequi
   // Track totals per strip-group to know how many squares to cut from the LAST strip
   req.strips.forEach((strip, gi) => {
     const piece = strip.pieces[0];
-    const isBorder = piece?.w === fabricWidth;
+    const isBorder = piece?.w === layoutW;
     const groupLabel = strip.label ?? req.pieces[gi]?.label;
     // Co-cut strip: several cut sizes share one strip across the bolt.
     if (!isBorder && strip.pieces.length > 1 && strip.count > 0) {
@@ -808,7 +869,7 @@ function CuttingDiagram({ req, fabricWidth, pattern, photo }: { req: FabricRequi
       }
       return;
     }
-    const perStripMax = piece && !isBorder ? piecesPerStrip(piece.w, fabricWidth) : undefined;
+    const perStripMax = piece && !isBorder ? piecesPerStrip(piece.w, layoutW) : undefined;
     const totalNeeded = piece && !isBorder ? piece.count : 0;
     let cutSoFar = 0;
     for (let i = 0; i < strip.count; i++) {
@@ -836,7 +897,7 @@ function CuttingDiagram({ req, fabricWidth, pattern, photo }: { req: FabricRequi
   // Fence rails, future Flying Geese / Brick / Bargello, etc.). Shape
   // detection is delegated to describePieceShape so every UI surface stays
   // in sync with the yardage layer.
-  const subCutPieces = req.pieces.filter((p) => p.w !== fabricWidth);
+  const subCutPieces = req.pieces.filter((p) => p.w !== layoutW);
   const totalSquares = subCutPieces.reduce((sum, p) => sum + p.count, 0);
   const firstSubCut = subCutPieces[0];
   // Mixed squares + rectangles (e.g. Broken Wheel diamonds and bars) read as "pieces".
@@ -857,12 +918,27 @@ function CuttingDiagram({ req, fabricWidth, pattern, photo }: { req: FabricRequi
           <span className="text-foreground font-semibold">Fabric {req.fabric} cutting plan</span>
         </div>
         <span className="text-muted-foreground text-sm">
-          {req.yards} yd from {fabricWidth}" bolt
+          {st ? `from your ${stashPieceText(st)} piece` : `${req.yards} yd from ${fabricWidth}" bolt`}
         </span>
       </div>
 
       {/* How-to legend */}
       <ol className="text-foreground mb-2 list-decimal space-y-1 pl-5 text-sm">
+        {st ? (
+          <>
+            <li>
+              Lay your <strong>{stashPieceText(st)}</strong> piece flat with the <strong>{inchesText(st.across)}</strong> side running left to right.
+              {!ownSide && <> Only {inchesText(st.across)} of the width is used, so its strips match the fabric they are sewn to.</>}
+            </li>
+            <li>
+              Square up one edge. The size you entered is usable fabric, so <strong>no selvage trim is taken off</strong> here.
+            </li>
+            <li>
+              Cut <strong>horizontal strips</strong> across the <strong>{inchesText(st.across)} width</strong> at the heights shown in the diagram.
+            </li>
+          </>
+        ) : (
+          <>
         <li>
           Lay your <strong>{req.yards} yd</strong> of fabric flat, with the <strong>selvages</strong> (the tightly-woven, sometimes-printed side edges) on the left & right.
         </li>
@@ -872,6 +948,8 @@ function CuttingDiagram({ req, fabricWidth, pattern, photo }: { req: FabricRequi
         <li>
           Cut <strong>horizontal strips</strong> across the full <strong>{usableFabricWidth(fabricWidth).toFixed(1)}" usable width</strong> at the heights shown in the diagram.
         </li>
+          </>
+        )}
         {totalSquares > 0 && (() => {
           const sq = firstSubCut;
           const mixedSizes = new Set(subCutPieces.map((p) => `${p.w}x${p.h}`)).size > 1;
@@ -884,7 +962,7 @@ function CuttingDiagram({ req, fabricWidth, pattern, photo }: { req: FabricRequi
                 {totalSquares} {totalSquares === 1 ? pieceNoun : pieceNounPlural} total
                 {sizeLabel && <> — each {pieceNoun} {sizeLabel}</>}
               </strong>{" "}
-              from this fabric. <strong>Always start your first sub-cut from the trimmed edge</strong> (not the original selvage edge). The shaded area on the far right of each strip is leftover (you can't fit another full {pieceNoun} there).
+              from this fabric. {st ? <strong>Always start your first sub-cut from the squared edge.</strong> : <><strong>Always start your first sub-cut from the trimmed edge</strong> (not the original selvage edge).</>} The shaded area on the far right of each strip is leftover (you can't fit another full {pieceNoun} there).
             </li>
           );
         })()}
@@ -894,9 +972,16 @@ function CuttingDiagram({ req, fabricWidth, pattern, photo }: { req: FabricRequi
           <strong>Note:</strong> after cutting your squares, see the assembly instructions above to learn how to turn each pair of squares into two finished triangle blocks.
         </p>
       )}
-      <p className="text-muted-foreground mb-4 text-xs italic">
+      {st && (st.tooNarrowFor || st.short > 0) && (
+        <p className="text-destructive mb-3 text-sm font-medium" data-testid={`stash-short-${req.fabric}`}>
+          {st.tooNarrowFor
+            ? `This piece is too narrow for the ${inchesText(st.tooNarrowFor)} pieces this fabric needs.`
+            : `This piece is ${inchesText(st.short, true)} short: the cuts below need ${inchesText(totalLen, true)} and the piece has ${inchesText(st.along)}.`}
+        </p>
+      )}
+      {!st && <p className="text-muted-foreground mb-4 text-xs italic">
         New to quilting? The <strong>selvage</strong> is the factory-finished side edge of the bolt — usually slightly thicker, sometimes with the manufacturer's name or color dots printed on it. It doesn't behave like the rest of the fabric and is never used in a quilt block. In the diagram below, the two thin grey strips on the far left and far right of every row are the selvage — they're shown so you can see exactly what gets trimmed away before any sub-cuts.
-      </p>
+      </p>}
 
       <div className="overflow-x-auto">
         <svg
@@ -904,7 +989,9 @@ function CuttingDiagram({ req, fabricWidth, pattern, photo }: { req: FabricRequi
           height={svgH}
           className="block"
           role="img"
-          aria-label={`QuiltButler visual cutting diagram showing fabric strip layout for Fabric ${req.fabric} on a ${fabricWidth} inch bolt`}
+          aria-label={st
+            ? `QuiltButler visual cutting diagram showing fabric strip layout for Fabric ${req.fabric} on your ${stashPieceText(st)} piece`
+            : `QuiltButler visual cutting diagram showing fabric strip layout for Fabric ${req.fabric} on a ${fabricWidth} inch bolt`}
         >
           {/* WOF arrow */}
           <g>
@@ -925,7 +1012,9 @@ function CuttingDiagram({ req, fabricWidth, pattern, photo }: { req: FabricRequi
               textAnchor="middle"
               className="fill-muted-foreground text-[10px] font-medium"
             >
-              {usableFabricWidth(fabricWidth).toFixed(1)}" usable width ({fabricWidth}" bolt minus ~0.75" selvage on each side)
+              {st
+                ? `${inchesText(st.across)} across your piece`
+                : `${usableFabricWidth(fabricWidth).toFixed(1)}" usable width (${fabricWidth}" bolt minus ~0.75" selvage on each side)`}
             </text>
           </g>
 
@@ -940,6 +1029,7 @@ function CuttingDiagram({ req, fabricWidth, pattern, photo }: { req: FabricRequi
 
           {/* Selvage labels — sit at the very edge of the bolt area, outside
               the per-strip height labels in the gutter. */}
+{!st && <>
           <text
             x={PAD_LEFT - 84}
             y={PAD_TOP + boltH / 2}
@@ -959,6 +1049,8 @@ function CuttingDiagram({ req, fabricWidth, pattern, photo }: { req: FabricRequi
             selvage — trim off (~0.75")
           </text>
 
+          </>}
+
           {/* Bolt outline */}
           <rect
             x={PAD_LEFT}
@@ -975,7 +1067,7 @@ function CuttingDiagram({ req, fabricWidth, pattern, photo }: { req: FabricRequi
           {rows.map((r, i) => {
             const ry = PAD_TOP + r.yIn * SCALE;
             const rh = r.hIn * SCALE;
-            const usableW = usableFabricWidth(fabricWidth);
+            const usableW = usableAcross;
             const segTotalIn = r.segments
               ? r.segments.reduce((n, s) => n + s.w * s.count, 0)
               : 0;
@@ -992,7 +1084,7 @@ function CuttingDiagram({ req, fabricWidth, pattern, photo }: { req: FabricRequi
             // back to the usable width arrow at the top of the diagram.
             const leftoverIn = Math.max(0, usableW - usedWidthIn);
             const leftoverW = leftoverIn * SCALE;
-            const selvageInPx = ((fabricWidth - usableW) / 2) * SCALE;
+            const selvageInPx = ((drawnW - usableW) / 2) * SCALE;
             const cuttableX = PAD_LEFT + selvageInPx;
             return (
               <g key={i}>
@@ -1175,12 +1267,12 @@ function CuttingDiagram({ req, fabricWidth, pattern, photo }: { req: FabricRequi
                     ? r.segments.map((s) => `${s.count} @ ${cut(s.w)}"`).join(" + ")
                     : "";
                   const fullLabel = r.isBorder
-                    ? `Border strip — ${fabricWidth}" wide (full fabric width), no sub-cuts`
+                    ? st ? `Border strip — full ${inchesText(st.across)} width, joined end to end` : `Border strip — ${fabricWidth}" wide (full fabric width), no sub-cuts`
                     : r.segments
                       ? `${tag}cut ${segText} from this one strip`
                       : `${tag}sub-cut ${r.subCutCount} ${r.subCutCount === 1 ? pieceNoun : pieceNounPlural} every ${cut(r.subCutWidth!)}" → finished piece ${cut(r.hIn)}" × ${cut(r.subCutWidth!)}"${suf}`;
                   const midLabel = r.isBorder
-                    ? `Border — full ${fabricWidth}" width`
+                    ? st ? `Border — full ${inchesText(st.across)} width` : `Border — full ${fabricWidth}" width`
                     : r.segments
                       ? `${tag}cut ${segText}`
                       : `${tag}sub-cut ${r.subCutCount} every ${cut(r.subCutWidth!)}" (${cut(r.hIn)}" × ${cut(r.subCutWidth!)}")${suf}`;
@@ -1228,7 +1320,9 @@ function CuttingDiagram({ req, fabricWidth, pattern, photo }: { req: FabricRequi
       </div>
 
       <div className="text-muted-foreground mt-3 text-xs">
-        Total fabric needed down the bolt: <strong className="text-foreground">{totalLen.toFixed(2)}"</strong> ({req.yards} yd rounded up).{totalSquares > 0 ? " Dashed lines = sub-cuts inside each strip." : ""}
+        {st
+          ? <>Total length used: <strong className="text-foreground">{inchesText(totalLen, true)}</strong> of your {inchesText(st.along)}.</>
+          : <>Total fabric needed down the bolt: <strong className="text-foreground">{totalLen.toFixed(2)}"</strong> ({req.yards} yd rounded up).</>}{totalSquares > 0 ? " Dashed lines = sub-cuts inside each strip." : ""}
       </div>
     </div>
   );
