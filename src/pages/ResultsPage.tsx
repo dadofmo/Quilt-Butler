@@ -984,10 +984,13 @@ function CuttingDiagram({ req, fabricWidth, pattern, photo }: { req: FabricRequi
       </p>}
 
       <div className="overflow-x-auto">
+        {/* On screen a wide piece scrolls sideways; on paper nothing can scroll,
+            so the diagram shrinks to the page width instead of being cut off. */}
         <svg
           width={svgW}
           height={svgH}
-          className="block"
+          viewBox={`0 0 ${svgW} ${svgH}`}
+          className="block print:h-auto print:max-w-full"
           role="img"
           aria-label={st
             ? `QuiltButler visual cutting diagram showing fabric strip layout for Fabric ${req.fabric} on your ${stashPieceText(st)} piece`

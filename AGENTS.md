@@ -87,3 +87,9 @@ Subdirectories may have their own `AGENTS.md`; read it before changing files the
 
 ## Farmer's Daughter construction
 - Keep Farmer's Daughter geometry, dimensions, cuts, strip sets, merges and sewing descriptors in `src/lib/farmers-daughter.ts`; the renderer and construction guide consume it. Why: all planner and print views must agree without independent geometry.
+
+## Stash check ("What can I make?")
+- All fit math lives in `src/lib/stash-fit.ts` on top of `calculateYardage` (never a second engine); `src/lib/stash-store.ts` saves sizes only, never photos. Why: one source of cutting truth, and pictures are promised to be visit-only.
+- The planner reads results through `planYardage`, which equals `calculateYardage` when `PlannerState.stash` is empty; every ordinary quilt entry point clears `stash`. Why: stash sizes must never leak into a bolt quilt.
+- `CuttingDiagram` scrolls sideways on screen and shrinks to the page in print (`viewBox` + `print:max-w-full`). Why: a 108" piece is wider than the paper and print cannot scroll.
+

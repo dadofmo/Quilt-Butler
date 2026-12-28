@@ -2,6 +2,7 @@ import { describe, it, expect, beforeEach } from "vitest";
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import { MemoryRouter, Route, Routes, useLocation } from "react-router-dom";
 import ResultsPage from "@/pages/ResultsPage";
+import SizePage from "@/pages/SizePage";
 import { DEFAULT_PLANNER_STATE, resetPlanner, setPlanner, usePlanner, type PlannerState } from "@/lib/planner-store";
 import { HelmetProvider } from "react-helmet-async";
 import StashPage, { STASH_NOT_INCLUDED_NOTE } from "@/pages/StashPage";
@@ -161,5 +162,27 @@ describe("Results for a quilt opened from the stash check", () => {
     expect(container.textContent).toContain('yd from 44" bolt');
     expect(container.textContent).toContain("Trim off both selvages first");
     expect(container.textContent).not.toContain("Nothing to buy");
+  });
+});
+
+describe("Size step for a quilt opened from the stash check", () => {
+  const sizePage = () => render(<HelmetProvider><MemoryRouter><SizePage /></MemoryRouter></HelmetProvider>);
+  const base = {
+    pattern: "nine-patch" as const, sizePreset: "twin", quiltWidth: 60, quiltHeight: 80, blockSize: 12,
+    fabricWidth: 44, sashingWidth: 0, borderWidth: 0,
+  };
+
+  it("shows 0 for a stash quilt without a border, so the quilter can continue", () => {
+    setPlanner({ ...base, stash: { A: { width: 42.5, length: 108 }, B: { width: 42.5, length: 85.25 } } });
+    sizePage();
+    expect((screen.getByPlaceholderText("e.g. 3 (or 0 for no border)") as HTMLInputElement).value).toBe("0");
+    expect((screen.getByRole("button", { name: "Assign fabrics →" }) as HTMLButtonElement).disabled).toBe(false);
+  });
+
+  it("still leaves the border box blank for an ordinary quilt", () => {
+    setPlanner(base);
+    sizePage();
+    expect((screen.getByPlaceholderText("e.g. 3 (or 0 for no border)") as HTMLInputElement).value).toBe("");
+    expect((screen.getByRole("button", { name: "Assign fabrics →" }) as HTMLButtonElement).disabled).toBe(true);
   });
 });

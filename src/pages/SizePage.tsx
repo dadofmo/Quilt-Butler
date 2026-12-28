@@ -46,9 +46,11 @@ function SizeStepInner() {
     planner.blockSize ? String(planner.blockSize) : "",
   );
   // Border width is free-form text (in inches) so quilters can enter any width
-  // — 0, 2.5, 4.5, etc. Blank by default so nothing is prepopulated.
+  // — 0, 2.5, 4.5, etc. Blank by default so nothing is prepopulated. A quilt
+  // opened from the stash check has already chosen "no border", so it shows 0
+  // and the quilter can continue without filling the box in.
   const [borderText, setBorderText] = useState(
-    planner.borderWidth ? String(planner.borderWidth) : "",
+    planner.borderWidth ? String(planner.borderWidth) : planner.stash ? "0" : "",
   );
   const isBearPaw = planner.pattern === "bear-paw";
   const isNinePatch = planner.pattern === "nine-patch";
