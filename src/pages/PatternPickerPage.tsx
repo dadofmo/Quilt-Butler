@@ -7,7 +7,7 @@ import { PATTERNS, CUSTOM_BLOCK_ID, getPattern } from "@/lib/patterns";
 import { setPlanner } from "@/lib/planner-store";
 import { UnlockModal } from "@/components/UnlockModal";
 import { isUnlocked } from "@/lib/license";
-import { Lock, Scissors } from "lucide-react";
+import { Lock } from "lucide-react";
 import { PatternFilterBar } from "@/components/PatternFilterBar";
 import {
   EMPTY_FILTERS,
@@ -20,6 +20,8 @@ import {
 import quiltButlerLogo from "@/assets/quilt-butler-logo.webp";
 import jellyRollBadge from "@/assets/jelly-roll-badge.webp";
 import fatQuarterBadge from "@/assets/fat-quarter-badge.webp";
+import blockLabImage from "@/assets/block-lab.webp.asset.json";
+import stashMatchImage from "@/assets/stash-match.webp.asset.json";
 
 const THUMB_PX = 110;
 const BADGE_PX = 70; // 50% bigger than the prior ~46px badge
@@ -133,10 +135,16 @@ function PatternPickerInner() {
         onClick={() => handleTileClick(CUSTOM_BLOCK_ID)}
         className="border-primary/60 bg-primary/5 hover:border-primary relative mt-6 flex w-full items-center gap-4 rounded-xl border-2 border-dashed p-4 text-left transition-colors"
       >
-        <span className="bg-background flex h-14 w-14 shrink-0 items-center justify-center rounded-lg border-2 border-border text-2xl">
-          ✎
-        </span>
-        <span>
+        <img
+          src={blockLabImage.url}
+          alt="Block Lab"
+          width={384}
+          height={384}
+          loading="eager"
+          decoding="async"
+          className="h-28 w-28 shrink-0 object-contain sm:h-32 sm:w-32"
+        />
+        <span className="min-w-0">
           <span className="text-foreground block text-base font-semibold">
             Design your own block
           </span>
@@ -164,10 +172,16 @@ function PatternPickerInner() {
         to="/stash"
         className="border-primary/60 bg-primary/5 hover:border-primary relative mt-3 flex w-full items-center gap-4 rounded-xl border-2 border-dashed p-4 text-left transition-colors"
       >
-        <span className="bg-background flex h-14 w-14 shrink-0 items-center justify-center rounded-lg border-2 border-border" aria-hidden>
-          <Scissors className="h-6 w-6 text-foreground" />
-        </span>
-        <span>
+        <img
+          src={stashMatchImage.url}
+          alt="Stash Match"
+          width={384}
+          height={384}
+          loading="eager"
+          decoding="async"
+          className="h-28 w-28 shrink-0 object-contain sm:h-32 sm:w-32"
+        />
+        <span className="min-w-0">
           <span className="text-foreground block text-base font-semibold">
             What can I make with my fabric?
           </span>
