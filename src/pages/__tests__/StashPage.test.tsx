@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach } from "vitest";
-import { fireEvent, render, screen, within } from "@testing-library/react";
+import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { MemoryRouter, Route, Routes, useLocation } from "react-router-dom";
 import ResultsPage from "@/pages/ResultsPage";
 import SizePage from "@/pages/SizePage";
@@ -56,7 +56,7 @@ describe("What can I make with my fabric?", () => {
     render(<Probe />);
     updateStashFabric(firstId, { photo: "data:image/jpeg;base64,AAAA" });
     expect(window.localStorage.getItem(STASH_STORAGE_KEY)).not.toContain("data:image");
-    reloadStash(); // what a page refresh does
+    act(() => reloadStash()); // what a page refresh does
     let after: ReturnType<typeof useStash> | null = null;
     function After() { after = useStash(); return null; }
     render(<After />);
@@ -90,6 +90,18 @@ describe("What can I make with my fabric?", () => {
     expect(text()).toContain('2" sashing, 3" border');
     expect(text()).toContain("Border strips are joined end to end");
   });
+  it("remembers custom sashing and border widths with the stash settings", () => {
+    open();
+    fireEvent.click(screen.getByRole("switch", { name: "Add sashing" }));
+    fireEvent.click(screen.getByRole("switch", { name: "Add a border" }));
+    fireEvent.change(screen.getByLabelText("Sashing width in inches"), { target: { value: "1.5" } });
+    fireEvent.change(screen.getByLabelText("Border width in inches"), { target: { value: "4.25" } });
+    act(() => reloadStash());
+    let after: ReturnType<typeof useStash> | null = null;
+    function After() { after = useStash(); return null; }
+    render(<After />);
+    expect(after!).toMatchObject({ sashingOn: true, sashingWidth: "1.5", borderOn: true, borderWidth: "4.25" });
+  });
 });
 
 describe("Opening a stash result in the planner", () => {
@@ -102,6 +114,20 @@ describe("Opening a stash result in the planner", () => {
       pattern: "nine-patch", sizePreset: "twin", blockSize: 12, sashingWidth: 0, borderWidth: 0,
       stash: { A: { width: 42.5, length: 108 }, B: { width: 42.5, length: 85.25 } },
     });
+  });
+
+  it("opens the planner with the custom sashing and border widths", () => {
+    openWithRoutes();
+    size("A", "length", "400"); size("A", "width", "42.5");
+    size("B", "length", "400"); size("B", "width", "42.5");
+    fireEvent.click(screen.getByRole("switch", { name: "Add sashing" }));
+    fireEvent.click(screen.getByRole("switch", { name: "Add a border" }));
+    fireEvent.change(screen.getByLabelText("Sashing width in inches"), { target: { value: "1.5" } });
+    fireEvent.change(screen.getByLabelText("Border width in inches"), { target: { value: "4.25" } });
+    expect(screen.getByTestId("stash-result-nine-patch").textContent).toContain('1 1/2" sashing, 4 1/4" border');
+    fireEvent.click(screen.getByRole("button", { name: /^Plan Nine Patch in / }));
+    expect(path).toBe("/size");
+    expect(planner).toMatchObject({ sashingWidth: 1.5, borderWidth: 4.25 });
   });
 
   it("asks before replacing a quilt already in the planner", () => {

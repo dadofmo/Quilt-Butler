@@ -4026,6 +4026,27 @@ console.log("\n=== Stash check: Nine Patch from owned fabric (usable inches, no 
   const bigger = planYardage({ ...opened, sizePreset: "queen", quiltWidth: 80, quiltHeight: 95 });
   check("Stash planner Queen B to buy (yd)", yardsToBuy(bigger.fabrics.find(f => f.fabric === "B")!), 0.25);
   check("Stash planner Queen A to buy (yd)", yardsToBuy(bigger.fabrics.find(f => f.fabric === "A")!), 0);
+  // Custom finished widths: Twin 60×80 with 4" borders leaves 52×72 inside.
+  // 12" blocks + 1 1/2" sashing fit 3×5 = 15 blocks. A: 75 squares = 9 strips
+  // (40 1/2") plus 22 sashing pieces = 8 strips of 2" (16") = 56 1/2".
+  // B: 60 squares = 7 strips (31 1/2") plus 27" of 4 1/2" border = 58 1/2".
+  const custom = checkPattern(
+    "nine-patch",
+    [{ key: "A", width: 42.5, length: 108 }, { key: "B", width: 42.5, length: 85.5 }],
+    { sashingFabric: "A" as FabricKey, borderFabric: "B" as FabricKey, sashingWidth: 1.5, borderWidth: 4 },
+    { A: "A", B: "B" },
+  )!;
+  check("Stash custom widths fit Twin", custom.fit?.sizeKey === "twin" ? 1 : 0, 1);
+  check("Stash custom sashing width", custom.fit!.sashingWidth, 1.5);
+  check("Stash custom border width", custom.fit!.borderWidth, 4);
+  check("Stash custom blocks across", custom.fit!.blocksAcross, 3);
+  check("Stash custom blocks down", custom.fit!.blocksDown, 5);
+  check("Stash custom A inches", custom.fit!.fabrics.find(f => f.fabric === "A")!.need, 56.5);
+  check("Stash custom B inches", custom.fit!.fabrics.find(f => f.fabric === "B")!.need, 58.5);
+  const customOpened = { ...DEFAULT_PLANNER_STATE, ...stashPlannerPatch(custom.fit!, "nine-patch", twinStash, {}, 0) };
+  check("Stash planner custom sashing width", customOpened.sashingWidth, 1.5);
+  check("Stash planner custom border width", customOpened.borderWidth, 4);
+
   // Without stash sizes the planner is the plain calculator.
   const plain = { ...opened, stash: null };
   check("Planner without stash equals calculator", JSON.stringify(planYardage(plain)) === JSON.stringify(calculateYardage(plain)) ? 1 : 0, 1);

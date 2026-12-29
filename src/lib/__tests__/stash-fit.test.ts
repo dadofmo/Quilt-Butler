@@ -5,7 +5,7 @@ import { DEFAULT_PLANNER_STATE, type FabricKey, type PatternId } from "@/lib/pla
 import { defaultBlockSize } from "@/lib/default-block-sizes";
 import {
   STASH_BORDER_WIDTH, STASH_SASHING_WIDTH, almostText, checkAllPatterns, checkPattern, clearStashCache,
-  planYardage, shortfallPhrases, stashPlannerPatch, stashQuiltSettings, yardsToBuy, type StashFabric,
+  planYardage, shortfallPhrases, stashPlannerPatch, stashQuiltSettings, yardsToBuy, type StashFabric, type StashOptions,
 } from "@/lib/stash-fit";
 
 const fab = (key: FabricKey, width: number, length: number): StashFabric => ({ key, width, length });
@@ -123,6 +123,16 @@ describe("stash check: sizes", () => {
     expect(extras.assignments["border"]).toBe("B");
   });
 
+  it("uses the quilter's custom sashing and border widths", () => {
+    const check = checkPattern(
+      "nine-patch",
+      [fab("A", 42.5, 400), fab("B", 42.5, 400)],
+      { sashingFabric: "A", borderFabric: "B", sashingWidth: 1.5, borderWidth: 4.25 },
+    )!;
+    expect(check.fit!.sashingWidth).toBe(1.5);
+    expect(check.fit!.borderWidth).toBe(4.25);
+  });
+
   it("adds no sashing to a pattern that is set without it", () => {
     const noSash = PATTERNS.find((p) => p.hasMath && !p.sections.some((s) => s.id === "sashing"))!;
     const big = Array.from("ABCDEFGHIJKL").map((k) => fab(k as FabricKey, 42.5, 2000));
@@ -188,7 +198,7 @@ describe("default block sizes", () => {
 
 describe("opening a stash result in the planner", () => {
   const TWIN = [fab("A", 42.5, 108), fab("B", 42.5, 85.25)];
-  const open = (stash = TWIN, options = { sashingFabric: null as FabricKey | null, borderFabric: null as FabricKey | null }) => {
+  const open = (stash = TWIN, options: StashOptions = { sashingFabric: null, borderFabric: null }) => {
     const check = checkPattern("nine-patch", stash, options)!;
     return { check, patch: stashPlannerPatch(check.fit!, "nine-patch", stash, { A: "data:image/jpeg;base64,AAAA" }, 0) };
   };
@@ -215,11 +225,11 @@ describe("opening a stash result in the planner", () => {
     });
   });
 
-  it("carries sashing and border with their fabrics", () => {
+  it("carries custom sashing and border widths with their fabrics", () => {
     const big = [fab("A", 42.5, 400), fab("B", 42.5, 400)];
-    const { patch } = open(big, { sashingFabric: "A", borderFabric: "B" });
-    expect(patch.sashingWidth).toBe(STASH_SASHING_WIDTH);
-    expect(patch.borderWidth).toBe(STASH_BORDER_WIDTH);
+    const { patch } = open(big, { sashingFabric: "A", borderFabric: "B", sashingWidth: 1.5, borderWidth: 4.25 });
+    expect(patch.sashingWidth).toBe(1.5);
+    expect(patch.borderWidth).toBe(4.25);
     expect(patch.assignments).toMatchObject({ sashing: "A", border: "B" });
   });
 

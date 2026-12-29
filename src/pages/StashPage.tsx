@@ -22,8 +22,6 @@ import { isUnlocked } from "@/lib/license";
 import { FABRIC_COLORS, setPlanner, usePlanner, type FabricKey } from "@/lib/planner-store";
 import {
   MAX_STASH_FABRICS,
-  STASH_BORDER_WIDTH,
-  STASH_SASHING_WIDTH,
   almostText,
   checkAllPatterns,
   inchesText,
@@ -35,6 +33,7 @@ import {
 } from "@/lib/stash-fit";
 import {
   addStashFabric,
+  parseInches,
   removeStashFabric,
   setStashOptions,
   setStashOverride,
@@ -334,10 +333,12 @@ export default function StashPage() {
             {
               sashingFabric: deferred.sashingOn ? sashingFabric ?? null : null,
               borderFabric: deferred.borderOn ? borderFabric ?? null : null,
+              sashingWidth: parseInches(deferred.sashingWidth),
+              borderWidth: parseInches(deferred.borderWidth),
             },
             deferred.overrides,
           ),
-    [fabrics, deferred.sashingOn, deferred.borderOn, sashingFabric, borderFabric, deferred.overrides],
+    [fabrics, deferred.sashingOn, deferred.sashingWidth, deferred.borderOn, deferred.borderWidth, sashingFabric, borderFabric, deferred.overrides],
   );
 
   const planner = usePlanner();
@@ -426,12 +427,27 @@ export default function StashPage() {
                   onCheckedChange={(v) => setStashOptions({ sashingOn: v })}
                   aria-label="Add sashing"
                 />
-                Add {STASH_SASHING_WIDTH}" sashing between blocks
+                Add sashing between blocks
               </label>
-              {stash.sashingOn && stashKeys.length > 0 && (
-                <div className="mt-2 flex flex-wrap items-center gap-2 pl-14 text-sm text-muted-foreground">
-                  Cut from
-                  <FabricChips label="Sashing fabric" keys={stashKeys} value={sashingFabric} photos={photos} onPick={(k) => setStashOptions({ sashingFabric: k })} />
+              {stash.sashingOn && (
+                <div className="mt-3 flex flex-wrap items-end gap-3 pl-14">
+                  <label className="text-muted-foreground block text-sm">
+                    Width (inches)
+                    <Input
+                      inputMode="decimal"
+                      value={stash.sashingWidth}
+                      onChange={(e) => setStashOptions({ sashingWidth: e.target.value })}
+                      aria-label="Sashing width in inches"
+                      data-testid="stash-sashing-width"
+                      className="mt-1 w-28 text-base"
+                    />
+                  </label>
+                  {stashKeys.length > 0 && (
+                    <div className="flex flex-wrap items-center gap-2 pb-2 text-sm text-muted-foreground">
+                      Cut from
+                      <FabricChips label="Sashing fabric" keys={stashKeys} value={sashingFabric} photos={photos} onPick={(k) => setStashOptions({ sashingFabric: k })} />
+                    </div>
+                  )}
                 </div>
               )}
             </div>
@@ -442,12 +458,27 @@ export default function StashPage() {
                   onCheckedChange={(v) => setStashOptions({ borderOn: v })}
                   aria-label="Add a border"
                 />
-                Add a {STASH_BORDER_WIDTH}" border
+                Add a border
               </label>
-              {stash.borderOn && stashKeys.length > 0 && (
-                <div className="mt-2 flex flex-wrap items-center gap-2 pl-14 text-sm text-muted-foreground">
-                  Cut from
-                  <FabricChips label="Border fabric" keys={stashKeys} value={borderFabric} photos={photos} onPick={(k) => setStashOptions({ borderFabric: k })} />
+              {stash.borderOn && (
+                <div className="mt-3 flex flex-wrap items-end gap-3 pl-14">
+                  <label className="text-muted-foreground block text-sm">
+                    Width (inches)
+                    <Input
+                      inputMode="decimal"
+                      value={stash.borderWidth}
+                      onChange={(e) => setStashOptions({ borderWidth: e.target.value })}
+                      aria-label="Border width in inches"
+                      data-testid="stash-border-width"
+                      className="mt-1 w-28 text-base"
+                    />
+                  </label>
+                  {stashKeys.length > 0 && (
+                    <div className="flex flex-wrap items-center gap-2 pb-2 text-sm text-muted-foreground">
+                      Cut from
+                      <FabricChips label="Border fabric" keys={stashKeys} value={borderFabric} photos={photos} onPick={(k) => setStashOptions({ borderFabric: k })} />
+                    </div>
+                  )}
                 </div>
               )}
             </div>
@@ -482,7 +513,7 @@ export default function StashPage() {
               )}
               <ul className="mt-4 space-y-3">
                 {[...fits, ...close].map((c) => (
-                  <ResultCard key={c.pattern} check={c} photos={photos} stashKeys={stashKeys} sashingOn={deferred.sashingOn} onOpen={onOpen} />
+                  <ResultCard key={c.pattern} check={c} photos={photos} stashKeys={stashKeys} sashingOn={deferred.sashingOn && parseInches(deferred.sashingWidth) > 0} onOpen={onOpen} />
                 ))}
               </ul>
             </>

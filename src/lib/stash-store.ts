@@ -6,7 +6,13 @@
  */
 import { useSyncExternalStore } from "react";
 import { ALL_FABRIC_KEYS, type FabricKey, type PatternId } from "./planner-store";
-import { MAX_STASH_FABRICS, type Pairing, type StashFabric } from "./stash-fit";
+import {
+  MAX_STASH_FABRICS,
+  STASH_BORDER_WIDTH,
+  STASH_SASHING_WIDTH,
+  type Pairing,
+  type StashFabric,
+} from "./stash-fit";
 
 export const STASH_STORAGE_KEY = "quiltbutler-stash";
 
@@ -23,8 +29,12 @@ export interface StashState {
   entries: StashEntry[];
   sashingOn: boolean;
   sashingFabric: FabricKey;
+  /** Finished width in inches, kept as text while typing. */
+  sashingWidth: string;
   borderOn: boolean;
   borderFabric: FabricKey;
+  /** Finished width in inches, kept as text while typing. */
+  borderWidth: string;
   /** Fabric-to-colour choices the quilter made by hand, per pattern. */
   overrides: Partial<Record<PatternId, Pairing>>;
 }
@@ -32,37 +42,71 @@ export interface StashState {
 let nextId = 1;
 const blank = (width = "", length = ""): StashEntry => ({ id: nextId++, width, length });
 
-function load(): StashEntry[] {
-  try {
-    const raw = typeof window === "undefined" ? null : window.localStorage.getItem(STASH_STORAGE_KEY);
-    const saved = raw ? JSON.parse(raw) : null;
-    if (Array.isArray(saved)) {
-      const entries = saved
-        .slice(0, MAX_STASH_FABRICS)
-        .map((e) => blank(typeof e?.width === "string" ? e.width : "", typeof e?.length === "string" ? e.length : ""));
-      while (entries.length < 2) entries.push(blank());
-      return entries;
-    }
-  } catch {
-    // Unreadable saved sizes: start again.
+function savedEntries(saved: unknown): unknown[] {
+  if (Array.isArray(saved)) return saved;
+  if (saved && typeof saved === "object") {
+    const entries = (saved as Record<string, unknown>).entries;
+    if (Array.isArray(entries)) return entries;
   }
-  return [blank(), blank()];
+  return [];
+}
+
+function loadEntries(saved: unknown): StashEntry[] {
+  const entries = savedEntries(saved)
+    .slice(0, MAX_STASH_FABRICS)
+    .map((e) => {
+      const entry = e && typeof e === "object" ? e as Record<string, unknown> : {};
+      return blank(typeof entry.width === "string" ? entry.width : "", typeof entry.length === "string" ? entry.length : "");
+    });
+  while (entries.length < 2) entries.push(blank());
+  return entries;
 }
 
 function fresh(): StashState {
-  return { entries: load(), sashingOn: false, sashingFabric: "A", borderOn: false, borderFabric: "A", overrides: {} };
+  let saved: unknown = null;
+  try {
+    const raw = typeof window === "undefined" ? null : window.localStorage.getItem(STASH_STORAGE_KEY);
+    saved = raw ? JSON.parse(raw) : null;
+  } catch {
+    // Unreadable saved settings: start again.
+  }
+  const options = saved && typeof saved === "object" && !Array.isArray(saved)
+    ? saved as Record<string, unknown>
+    : {};
+  const text = (value: unknown, fallback: string) =>
+    typeof value === "string" ? value : typeof value === "number" && Number.isFinite(value) ? String(value) : fallback;
+  const fabric = (value: unknown): FabricKey =>
+    typeof value === "string" && (ALL_FABRIC_KEYS as string[]).includes(value) ? value as FabricKey : "A";
+  return {
+    entries: loadEntries(saved),
+    sashingOn: options.sashingOn === true,
+    sashingFabric: fabric(options.sashingFabric),
+    sashingWidth: text(options.sashingWidth, String(STASH_SASHING_WIDTH)),
+    borderOn: options.borderOn === true,
+    borderFabric: fabric(options.borderFabric),
+    borderWidth: text(options.borderWidth, String(STASH_BORDER_WIDTH)),
+    overrides: {},
+  };
 }
 
 let state: StashState = fresh();
 const listeners = new Set<() => void>();
 
-function set(next: StashState, sizesChanged: boolean) {
+function set(next: StashState, persist: boolean) {
   state = next;
-  if (sizesChanged) {
+  if (persist) {
     try {
       window.localStorage.setItem(
         STASH_STORAGE_KEY,
-        JSON.stringify(next.entries.map((e) => ({ width: e.width, length: e.length }))),
+        JSON.stringify({
+          entries: next.entries.map((e) => ({ width: e.width, length: e.length })),
+          sashingOn: next.sashingOn,
+          sashingFabric: next.sashingFabric,
+          sashingWidth: next.sashingWidth,
+          borderOn: next.borderOn,
+          borderFabric: next.borderFabric,
+          borderWidth: next.borderWidth,
+        }),
       );
     } catch {
       // Saving is a convenience; the screen works without it.
@@ -113,8 +157,8 @@ export function updateStashFabric(id: number, patch: Partial<Pick<StashEntry, "w
   set({ ...state, entries: state.entries.map((e) => (e.id === id ? { ...e, ...patch } : e)) }, sizes);
 }
 
-export function setStashOptions(patch: Partial<Pick<StashState, "sashingOn" | "sashingFabric" | "borderOn" | "borderFabric">>) {
-  set({ ...state, ...patch }, false);
+export function setStashOptions(patch: Partial<Pick<StashState, "sashingOn" | "sashingFabric" | "sashingWidth" | "borderOn" | "borderFabric" | "borderWidth">>) {
+  set({ ...state, ...patch }, true);
 }
 
 export function setStashOverride(pattern: PatternId, pairing: Pairing | null) {

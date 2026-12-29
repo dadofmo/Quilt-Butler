@@ -33,10 +33,14 @@ export interface StashFabric {
   length: number;
 }
 
-/** Sashing and border are off when their fabric is null. */
+/** Sashing and border are off when their fabric is null. Widths are finished inches. */
 export interface StashOptions {
   sashingFabric: FabricKey | null;
   borderFabric: FabricKey | null;
+  /** Defaults to 2" when omitted. */
+  sashingWidth?: number;
+  /** Defaults to 3" when omitted. */
+  borderWidth?: number;
 }
 
 export const NO_STASH_OPTIONS: StashOptions = { sashingFabric: null, borderFabric: null };
@@ -132,8 +136,8 @@ export function stashQuiltSettings(
     quiltHeight: preset.h,
     sizePreset: sizeKey,
     blockSize,
-    sashingWidth: options.sashingFabric && patternHasSashingSection(pattern) ? STASH_SASHING_WIDTH : 0,
-    borderWidth: options.borderFabric ? STASH_BORDER_WIDTH : 0,
+    sashingWidth: options.sashingFabric && patternHasSashingSection(pattern) ? options.sashingWidth ?? STASH_SASHING_WIDTH : 0,
+    borderWidth: options.borderFabric ? options.borderWidth ?? STASH_BORDER_WIDTH : 0,
     cornerAccentSize: pattern.id === "snowball-block" ? blockSize / 3 : 0,
     patchworkFabricCount: Math.max(2, Math.min(MAX_STASH_FABRICS, fabricCount)),
     patchworkGrid: {},
@@ -322,7 +326,7 @@ export function evaluatePairing(
   const assignments = stashAssignments(pattern, pairing, options);
   const keys = new Set<FabricKey>(Object.values(pairing) as FabricKey[]);
   if (settings.sashingWidth > 0 && options.sashingFabric) keys.add(options.sashingFabric);
-  if (options.borderFabric) keys.add(options.borderFabric);
+  if (settings.borderWidth > 0 && options.borderFabric) keys.add(options.borderFabric);
   const used = fabrics.filter((f) => keys.has(f.key));
   if (used.length !== keys.size) return null;
 
@@ -486,6 +490,8 @@ export function checkPattern(
   const opts: StashOptions = {
     sashingFabric: options.sashingFabric && keys.has(options.sashingFabric) ? options.sashingFabric : null,
     borderFabric: options.borderFabric && keys.has(options.borderFabric) ? options.borderFabric : null,
+    sashingWidth: options.sashingWidth,
+    borderWidth: options.borderWidth,
   };
   const valid = override && colours.every((c) => override[c] && keys.has(override[c]!))
     && new Set(colours.map((c) => override[c])).size === colours.length ? override : undefined;
@@ -657,6 +663,8 @@ export function stashPlannerPatch(
   const settings = stashQuiltSettings(pattern, check.sizeKey, {
     sashingFabric: check.sashingWidth > 0 ? check.assignments["sashing"] ?? null : null,
     borderFabric: check.borderWidth > 0 ? check.assignments["border"] ?? null : null,
+    sashingWidth: check.sashingWidth,
+    borderWidth: check.borderWidth,
   }, fabrics.length);
   const sizes: NonNullable<PlannerState["stash"]> = {};
   for (const f of fabrics) sizes[f.key] = { width: f.width, length: f.length };
