@@ -20,8 +20,8 @@ import {
 import quiltButlerLogo from "@/assets/quilt-butler-logo.webp";
 import jellyRollBadge from "@/assets/jelly-roll-badge.webp";
 import fatQuarterBadge from "@/assets/fat-quarter-badge.webp";
-import blockLabImage from "@/assets/block-lab.webp.asset.json";
-import stashMatchImage from "@/assets/stash-match.webp.asset.json";
+import blockLabImage from "@/assets/block-lab.webp";
+import stashMatchImage from "@/assets/stash-match.webp";
 
 const THUMB_PX = 110;
 const BADGE_PX = 70; // 50% bigger than the prior ~46px badge
@@ -136,7 +136,7 @@ function PatternPickerInner() {
         className="border-primary/60 bg-primary/5 hover:border-primary relative mt-6 flex w-full items-center gap-4 rounded-xl border-2 border-dashed p-4 text-left transition-colors"
       >
         <img
-          src={blockLabImage.url}
+          src={blockLabImage}
           alt="Block Lab"
           width={384}
           height={384}
@@ -173,7 +173,7 @@ function PatternPickerInner() {
         className="border-primary/60 bg-primary/5 hover:border-primary relative mt-3 flex w-full items-center gap-4 rounded-xl border-2 border-dashed p-4 text-left transition-colors"
       >
         <img
-          src={stashMatchImage.url}
+          src={stashMatchImage}
           alt="Stash Match"
           width={384}
           height={384}
