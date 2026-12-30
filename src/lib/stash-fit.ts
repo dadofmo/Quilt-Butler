@@ -98,7 +98,9 @@ export interface PatternCheck {
   status: "fits" | "almost" | "too-many-colours" | "unchecked";
   /** Largest standard size that fits. */
   fit?: SizeCheck;
-  /** The next standard size up (or the smallest size when nothing fits). */
+  /** Every standard size that fits, in Baby → King order. */
+  fittingSizes: SizeCheck[];
+  /** The next standard size above the largest fit (or the smallest size when nothing fits). */
   almost?: SizeCheck;
   /** False when the engine fixes which fabric goes where (Simple Squares). */
   swappable: boolean;
@@ -483,6 +485,7 @@ export function checkPattern(
     colours,
     colourLabels: colourLabels(pattern, colours),
     swappable: !FIXED_LETTER_PATTERNS.has(pattern.id) && colours.length > 0,
+    fittingSizes: [],
   };
   if (colours.length === 0) return { ...base, status: "unchecked" };
   if (colours.length > fabrics.length) return { ...base, status: "too-many-colours" };
@@ -496,18 +499,22 @@ export function checkPattern(
   const valid = override && colours.every((c) => override[c] && keys.has(override[c]!))
     && new Set(colours.map((c) => override[c])).size === colours.length ? override : undefined;
 
-  // Largest first; the size above the first fit is the "almost".
-  let above: SizeCheck | null = null;
-  let checkedAny = false;
-  for (let i = STASH_SIZE_KEYS.length - 1; i >= 0; i--) {
-    const check = checkSize(pattern, STASH_SIZE_KEYS[i], opts, fabrics, colours, valid);
-    if (!check) continue;
-    checkedAny = true;
-    if (check.fits) return { ...base, status: "fits", fit: check, almost: above ?? undefined };
-    above = check;
+  // Check every size independently. A smaller quilt is not assumed to fit
+  // merely because a larger one does: piece widths and joined borders matter.
+  const checked: SizeCheck[] = [];
+  for (const sizeKey of STASH_SIZE_KEYS) {
+    const check = checkSize(pattern, sizeKey, opts, fabrics, colours, valid);
+    if (check) checked.push(check);
   }
-  if (!checkedAny || !above) return { ...base, status: "unchecked" };
-  return { ...base, status: "almost", almost: above };
+  const fittingSizes = checked.filter((check) => check.fits);
+  if (fittingSizes.length > 0) {
+    const fit = fittingSizes[fittingSizes.length - 1];
+    const fitIndex = STASH_SIZE_KEYS.indexOf(fit.sizeKey);
+    const almost = checked.find((check) => STASH_SIZE_KEYS.indexOf(check.sizeKey) > fitIndex);
+    return { ...base, status: "fits", fit, fittingSizes, almost };
+  }
+  if (checked.length === 0) return { ...base, status: "unchecked" };
+  return { ...base, status: "almost", almost: checked[0] };
 }
 
 const sizeRank = (c?: SizeCheck) => (c ? STASH_SIZE_KEYS.indexOf(c.sizeKey) : -1);

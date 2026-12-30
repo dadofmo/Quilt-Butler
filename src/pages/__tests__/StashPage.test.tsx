@@ -116,6 +116,22 @@ describe("Opening a stash result in the planner", () => {
     });
   });
 
+  it("offers smaller fitting sizes and opens the selected one", () => {
+    openWithRoutes();
+    twinStash();
+    const card = within(screen.getByTestId("stash-result-nine-patch"));
+    fireEvent.click(card.getByRole("button", { name: "Choose Throw size for Nine Patch" }));
+    expect(card.getByText("Fits: Throw")).toBeTruthy();
+    expect(card.getByText("Largest size that fits: Twin.")).toBeTruthy();
+    expect(card.queryByText("This is the largest standard size.")).toBeNull();
+    fireEvent.click(card.getByRole("button", { name: "Plan Nine Patch in Throw size" }));
+    expect(path).toBe("/size");
+    expect(planner).toMatchObject({
+      pattern: "nine-patch", sizePreset: "throw", quiltWidth: 50, quiltHeight: 65, blockSize: 12,
+      stash: { A: { width: 42.5, length: 108 }, B: { width: 42.5, length: 85.25 } },
+    });
+  });
+
   it("opens the planner with the custom sashing and border widths", () => {
     openWithRoutes();
     size("A", "length", "400"); size("A", "width", "42.5");

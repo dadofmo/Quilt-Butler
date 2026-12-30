@@ -184,9 +184,12 @@ function sizeLine(c: SizeCheck) {
 
 function ResultCard({
   check, photos, stashKeys, sashingOn, onOpen,
-}: { check: PatternCheck; photos: Photos; stashKeys: FabricKey[]; sashingOn: boolean; onOpen: (check: PatternCheck) => void }) {
+}: { check: PatternCheck; photos: Photos; stashKeys: FabricKey[]; sashingOn: boolean; onOpen: (check: PatternCheck, size: SizeCheck) => void }) {
   const [editing, setEditing] = useState(false);
-  const shown = check.fit ?? check.almost!;
+  const [selectedSizeKey, setSelectedSizeKey] = useState<SizeCheck["sizeKey"] | null>(check.fit?.sizeKey ?? null);
+  const fittingSizes = check.fittingSizes;
+  const selectedFit = fittingSizes.find((size) => size.sizeKey === selectedSizeKey) ?? check.fit;
+  const shown = selectedFit ?? check.almost!;
   const pairing = shown.pairing;
   const locked = !isUnlocked(check.pattern);
   const simpleSwap = check.colours.length === 2 && stashKeys.length === 2;
@@ -222,9 +225,9 @@ function ResultCard({
           {check.fit ? (
             <>
               <p className="text-foreground mt-1 text-sm">
-                <strong>Fits: {check.fit.label}</strong>
+                <strong>Fits: {shown.label}</strong>
               </p>
-              <p className="text-muted-foreground text-sm">{sizeLine(check.fit)}</p>
+              <p className="text-muted-foreground text-sm">{sizeLine(shown)}</p>
             </>
           ) : (
             <p className="text-foreground mt-1 text-sm"><strong>Nothing fits yet</strong></p>
@@ -232,11 +235,39 @@ function ResultCard({
           {check.almost && (
             <p className="text-muted-foreground mt-1 text-sm" data-testid="stash-almost">{almostText(check.almost)}</p>
           )}
-          {check.fit && !check.almost && (
+          {check.fit && shown.sizeKey !== check.fit.sizeKey && (
+            <p className="text-muted-foreground mt-1 text-sm">Largest size that fits: {check.fit.label}.</p>
+          )}
+          {check.fit && !check.almost && shown.sizeKey === check.fit.sizeKey && (
             <p className="text-muted-foreground mt-1 text-sm">This is the largest standard size.</p>
           )}
         </div>
       </div>
+
+      {fittingSizes.length > 0 && (
+        <div className="mt-3" data-testid={`stash-sizes-${check.pattern}`}>
+          <p className="text-muted-foreground text-xs font-medium">Sizes that fit</p>
+          <div role="group" aria-label={`Sizes that fit ${check.name}`} className="mt-1 flex flex-wrap gap-2">
+            {fittingSizes.map((size) => (
+              <button
+                key={size.sizeKey}
+                type="button"
+                aria-pressed={shown.sizeKey === size.sizeKey}
+                aria-label={`Choose ${size.label} size for ${check.name}`}
+                onClick={() => setSelectedSizeKey(size.sizeKey)}
+                className={
+                  "rounded-lg border-2 px-3 py-2 text-sm font-semibold " +
+                  (shown.sizeKey === size.sizeKey
+                    ? "border-primary bg-primary/10 text-foreground"
+                    : "border-border bg-background text-foreground hover:border-primary/60")
+                }
+              >
+                {size.label}{size.sizeKey === check.fit?.sizeKey ? " (largest)" : ""}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
 
       <ul className="mt-3 space-y-1.5">
         {check.colours.map((c) => {
@@ -247,7 +278,7 @@ function ResultCard({
               <div className="flex flex-wrap items-center gap-2">
                 <Swatch fabric={fabric} photo={photos[fabric]} size={24} />
                 <span className="text-foreground"><strong>Fabric {fabric}</strong> for {check.colourLabels[c]}</span>
-                {check.fit && use && (
+                {selectedFit && use && (
                   <span className="text-muted-foreground">
                     uses {inchesText(use.need, true)} of your {inchesText(use.along)}
                     {Math.abs(use.width - use.length) > 1e-6 ? `, cutting across the ${inchesText(use.across)} side` : ""}
@@ -274,7 +305,7 @@ function ResultCard({
             <span className="text-foreground">
               <strong>Fabric {f.fabric}</strong> for {[shown.sashingWidth > 0 && shown.assignments["sashing"] === f.fabric ? "sashing" : "", f.joinedBorder ? "border" : ""].filter(Boolean).join(" and ")}
             </span>
-            {check.fit && (
+            {selectedFit && (
               <span className="text-muted-foreground">uses {inchesText(f.need, true)} of your {inchesText(f.along)}</span>
             )}
           </li>
@@ -304,16 +335,18 @@ function ResultCard({
       {check.fit && (
         <button
           type="button"
-          onClick={() => onOpen(check)}
-          aria-label={`Plan ${check.name} in ${check.fit.label} size`}
+          onClick={() => onOpen(check, shown)}
+          aria-label={`Plan ${check.name} in ${shown.label} size`}
           className="bg-primary text-primary-foreground hover:bg-primary/90 mt-3 inline-flex w-full items-center justify-center gap-2 rounded-xl px-4 py-3 text-base font-semibold shadow-sm transition-colors sm:w-auto"
         >
-          {locked && <Lock className="h-4 w-4" aria-hidden />} Plan this {check.fit.label} quilt <ArrowRight className="h-4 w-4" aria-hidden />
+          {locked && <Lock className="h-4 w-4" aria-hidden />} Plan this {shown.label} quilt <ArrowRight className="h-4 w-4" aria-hidden />
         </button>
       )}
     </li>
   );
 }
+
+type OpenRequest = { check: PatternCheck; size: SizeCheck };
 
 export default function StashPage() {
   const stash = useStash();
@@ -343,23 +376,23 @@ export default function StashPage() {
 
   const planner = usePlanner();
   const navigate = useNavigate();
-  const [unlockFor, setUnlockFor] = useState<PatternCheck | null>(null);
-  const [replaceWith, setReplaceWith] = useState<PatternCheck | null>(null);
+  const [unlockFor, setUnlockFor] = useState<OpenRequest | null>(null);
+  const [replaceWith, setReplaceWith] = useState<OpenRequest | null>(null);
 
   // Opening a result: the pattern, size, block size, sashing, border, fabric
   // choices, piece sizes and pictures all go to the planner together.
-  const openInPlanner = (check: PatternCheck) => {
-    if (!check.fit) return;
-    setPlanner(stashPlannerPatch(check.fit, check.pattern, stashFabrics(stash.entries), photos, planner.fabricWidth));
+  const openInPlanner = ({ check, size }: OpenRequest) => {
+    setPlanner(stashPlannerPatch(size, check.pattern, stashFabrics(stash.entries), photos, planner.fabricWidth));
     navigate("/size");
   };
-  const afterUnlock = (check: PatternCheck) => {
-    if (planner.pattern) setReplaceWith(check);
-    else openInPlanner(check);
+  const afterUnlock = (request: OpenRequest) => {
+    if (planner.pattern) setReplaceWith(request);
+    else openInPlanner(request);
   };
-  const onOpen = (check: PatternCheck) => {
-    if (!isUnlocked(check.pattern)) setUnlockFor(check);
-    else afterUnlock(check);
+  const onOpen = (check: PatternCheck, size: SizeCheck) => {
+    const request = { check, size };
+    if (!isUnlocked(check.pattern)) setUnlockFor(request);
+    else afterUnlock(request);
   };
   const inProgressName = planner.pattern ? getPattern(planner.pattern)?.name ?? "quilt" : "";
 
@@ -525,9 +558,9 @@ export default function StashPage() {
         open={unlockFor !== null}
         onOpenChange={(o) => { if (!o) setUnlockFor(null); }}
         onUnlocked={() => {
-          const check = unlockFor;
+          const request = unlockFor;
           setUnlockFor(null);
-          if (check) afterUnlock(check);
+          if (request) afterUnlock(request);
         }}
       />
       <AlertDialog open={replaceWith !== null} onOpenChange={(o) => { if (!o) setReplaceWith(null); }}>
@@ -536,16 +569,16 @@ export default function StashPage() {
             <AlertDialogTitle>Replace the quilt you have open?</AlertDialogTitle>
             <AlertDialogDescription>
               You have a {inProgressName} quilt open in the planner. Opening this one replaces its pattern, size and
-              fabric choices{replaceWith?.fit ? ` with ${replaceWith.name} in ${replaceWith.fit.label} size` : ""}.
+              fabric choices{replaceWith ? ` with ${replaceWith.check.name} in ${replaceWith.size.label} size` : ""}.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel>Keep my quilt</AlertDialogCancel>
             <AlertDialogAction
               onClick={() => {
-                const check = replaceWith;
+                const request = replaceWith;
                 setReplaceWith(null);
-                if (check) openInPlanner(check);
+                if (request) openInPlanner(request);
               }}
             >
               Replace it

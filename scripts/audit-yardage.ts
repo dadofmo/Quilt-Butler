@@ -4047,6 +4047,18 @@ console.log("\n=== Stash check: Nine Patch from owned fabric (usable inches, no 
   check("Stash planner custom sashing width", customOpened.sashingWidth, 1.5);
   check("Stash planner custom border width", customOpened.borderWidth, 4);
 
+  // A smaller fitting size is a real choice, with its own hand-calculated cuts:
+  // Throw 50×65, 4×5 blocks = 20; A 100 squares = 12 strips = 54", B 80 = 9 strips = 40 1/2".
+  const smaller = short.fittingSizes.find(size => size.sizeKey === "throw");
+  check("Stash smaller fitting size offered", smaller ? 1 : 0, 1);
+  if (smaller) {
+    const smallerOpened = { ...DEFAULT_PLANNER_STATE, ...stashPlannerPatch(smaller, "nine-patch", twinStash, {}, 0) };
+    check("Stash smaller planner size", smallerOpened.sizePreset === "throw" ? 1 : 0, 1);
+    const smallerPlan = planYardage(smallerOpened);
+    check("Stash smaller Throw A inches", smallerPlan.fabrics.find(f => f.fabric === "A")!.totalInches, 54);
+    check("Stash smaller Throw B inches", smallerPlan.fabrics.find(f => f.fabric === "B")!.totalInches, 40.5);
+  }
+
   // Without stash sizes the planner is the plain calculator.
   const plain = { ...opened, stash: null };
   check("Planner without stash equals calculator", JSON.stringify(planYardage(plain)) === JSON.stringify(calculateYardage(plain)) ? 1 : 0, 1);

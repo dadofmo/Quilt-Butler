@@ -4,7 +4,7 @@ import { PATTERNS, getPattern } from "@/lib/patterns";
 import { DEFAULT_PLANNER_STATE, type FabricKey, type PatternId } from "@/lib/planner-store";
 import { defaultBlockSize } from "@/lib/default-block-sizes";
 import {
-  STASH_BORDER_WIDTH, STASH_SASHING_WIDTH, almostText, checkAllPatterns, checkPattern, clearStashCache,
+  STASH_BORDER_WIDTH, STASH_SASHING_WIDTH, STASH_SIZE_KEYS, almostText, checkAllPatterns, checkPattern, checkSize, clearStashCache,
   planYardage, shortfallPhrases, stashPlannerPatch, stashQuiltSettings, yardsToBuy, type StashFabric, type StashOptions,
 } from "@/lib/stash-fit";
 
@@ -107,6 +107,21 @@ describe("stash check: sizes", () => {
     expect(almostText(check.almost!)).toBe('Queen almost: 16" (1/2 yd) short of Fabric A; 11 1/2" (1/2 yd) short of Fabric B');
   });
 
+  it("offers every standard size that fits, checking each size independently", () => {
+    const check = checkPattern("nine-patch", QUEEN, undefined, { A: "A", B: "B" })!;
+    expect(check.fit!.sizeKey).toBe("queen");
+    expect(check.fittingSizes.length).toBeGreaterThan(1);
+    expect(check.fittingSizes.map((size) => size.sizeKey)).toContain("baby");
+    const colours: FabricKey[] = ["A", "B"];
+    const expected = STASH_SIZE_KEYS.filter((key) => {
+      const size = checkSize(
+        getPattern("nine-patch")!, key, { sashingFabric: null, borderFabric: null }, QUEEN, colours, { A: "A", B: "B" },
+      );
+      return size?.fits === true;
+    });
+    expect(check.fittingSizes.map((size) => size.sizeKey)).toEqual(expected);
+  });
+
   it("checks every pattern at its own default block size", () => {
     const big = Array.from("ABCDEFGHIJKL").map((k) => fab(k as FabricKey, 42.5, 2000));
     for (const c of checkAllPatterns(big)) {
@@ -150,7 +165,7 @@ describe("stash check: every result is what the calculator itself says", () => {
   it.each(stashes.map((s, i) => [i, s] as const))("stash %i: fits need no more than the piece, misses need more", (_i, stash) => {
     const byKey = new Map(stash.map((f) => [f.key, f]));
     for (const c of checkAllPatterns(stash, { sashingFabric: null, borderFabric: null })) {
-      for (const size of [c.fit, c.almost]) {
+      for (const size of [...c.fittingSizes, c.almost]) {
         if (!size) continue;
         const settings = stashQuiltSettings(getPattern(c.pattern)!, size.sizeKey, { sashingFabric: null, borderFabric: null }, stash.length);
         for (const f of size.fabrics) {
@@ -222,6 +237,17 @@ describe("opening a stash result in the planner", () => {
       assignments: check.fit!.assignments,
       fabricPhotos: { A: "data:image/jpeg;base64,AAAA" },
       stash: { A: { width: 42.5, length: 108 }, B: { width: 42.5, length: 85.25 } },
+    });
+  });
+
+  it("can open a smaller fitting size with its own settings and assignments", () => {
+    const { check } = open();
+    const smaller = check.fittingSizes.find((size) => size.sizeKey === "throw");
+    expect(smaller).toBeDefined();
+    const patch = stashPlannerPatch(smaller!, "nine-patch", TWIN, {}, 0);
+    expect(patch).toMatchObject({
+      sizePreset: "throw", quiltWidth: 50, quiltHeight: 65, blockSize: 12,
+      assignments: smaller!.assignments,
     });
   });
 
