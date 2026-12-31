@@ -126,8 +126,8 @@ function PatternPickerInner() {
           className="h-64 w-auto sm:h-80"
         />
       </div>
-      <h1 className="text-foreground text-2xl font-semibold sm:text-3xl">Pick a quilt pattern</h1>
-      <p className="text-muted-foreground mt-2 text-base">Tap a tile to start planning your quilt.</p>
+      <h1 className="text-foreground text-2xl font-semibold sm:text-3xl">Start your quilt</h1>
+      <p className="text-muted-foreground mt-2 text-base">Pick one of {PATTERNS.length} patterns below, design your own block, or see what your fabric can make.</p>
 
       {/* Design-your-own entry point — deliberately outside the grid and the
           filters: it isn't a fixed pattern, it's the block editor. */}
