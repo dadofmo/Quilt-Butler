@@ -1122,7 +1122,7 @@ function QuiltLayoutDiagram({
         width={w}
         height={h}
         viewBox={`0 0 ${w} ${h}`}
-        className="rounded-md shadow-sm"
+        className="shadow-sm"
         aria-label={`Quilt layout: ${blocksAcross} by ${blocksDown} blocks${border > 0 ? ` with ${border} inch border` : ""}`}
       >
         {/* Border ring */}
