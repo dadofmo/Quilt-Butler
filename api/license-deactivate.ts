@@ -1,3 +1,5 @@
+import { DEVICE_ERROR_MESSAGES, deviceErrorReason } from "../src/lib/license-errors";
+
 // Deactivates one device on a Freemius license, then activates the caller's
 // current device. Uses Bearer token auth (FREEMIUS_API_TOKEN) for delete,
 // and the unauthenticated key-based activate endpoint for re-activation.
@@ -19,8 +21,20 @@ function jsonError(
   status: number,
   error: string,
   debug?: { status?: number; body?: string; where?: string },
+  code?: string,
+  providerMessage?: string,
 ) {
-  res.status(status).json({ ok: false, error, ...(debug ? { debug } : {}) });
+  const reason = deviceErrorReason(debug?.status ?? status, debug?.where || "request", code, providerMessage);
+  // Never return provider responses or diagnostics to the browser.
+  console.error("[license-deactivate]", { status, stage: debug?.where, code, detail: debug?.body });
+  res.status(status).json({ ok: false, error: DEVICE_ERROR_MESSAGES[reason], reason });
+}
+
+function safeDiagnostic(text: string, licenseKey: string, token: string): string {
+  // Retain provider diagnostics in logs, but not keys or tokens.
+  return text.split(licenseKey).join("[redacted license]").split(token).join("[redacted token]")
+    .replace(/("(?:secret_key|license_key|api_token|install_api_token)"\s*:\s*)"[^"\n]*"/g, '$1"[redacted]"')
+    .slice(0, 600);
 }
 
 async function freemiusGet(token: string, path: string) {
@@ -77,8 +91,8 @@ export default async function handler(req: any, res: any) {
     );
     if (lookup.status >= 400) {
       jsonError(res, lookup.status, "We couldn't free up that device.", {
-        status: lookup.status, body: `[licenses.json] ${lookup.text?.slice(0, 300)}`, where: "lookup",
-      });
+        status: lookup.status, body: safeDiagnostic(lookup.text, licenseKey, token), where: "lookup",
+      }, lookup.json?.error?.code, lookup.json?.error?.message);
       return;
     }
     const licenses: any[] = Array.isArray(lookup.json?.licenses) ? lookup.json.licenses : [];
@@ -104,7 +118,9 @@ export default async function handler(req: any, res: any) {
         res,
         del.status >= 400 ? del.status : 502,
         "We couldn't free up that device. Please try a different one.",
-        { status: del.status, body: `[deactivate] ${del.text?.slice(0, 300)}`, where: "deactivate" },
+        { status: del.status, body: safeDiagnostic(del.text, licenseKey, token), where: "deactivate" },
+        del.json?.error?.code,
+        del.json?.error?.message,
       );
       return;
     }
@@ -126,8 +142,10 @@ export default async function handler(req: any, res: any) {
       jsonError(
         res,
         actRes.status >= 400 ? actRes.status : 400,
-        actJson?.error?.message || "We freed up that device, but couldn't activate this one. Please try entering your key again.",
-        { status: actRes.status, body: `[activate] ${actText?.slice(0, 300)}`, where: "reactivate" },
+        "Could not activate the current device",
+        { status: actRes.status, body: safeDiagnostic(actText, licenseKey, token), where: "reactivate" },
+        actJson?.error?.code,
+        actJson?.error?.message,
       );
       return;
     }
@@ -140,13 +158,9 @@ export default async function handler(req: any, res: any) {
       email: actJson?.user?.email,
     });
   } catch (err: any) {
-    const msg = err?.message || String(err);
-    const stack = (err?.stack || "").slice(0, 300);
     try {
-      res.status(500).json({
-        ok: false,
-        error: "Something went wrong.",
-        debug: { status: 500, body: `${msg} | ${stack}`, where: "catch" },
+      jsonError(res, 500, "Unexpected device-management error", {
+        status: 500, body: err instanceof Error ? err.name : "Unknown error", where: "catch",
       });
     } catch { /* last resort */ }
   }

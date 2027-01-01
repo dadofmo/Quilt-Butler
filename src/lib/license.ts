@@ -11,6 +11,7 @@
 // access without re-entering anything.
 
 import { FREEMIUS_MODE } from "./freemius-config";
+import { DEVICE_ERROR_MESSAGES, deviceErrorMessage } from "./license-errors";
 
 const STORAGE_KEY = "qb_license_v1";
 
@@ -225,18 +226,16 @@ export async function swapLicenseDevice(
       error?: string;
       source?: "owner" | "freemius";
       email?: string;
-      debug?: { status?: number; body?: string };
+      reason?: string;
+      debug?: { where?: string };
     };
     if (!res.ok || !data.ok) {
-      const dbg = data.debug
-        ? ` [debug: ${data.debug.status ?? res.status} — ${(data.debug.body ?? "").slice(0, 240)}]`
-        : ` [debug: http ${res.status}]`;
-      return { ok: false, error: (data.error || "We couldn't free up that device.") + dbg };
+      return { ok: false, error: deviceErrorMessage(res.status, data, "swap") };
     }
     unlock("key", licenseKey, data.email);
     return { ok: true };
-  } catch (err) {
-    return { ok: false, error: `Network error. ${(err as Error)?.message || ""}` };
+  } catch {
+    return { ok: false, error: DEVICE_ERROR_MESSAGES.temporary };
   }
 }
 
