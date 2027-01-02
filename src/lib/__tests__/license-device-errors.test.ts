@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { DEVICE_ERROR_MESSAGES, deviceErrorMessage, deviceErrorReason } from "../license-errors";
-import { swapLicenseDevice } from "../license";
+import { DEVICE_ERROR_MESSAGES, deviceErrorMessage, deviceErrorReason, safeDiagnostic } from "../license-errors";
+import { listLicenseDevices, swapLicenseDevice } from "../license";
+import devices from "../../../api/license-devices";
 import deactivate from "../../../api/license-deactivate";
 import activate from "../../../api/license-activate";
 
@@ -26,7 +27,7 @@ describe("device error causes", () => {
     expect(deviceErrorReason(404, "deactivate", "install_not_found")).toBe("device");
     expect(DEVICE_ERROR_MESSAGES.device).toContain("different device");
   });
-  it.each(["invalid", "configuration", "reactivation", "support"] as const)("gives support without retry advice for %s", reason => {
+  it.each(["invalid", "configuration", "support"] as const)("gives support without retry advice for %s", reason => {
     expect(DEVICE_ERROR_MESSAGES[reason]).toContain("QuiltButler@gmail.com");
     expect(DEVICE_ERROR_MESSAGES[reason]).not.toMatch(/try again|in a minute|different device/i);
   });
@@ -107,4 +108,124 @@ it("preserves the activation server request and success response", async () => {
   const res = serverResponse(); await activate(request, res);
   expect(fetch).toHaveBeenCalledWith("https://api.freemius.com/v1/products/30617/licenses/activate.json", expect.objectContaining({ method: "POST", body: JSON.stringify({ license_key: "test-license", uid: "test-current-device", title: "Quilt Butler (Web)" }) }));
   expect(res.json).toHaveBeenCalledWith(expect.objectContaining({ ok: true, install_id: "current-device", plan_name: "Lifetime" }));
+});
+
+describe("reactivation failure after the old device was released", () => {
+  it("asks for the license key again first and support second", () => {
+    const text = DEVICE_ERROR_MESSAGES.reactivation;
+    expect(text).toMatch(/enter your license key again/i);
+    expect(text.indexOf("license key again")).toBeLessThan(text.indexOf("QuiltButler@gmail.com"));
+    expect(text).not.toMatch(/try again in a minute|different device/i);
+  });
+  it.each([400, 401, 403, 408, 429, 500, 502, 503, 504])("never suggests retrying the swap for HTTP %s", status => {
+    expect(deviceErrorReason(status, "reactivate")).toBe("reactivation");
+  });
+  it("keeps an invalid license at this stage support-only", () => {
+    expect(deviceErrorReason(500, "reactivate", "invalid_license_key")).toBe("invalid");
+    expect(DEVICE_ERROR_MESSAGES.invalid).not.toMatch(/license key again|try again/i);
+  });
+  const released = () => vi.fn()
+    .mockResolvedValueOnce(response({ licenses: [{ id: 1, secret_key: "test-license" }] }))
+    .mockResolvedValueOnce(response({}));
+  it("a provider outage while activating sends the customer back to key entry", async () => {
+    const fetch = released().mockResolvedValueOnce(response({ error: { code: "internal", message: "private text" } }, 503)); vi.stubGlobal("fetch", fetch);
+    const res = serverResponse(); await deactivate(request, res);
+    expect(res.json).toHaveBeenCalledWith({ ok: false, reason: "reactivation", error: DEVICE_ERROR_MESSAGES.reactivation });
+    expect(fetch).toHaveBeenCalledTimes(3);
+  });
+  it("a dropped connection while activating sends the customer back to key entry", async () => {
+    vi.stubGlobal("fetch", released().mockRejectedValueOnce(new TypeError("fetch failed for test-license")));
+    const res = serverResponse(); await deactivate(request, res);
+    expect(res.json).toHaveBeenCalledWith({ ok: false, reason: "reactivation", error: DEVICE_ERROR_MESSAGES.reactivation });
+    expect(JSON.stringify(vi.mocked(console.error).mock.calls)).not.toContain("test-license");
+  });
+  it("a dropped connection before the release is still temporary", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockRejectedValueOnce(new TypeError("fetch failed")));
+    const res = serverResponse(); await deactivate(request, res);
+    expect(res.json).toHaveBeenCalledWith({ ok: false, reason: "temporary", error: DEVICE_ERROR_MESSAGES.temporary });
+  });
+});
+
+describe("device-list server", () => {
+  const listRequest = { method: "POST", body: { licenseKey: "test-license" } };
+  const lookupOk = () => vi.fn().mockResolvedValueOnce(response({ licenses: [{ id: 1, user_id: 7, secret_key: "test-license" }] }));
+  const sent = (res: any) => res.json.mock.calls[0][0];
+  const logged = () => JSON.stringify(vi.mocked(console.error).mock.calls);
+  it("returns the same device list on success", async () => {
+    const fetch = lookupOk().mockResolvedValueOnce(response({ installs: [
+      { id: 11, license_id: 1, title: "Phone", last_seen_at: "2026-12-01" },
+      { id: 12, license_id: 2, title: "Other license" },
+    ] })); vi.stubGlobal("fetch", fetch);
+    const res = serverResponse(); await devices(listRequest, res);
+    expect(res.status).toHaveBeenCalledWith(200);
+    expect(sent(res)).toEqual({ ok: true, devices: [{ install_id: "11", title: "Phone", last_seen: "2026-12-01" }] });
+    expect(fetch.mock.calls.map(c => c[0])).toEqual([
+      "https://api.freemius.com/v1/products/30617/licenses.json?search=test-license&enriched=true&count=10",
+      "https://api.freemius.com/v1/products/30617/users/7/installs.json?count=50",
+    ]);
+    expect(console.error).not.toHaveBeenCalled();
+  });
+  it("missing configuration asks for support and logs the cause", async () => {
+    vi.stubEnv("FREEMIUS_API_TOKEN", "");
+    const res = serverResponse(); await devices(listRequest, res);
+    expect(res.status).toHaveBeenCalledWith(500);
+    expect(sent(res)).toEqual({ ok: false, reason: "configuration", error: DEVICE_ERROR_MESSAGES.configuration });
+    expect(console.error).toHaveBeenCalledWith("[license-devices]", expect.objectContaining({ stage: "env", detail: "FREEMIUS_API_TOKEN missing" }));
+  });
+  it.each([[503, "temporary"], [429, "temporary"], [401, "configuration"], [400, "support"]] as const)("classifies a license lookup HTTP %s as %s", async (status, reason) => {
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(response({ error: { message: "provider text test-license test-server-token", secret_key: "sk_other" } }, status)));
+    const res = serverResponse(); await devices(listRequest, res);
+    expect(res.status).toHaveBeenCalledWith(status);
+    expect(sent(res)).toEqual({ ok: false, reason, error: DEVICE_ERROR_MESSAGES[reason] });
+    expect(logged()).toContain("provider text");
+    expect(logged()).not.toMatch(/test-license|test-server-token|sk_other/);
+  });
+  it("an unknown license key asks for support", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(response({ licenses: [] })));
+    const res = serverResponse(); await devices(listRequest, res);
+    expect(sent(res)).toEqual({ ok: false, reason: "invalid", error: DEVICE_ERROR_MESSAGES.invalid });
+  });
+  it("a provider outage while listing installs is temporary", async () => {
+    vi.stubGlobal("fetch", lookupOk().mockResolvedValueOnce(response({ error: { message: "down" } }, 502)));
+    const res = serverResponse(); await devices(listRequest, res);
+    expect(sent(res)).toEqual({ ok: false, reason: "temporary", error: DEVICE_ERROR_MESSAGES.temporary });
+  });
+  it("a license with no owner asks for support, not a retry", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(response({ licenses: [{ id: 1, secret_key: "test-license" }] })));
+    const res = serverResponse(); await devices(listRequest, res);
+    expect(sent(res)).toEqual({ ok: false, reason: "support", error: DEVICE_ERROR_MESSAGES.support });
+  });
+  it("a crash sends no stack or debug text to the browser and logs it redacted", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new TypeError("fetch failed for test-license with test-server-token")));
+    const res = serverResponse(); await devices(listRequest, res);
+    expect(res.status).toHaveBeenCalledWith(500);
+    expect(sent(res)).toEqual({ ok: false, reason: "temporary", error: DEVICE_ERROR_MESSAGES.temporary });
+    expect(logged()).toContain("TypeError: fetch failed");
+    expect(logged()).not.toMatch(/test-license|test-server-token/);
+  });
+});
+
+describe("device-list client", () => {
+  it("hides legacy debug and provider text", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(response({ ok: false, error: "provider text", debug: { status: 500, body: "private detail | stack", where: "catch" } }, 500)));
+    expect(await listLicenseDevices("test-license")).toEqual({ ok: false, error: DEVICE_ERROR_MESSAGES.temporary });
+  });
+  it("hides network exceptions", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new Error("private network detail")));
+    expect(await listLicenseDevices("test-license")).toEqual({ ok: false, error: DEVICE_ERROR_MESSAGES.temporary });
+  });
+  it.each(["temporary", "invalid", "configuration", "support"] as const)("shows the curated %s message", async reason => {
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(response({ ok: false, reason, error: "ignored" }, 500)));
+    expect(await listLicenseDevices("test-license")).toEqual({ ok: false, error: DEVICE_ERROR_MESSAGES[reason] });
+  });
+  it("keeps the request and the successful list unchanged", async () => {
+    const list = [{ install_id: "11", title: "Phone", last_seen: null }];
+    const fetch = vi.fn().mockResolvedValue(response({ ok: true, devices: list })); vi.stubGlobal("fetch", fetch);
+    expect(await listLicenseDevices(" test-license ")).toEqual({ ok: true, devices: list });
+    expect(fetch).toHaveBeenCalledWith("/api/license-devices", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ licenseKey: "test-license" }) });
+  });
+});
+
+it("safeDiagnostic ignores empty secrets and redacts secret fields", () => {
+  expect(safeDiagnostic('{"secret_key":"abc","x":"key-1"}', "", "key-1")).toBe('{"secret_key":"[redacted]","x":"[redacted]"}');
 });

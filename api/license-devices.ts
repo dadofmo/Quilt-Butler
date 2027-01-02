@@ -7,6 +7,8 @@
 //   2) List that user's installs via `/users/{user_id}/installs.json`.
 //   3) Filter to installs whose `license_id` matches.
 
+import { DEVICE_ERROR_MESSAGES, deviceErrorReason, safeDiagnostic } from "../src/lib/license-errors";
+
 const PRODUCT_ID = "30617";
 const FREEMIUS_API = "https://api.freemius.com";
 
@@ -27,8 +29,20 @@ function jsonError(
   status: number,
   error: string,
   debug?: { status?: number; body?: string; where?: string },
+  code?: string,
+  providerMessage?: string,
 ) {
-  res.status(status).json({ ok: false, error, ...(debug ? { debug } : {}) });
+  const reason = deviceErrorReason(debug?.status ?? status, debug?.where || "request", code, providerMessage);
+  // Diagnostics stay in the server log; the browser gets only a curated message.
+  console.error("[license-devices]", { status, stage: debug?.where, code, note: error, detail: debug?.body });
+  res.status(status).json({ ok: false, error: DEVICE_ERROR_MESSAGES[reason], reason });
+}
+
+function requestLicenseKey(req: any): string {
+  try {
+    const body = typeof req?.body === "string" ? JSON.parse(req.body || "{}") : (req?.body ?? {});
+    return String(body.licenseKey ?? "").trim();
+  } catch { return ""; }
 }
 
 async function freemiusGet(token: string, path: string) {
@@ -69,9 +83,9 @@ export default async function handler(req: any, res: any) {
     if (lookup.status >= 400) {
       jsonError(res, lookup.status, "We couldn't load your devices. Please try again.", {
         status: lookup.status,
-        body: `[licenses.json] ${lookup.text?.slice(0, 300)}`,
+        body: safeDiagnostic(`[licenses.json] ${lookup.text}`, licenseKey, token),
         where: "lookup",
-      });
+      }, lookup.json?.error?.code, lookup.json?.error?.message);
       return;
     }
 
@@ -94,7 +108,8 @@ export default async function handler(req: any, res: any) {
     const userId = String(match.user_id ?? match.user?.id ?? "");
     if (!userId) {
       jsonError(res, 500, "We couldn't load your devices. Please try again.", {
-        status: 500,
+        // Not an outage: retrying cannot add the missing owner, so this reads as "support".
+        status: 200,
         body: `license missing user_id; keys=${Object.keys(match).join(",")}`,
         where: "lookup-user",
       });
@@ -109,9 +124,9 @@ export default async function handler(req: any, res: any) {
     if (installs.status >= 400) {
       jsonError(res, installs.status, "We couldn't load your devices. Please try again.", {
         status: installs.status,
-        body: `[users/${userId}/installs.json] ${installs.text?.slice(0, 300)}`,
+        body: safeDiagnostic(`[users/${userId}/installs.json] ${installs.text}`, licenseKey, token),
         where: "user-installs",
-      });
+      }, installs.json?.error?.code, installs.json?.error?.message);
       return;
     }
 
@@ -125,13 +140,12 @@ export default async function handler(req: any, res: any) {
 
     res.status(200).json({ ok: true, devices });
   } catch (err: any) {
-    const msg = err?.message || String(err);
-    const stack = (err?.stack || "").slice(0, 300);
     try {
-      res.status(500).json({
-        ok: false,
-        error: "Something went wrong loading your devices.",
-        debug: { status: 500, body: `${msg} | ${stack}`, where: "catch" },
+      const detail = err instanceof Error ? `${err.name}: ${err.message} | ${(err.stack || "").slice(0, 300)}` : "Unknown error";
+      jsonError(res, 500, "Unexpected device-list error", {
+        status: 500,
+        body: safeDiagnostic(detail, requestLicenseKey(req), process.env.FREEMIUS_API_TOKEN?.trim() ?? ""),
+        where: "catch",
       });
     } catch { /* last resort */ }
   }

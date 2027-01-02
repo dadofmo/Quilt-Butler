@@ -184,17 +184,15 @@ export async function listLicenseDevices(
       ok?: boolean;
       error?: string;
       devices?: LicenseDevice[];
-      debug?: { status?: number; body?: string };
+      reason?: string;
+      debug?: { where?: string };
     };
     if (!res.ok || !data.ok) {
-      const dbg = data.debug
-        ? ` [debug: ${data.debug.status ?? res.status} — ${(data.debug.body ?? "").slice(0, 240)}]`
-        : ` [debug: http ${res.status}]`;
-      return { ok: false, error: (data.error || "We couldn't load your devices.") + dbg };
+      return { ok: false, error: deviceErrorMessage(res.status, data, "list") };
     }
     return { ok: true, devices: data.devices || [] };
-  } catch (err) {
-    return { ok: false, error: `Network error. ${(err as Error)?.message || ""}` };
+  } catch {
+    return { ok: false, error: DEVICE_ERROR_MESSAGES.temporary };
   }
 }
 

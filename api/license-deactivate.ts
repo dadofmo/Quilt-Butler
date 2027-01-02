@@ -1,4 +1,4 @@
-import { DEVICE_ERROR_MESSAGES, deviceErrorReason } from "../src/lib/license-errors";
+import { DEVICE_ERROR_MESSAGES, deviceErrorReason, safeDiagnostic } from "../src/lib/license-errors";
 
 // Deactivates one device on a Freemius license, then activates the caller's
 // current device. Uses Bearer token auth (FREEMIUS_API_TOKEN) for delete,
@@ -30,13 +30,6 @@ function jsonError(
   res.status(status).json({ ok: false, error: DEVICE_ERROR_MESSAGES[reason], reason });
 }
 
-function safeDiagnostic(text: string, licenseKey: string, token: string): string {
-  // Retain provider diagnostics in logs, but not keys or tokens.
-  return text.split(licenseKey).join("[redacted license]").split(token).join("[redacted token]")
-    .replace(/("(?:secret_key|license_key|api_token|install_api_token)"\s*:\s*)"[^"\n]*"/g, '$1"[redacted]"')
-    .slice(0, 600);
-}
-
 async function freemiusGet(token: string, path: string) {
   const r = await fetch(`${FREEMIUS_API}/v1/products/${PRODUCT_ID}${path}`, {
     method: "GET",
@@ -60,6 +53,9 @@ async function freemiusDelete(token: string, path: string) {
 }
 
 export default async function handler(req: any, res: any) {
+  // Error handling only: records that the old device is already gone, so a
+  // later failure sends the customer back to key entry instead of a retry.
+  let released = false;
   try {
     for (const [k, v] of Object.entries(CORS_HEADERS)) res.setHeader(k, v);
     if (req.method === "OPTIONS") { res.status(204).end(); return; }
@@ -125,6 +121,8 @@ export default async function handler(req: any, res: any) {
       return;
     }
 
+    released = true;
+
     // 3) Re-activate using the unsigned key-authenticated activate endpoint.
     const actRes = await fetch(
       `${FREEMIUS_API}/v1/products/${PRODUCT_ID}/licenses/activate.json`,
@@ -159,9 +157,19 @@ export default async function handler(req: any, res: any) {
     });
   } catch (err: any) {
     try {
+      const detail = err instanceof Error ? `${err.name}: ${err.message}` : "Unknown error";
       jsonError(res, 500, "Unexpected device-management error", {
-        status: 500, body: err instanceof Error ? err.name : "Unknown error", where: "catch",
+        status: 500,
+        body: safeDiagnostic(detail, requestLicenseKey(req), process.env.FREEMIUS_API_TOKEN?.trim() ?? ""),
+        where: released ? "reactivate" : "catch",
       });
     } catch { /* last resort */ }
   }
+}
+
+function requestLicenseKey(req: any): string {
+  try {
+    const body = typeof req?.body === "string" ? JSON.parse(req.body || "{}") : (req?.body ?? {});
+    return String(body.licenseKey ?? "").trim();
+  } catch { return ""; }
 }
